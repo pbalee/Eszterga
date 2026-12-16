@@ -229,20 +229,22 @@ export class MillView {
       ctx.save(); ctx.strokeStyle = C.measure; ctx.lineWidth = 3; ctx.beginPath(); for (const s of e.segs) strokeSeg(s, 0, 1); ctx.stroke(); ctx.restore();
       const q = this.proj(this.pick.w); this.dot(q[0], q[1], C.measure); this.box(this.app.millTechLines(e, this.pick.m), q[0], q[1], C, true);
     }
-    // szerszám
+    // szerszám (a szerszámtábla szerinti átmérővel, hosszal és csúcs alakkal)
     if (st && st.pos) {
       const m = st.pos; const e = st.e;
-      const tip = this.toFrame(m, e.wcs);
-      const up = this.toFrame({ ...m, z: m.z + 40 }, e.wcs);
-      const a = this.proj(tip), b = this.proj(up);
-      const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, len = 34;
-      ctx.save(); ctx.strokeStyle = C.tool; ctx.fillStyle = C.tool; ctx.lineWidth = 2;
-      const nx = -uy * 6, ny = ux * 6;
-      ctx.beginPath(); ctx.moveTo(a[0] + nx, a[1] + ny); ctx.lineTo(a[0] + nx + ux * len, a[1] + ny + uy * len); ctx.lineTo(a[0] - nx + ux * len, a[1] - ny + uy * len); ctx.lineTo(a[0] - nx, a[1] - ny); ctx.closePath();
-      ctx.globalAlpha = .35; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
-      ctx.beginPath(); ctx.arc(a[0], a[1], 2.5, 0, 7); ctx.fill(); ctx.restore();
-      if (view.showLabels) this.box(this.app.millTechLines(e, m, st), a[0], a[1], C, false);
+      const tip = this.proj(this.toFrame(m, e.wcs));
+      const ti = this.app.toolInfo(e);
+      if (ti && ti.dia > 0) this.drawToolBody(m, e.wcs, ti, C);
+      else {
+        const up = this.proj(this.toFrame({ ...m, z: m.z + 40 }, e.wcs));
+        const L = Math.hypot(up[0] - tip[0], up[1] - tip[1]) || 1;
+        const ux = (up[0] - tip[0]) / L, uy = (up[1] - tip[1]) / L, len = 34, nx = -uy * 6, ny = ux * 6;
+        ctx.save(); ctx.strokeStyle = C.tool; ctx.fillStyle = C.tool; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(tip[0] + nx, tip[1] + ny); ctx.lineTo(tip[0] + nx + ux * len, tip[1] + ny + uy * len); ctx.lineTo(tip[0] - nx + ux * len, tip[1] - ny + uy * len); ctx.lineTo(tip[0] - nx, tip[1] - ny); ctx.closePath();
+        ctx.globalAlpha = .35; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke(); ctx.restore();
+      }
+      ctx.save(); ctx.fillStyle = C.tool; ctx.beginPath(); ctx.arc(tip[0], tip[1], 2.5, 0, 7); ctx.fill(); ctx.restore();
+      if (view.showLabels) this.box(this.app.millTechLines(e, m, st), tip[0], tip[1], C, false);
     }
     this.drawMeasure(C);
     // fejléc
@@ -256,6 +258,36 @@ export class MillView {
       const x = (this.w - w) / 2, y = this.h - 40;
       ctx.fillStyle = 'rgba(200,0,0,.88)'; ctx.fillRect(x, y, w, 28); ctx.fillStyle = '#fff'; ctx.fillText(t, x + 10, y + 19, w - 20);
     }
+  }
+  // A szerszám test: forgástest a gép Z tengelye mentén, a csúcstól felfelé.
+  // A vetülete a magasság-gyűrűk konvex burka (minden alak domború).
+  drawToolBody(m, wcs, ti, C) {
+    const ctx = this.ctx; const R = ti.dia / 2; const L = ti.len;
+    const prof = toolProfile(ti);           // [[h, r], …] a csúcstól
+    const rings = prof.concat([[L, R]]);
+    const N = 40; const pts = []; const ringPts = [];
+    for (const [h, r] of rings) {
+      const ring = [];
+      for (let k = 0; k < N; k++) {
+        const a = k / N * Math.PI * 2;
+        const p = this.proj(this.toFrame({ ...m, x: m.x + r * Math.cos(a), y: m.y + r * Math.sin(a), z: m.z + h }, wcs));
+        ring.push(p); pts.push(p);
+      }
+      ringPts.push(ring);
+    }
+    const hull = convexHull(pts);
+    ctx.save();
+    ctx.fillStyle = C.tool; ctx.strokeStyle = C.tool; ctx.lineWidth = 1.5;
+    ctx.globalAlpha = .22; ctx.beginPath(); hull.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = .95; ctx.stroke();
+    // gyűrűk: a teljes átmérő kezdete és a szár teteje
+    ctx.globalAlpha = .55; ctx.lineWidth = 1;
+    const full = prof.findIndex(([, r]) => r >= R - 1e-9);
+    for (const ri of new Set([full >= 0 ? full : 0, rings.length - 1])) { const ring = ringPts[ri]; ctx.beginPath(); ring.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke(); }
+    // tengely
+    const a0 = this.proj(this.toFrame(m, wcs)), a1 = this.proj(this.toFrame({ ...m, z: m.z + L * 1.08 }, wcs));
+    ctx.setLineDash([6, 3, 1, 3]); ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.stroke();
+    ctx.restore();
   }
   drawTriad(o, C, label) {
     const ctx = this.ctx; const p0 = this.proj(o); const L = 40 / this.k;
@@ -304,5 +336,28 @@ function millPointAt(s, u) {
     p[A.u] = A.cu + A.rad * Math.cos(ang); p[A.v] = A.cv + A.rad * Math.sin(ang); p[A.h] = s.from[A.h] + A.dh * u; return p;
   }
   return { x: L(s.from.x, s.to.x), y: L(s.from.y, s.to.y), z: L(s.from.z, s.to.z), a: L(s.from.a, s.to.a), c: L(s.from.c, s.to.c) };
+}
+// Szerszám csúcsprofil: [magasság a csúcstól, sugár] pontok a teljes átmérőig
+export function toolProfile(ti) {
+  const R = ti.dia / 2; const sh = ti.shape || 'flat'; const p = parseFloat(ti.param);
+  const out = [];
+  if (sh === 'ball') { for (let k = 0; k <= 8; k++) { const t = k / 8 * Math.PI / 2; out.push([R - R * Math.cos(t), R * Math.sin(t)]); } }
+  else if (sh === 'corner' && p > 0) { const rc = Math.min(p, R); out.push([0, R - rc]); for (let k = 1; k <= 6; k++) { const t = k / 6 * Math.PI / 2; out.push([rc - rc * Math.cos(t), R - rc + rc * Math.sin(t)]); } }
+  else if (sh === 'drill' || sh === 'chamfer') {
+    const ang = (p > 0 && p < 180 ? p : (sh === 'drill' ? 118 : 90)) * Math.PI / 180;
+    out.push([0, sh === 'chamfer' && ti.tipDia > 0 ? ti.tipDia / 2 : 0]); out.push([(R - (out[0][1])) / Math.tan(ang / 2), R]);
+  } else out.push([0, R]);
+  return out;
+}
+// csúcs és teljes átmérő közti magasság (fúró / letörő / gömb / sarokrádiusz)
+export function tipLength(ti) { const pr = toolProfile(ti); return pr[pr.length - 1][0]; }
+
+function convexHull(P) {
+  const pts = P.map(p => [p[0], p[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (pts.length < 3) return pts;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = []; for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  const up = []; for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  up.pop(); lo.pop(); return lo.concat(up);
 }
 export { PRESETS as MILL_PRESETS, f3 };
