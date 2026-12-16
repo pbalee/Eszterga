@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Eszterga CNC Editor</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-sides="dual">
+<header class="toolbar">
+  <button id="btnMenu" class="tb" title="Menü">☰</button>
+  <span class="modesw" id="modeSw" title="Üzemmód">
+    <button type="button" data-m="lathe">◐ Eszterga</button><button type="button" data-m="mill">⊕ Marás</button>
+  </span>
+  <label class="tb-lbl">Gép
+    <span class="mcombo" id="mCombo">
+      <input id="machineIn" type="text" autocomplete="off" spellcheck="false" placeholder="gép neve…" title="Melyik gépé ez a program? Írd be, vagy válassz a listából (▾). Új név = új gép a mostani beállításaival.">
+      <button type="button" id="machineDrop" title="Gépek listája">▾</button>
+      <span class="mlist hidden" id="machineList"></span>
+    </span>
+  </label>
+  <select id="sidesSel" class="lathe-only" title="Revolverek">
+    <option value="dual">Két revolver</option>
+    <option value="L">Csak bal</option>
+    <option value="R">Csak jobb</option>
+  </select>
+  <span class="tb-sep"></span>
+  <button id="btnOpenL" class="tb side-L" title="Bal revolver program megnyitása">📂 Bal</button>
+  <button id="btnOpenR" class="tb side-R lathe-only" title="Jobb revolver program megnyitása">📂 Jobb</button>
+  <button id="btnLib" class="tb" title="CNC-Editor könyvtár">🗂 Könyvtár</button>
+  <span class="tb-flex"></span>
+  <button id="btnToggleCode" class="tb toggle on" title="Program megjelenítése / elrejtése">Kód</button>
+  <button id="btnToggleSim" class="tb toggle on" title="Szimuláció megjelenítése / elrejtése">Szim</button>
+  <button id="btnTheme" class="tb" title="Téma választása">🎨</button>
+  <button id="btnSettings" class="tb" title="Beállítások">⚙</button>
+</header>
+
+<div id="menu" class="menu hidden">
+  <button data-act="openL">📂 Bal program megnyitása…</button>
+  <button data-act="openR">📂 Jobb program megnyitása…</button>
+  <button data-act="lib">🗂 CNC-Editor könyvtár…</button>
+  <hr>
+  <button data-act="saveL">💾 Bal mentése (felülírás)</button>
+  <button data-act="saveR">💾 Jobb mentése (felülírás)</button>
+  <button data-act="saveAsL">Bal mentése másként…</button>
+  <button data-act="saveAsR">Jobb mentése másként…</button>
+  <button data-act="cmpL">⇄ Bal program összehasonlítása…</button>
+  <button data-act="cmpR">⇄ Jobb program összehasonlítása…</button>
+  <button data-act="closeL">✕ Bal program bezárása</button>
+  <button data-act="closeR">✕ Jobb program bezárása</button>
+  <button data-act="toLibL">Bal mentése a könyvtárba</button>
+  <button data-act="toLibR">Jobb mentése a könyvtárba</button>
+  <hr>
+  <button data-act="macroL"># Makró táblázat…</button>
+  <button data-act="subL">O+ Alprogram betöltése a bal oldalhoz…</button>
+  <button data-act="subR">O+ Alprogram betöltése a jobb oldalhoz…</button>
+  <hr>
+  <button data-act="sample">Példa betöltése (kitalált esztergaprogram)</button>
+  <button data-act="ref">⌖ Referenciapontok…</button>
+  <button data-act="settings">⚙ Beállítások…</button>
+  <button data-act="about">ℹ Névjegy</button>
+</div>
+
+<main id="ws">
+  <section class="pane code" id="paneL" data-side="L">
+    <div class="pane-head">
+      <span class="tabsw"><button data-tab="L" class="on">BAL</button><button data-tab="R">JOBB</button></span>
+      <b class="side-tag">BAL</b>
+      <span class="fname" id="nameL">—</span>
+      <span class="ph-flex"></span>
+      <button class="ph" data-act="openL" title="Megnyitás">📂</button>
+      <button class="ph" data-act="saveL" title="Mentés (felülírás)">💾</button>
+      <button class="ph" data-act="jumpL" title="Szimuláció ugrása a kurzor sorához">⤓</button>
+      <button class="ph" data-act="macroL" title="Makró táblázat (bal)">#</button>
+      <button class="ph" data-act="subL" title="Alprogram betöltése (bal)">O+</button>
+      <button class="ph" data-act="cmpL" title="Összehasonlítás egy másik nyitott programmal">⇄</button>
+      <button class="ph close" data-act="closeL" title="Bal program (fül) bezárása">✕</button>
+    </div>
+    <div class="tabbar hidden" id="tabsL"></div>
+    <div class="editor" id="edL"></div>
+  </section>
+
+  <section class="pane sim" id="paneSim">
+    <div class="sim-area" id="simArea">
+      <div class="cvwrap" id="wrapA"><canvas id="cvA"></canvas></div>
+      <div class="cvwrap" id="wrapB"><canvas id="cvB"></canvas></div>
+      <div class="cvwrap hidden" id="wrapM"><canvas id="cvM"></canvas></div>
+    </div>
+    <div class="sim-tools">
+      <div class="seg" id="modeSeg">
+        <button data-mode="info" class="on" title="Pálya érintése: technológia">ℹ</button>
+        <button data-mode="measure" title="Távolság mérése két pont között">📏</button>
+        <button data-mode="zero" title="Mérés a nullponthoz (G54)">⌖</button>
+      </div>
+      <button id="btnFit" title="Illesztés (dupla koppintás is)">⤢</button>
+      <button id="btnZoomIn" title="Nagyítás">＋</button>
+      <button id="btnZoomOut" title="Kicsinyítés">－</button>
+      <button id="btnLayout" class="lathe-only" title="Osztott / közös nézet">◫</button>
+      <div class="seg mill-only" id="millPreset">
+        <button data-p="top" title="Felülnézet (XY)">⊤</button>
+        <button data-p="front" title="Elölnézet (XZ)">⊏</button>
+        <button data-p="side" title="Oldalnézet (YZ)">⊐</button>
+        <button data-p="iso" title="3D nézet">⬚</button>
+      </div>
+      <button id="btnOrbit" class="mill-only" title="Húzás: forgatás / mozgatás">↻</button>
+      <button id="btnFuture" class="on" title="Hátralévő pálya halványan">◌</button>
+      <button id="btnLabels" class="on" title="Feliratok, technológia doboz">🏷</button>
+    </div>
+    <div class="sim-bar">
+      <button id="btnStart" title="Elejére">⏮</button>
+      <button id="btnPrev" title="Előző mondat">◀▏</button>
+      <button id="btnPlay" class="play" title="Indítás / megállítás (F5)">▶</button>
+      <button id="btnNext" title="Következő mondat (F10)">▕▶</button>
+      <button id="btnEnd" title="Végére">⏭</button>
+      <input id="scrub" type="range" min="0" max="10000" value="0">
+      <span id="timeLbl" class="time">0.0 / 0.0 s</span>
+      <label class="chk" title="M0 / M1 programozott és opcionális stop: megáll a lejátszás"><input type="checkbox" id="chkStop"> M0/M1</label>
+      <select id="millFrame" class="mill-only" title="Koordináta-rendszer a rajzon">
+        <option value="part">Munkadarab</option><option value="prog">Program (G54…)</option><option value="mach">Gép</option>
+      </select>
+      <select id="speedSel" title="Sebesség">
+        <option value="0.25">¼×</option><option value="0.5">½×</option><option value="1">1×</option>
+        <option value="2">2×</option><option value="5" selected>5×</option><option value="10">10×</option>
+        <option value="25">25×</option><option value="50">50×</option><option value="100">100×</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="pane code" id="paneR" data-side="R">
+    <div class="pane-head">
+      <span class="tabsw"><button data-tab="L">BAL</button><button data-tab="R" class="on">JOBB</button></span>
+      <b class="side-tag">JOBB</b>
+      <span class="fname" id="nameR">—</span>
+      <span class="ph-flex"></span>
+      <button class="ph" data-act="openR" title="Megnyitás">📂</button>
+      <button class="ph" data-act="saveR" title="Mentés (felülírás)">💾</button>
+      <button class="ph" data-act="jumpR" title="Szimuláció ugrása a kurzor sorához">⤓</button>
+      <button class="ph" data-act="macroR" title="Makró táblázat (jobb)">#</button>
+      <button class="ph" data-act="subR" title="Alprogram betöltése (jobb)">O+</button>
+      <button class="ph" data-act="cmpR" title="Összehasonlítás egy másik nyitott programmal">⇄</button>
+      <button class="ph close" data-act="closeR" title="Jobb program (fül) bezárása">✕</button>
+    </div>
+    <div class="tabbar hidden" id="tabsR"></div>
+    <div class="editor" id="edR"></div>
+  </section>
+</main>
+
+<div id="macroPanel" class="macro-panel hidden"></div>
+
+<footer class="status">
+  <span id="stCursor" class="st-c"></span>
+  <span id="stMain" class="st-m">Kész.</span>
+  <span id="stWarn" class="st-w"></span>
+</footer>
+
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+// Gyors önellenőrzés: node test/run.mjs
+import { readFileSync } from 'fs';
+import assert from 'assert/strict';
+import { interpret } from '../src/cnc/interp.js';
+import { buildTimeline, stateAt, nextBoundary } from '../src/cnc/timeline.js';
+
+const ref = { x: 450, z: 150 };
+const L = interpret(readFileSync('samples/pelda/bal.nc', 'utf8'), { ref });
+const R = interpret(readFileSync('samples/pelda/jobb.nc', 'utf8'), { ref });
+
+// szinkronkódok
+assert.deepEqual(L.syncLines.map(s => s.code), [501, 502, 510]);
+assert.deepEqual(R.syncLines.map(s => s.code), [501, 502, 510]);
+assert.equal(L.warnings.length, 0); assert.equal(R.warnings.length, 0);
+// hiányzó alprogram figyelmeztetés
+const W = interpret('O1\nG0X100Z10\nM98P4\nM30\n', { ref });
+assert.ok(W.warnings.some(w => /O0004/.test(w.msg)));
+// a bal program homlok-nagyolása X306-on indul
+const first = L.trace.find(e => e.segs.some(s => s.type === 'feed'));
+assert.equal(+(first.pos0.r * 2).toFixed(3), 306);
+
+const tl = buildTimeline({ L, R });
+assert.equal(tl.syncs.length, 3);
+assert.equal(tl.warnings.length, 0);
+// M510-nél a két oldal ugyanakkor halad tovább
+const s510 = tl.syncs.find(s => s.code === 510);
+assert.equal(tl.ch.L.t1[s510.idxL], tl.ch.R.t1[s510.idxR]);
+// a végén mindkettő a referenciaponton
+const endL = stateAt(tl.ch.L, tl.total), endR = stateAt(tl.ch.R, tl.total);
+assert.equal(endL.pos.r * 2, 450); assert.equal(endR.pos.z, 150);
+assert.ok(nextBoundary(tl, 0) > 0);
+
+// ív: G3 X300 Z56 R4 (jobb, N230) – sarok lekerekítés, a középpont a darab belsejében
+const arc = R.trace.find(e => e.n === 230).segs[0];
+assert.equal(arc.type, 'arc');
+assert.ok(Math.abs(arc.c.r - 146) < 1e-6 && Math.abs(arc.c.z - 56) < 1e-6);
+
+// makrók
+const M = interpret('O1\n#1=0\nG0X100Z10\nWHILE[#1LT3]DO1\nG1Z[-#1*10]F0.2S100\n#1=#1+1\nEND1\nIF[#1EQ3]GOTO100\nG0X999\nN100G0X200\nM30\n', { ref: { x: 300, z: 100 } });
+const zs = M.trace.filter(e => e.segs.length).map(e => [+(e.pos1.r * 2).toFixed(3), +e.pos1.z.toFixed(3)]);
+assert.deepEqual(zs, [[100, 10], [100, 0], [100, -10], [100, -20], [200, -20]]);
+
+// egyoldalas futás: szinkronok átugorva
+const single = buildTimeline({ L });
+assert.ok(L.trace.filter(e => e.sync != null).every(e => e.syncSkipped));
+assert.equal(single.total.toFixed(3), L.totalTime.toFixed(3));
+
+console.log(`OK – bal ${L.totalTime.toFixed(1)} s, jobb ${R.totalTime.toFixed(1)} s, közös ${tl.total.toFixed(1)} s`);
+
+// alprogram ugyanabban a fájlban + hívó sor, M0, G10, kezdőérték
+const SUBT = 'O1\nG0X100Z10\nM98P5\nM01\nG10L2P1X0Z200.5\nG1X[#100]F0.1S500\nM30\nO5\nG1Z0F0.2S500\nM99\n';
+const S1 = interpret(SUBT, { ref: { x: 300, z: 100 }, vars: { 100: 42 } });
+const subE = S1.trace.find(e => e.subProg === 5 && e.segs.length);
+assert.equal(subE.callLine, 2);
+assert.ok(S1.trace.some(e => e.stop === 1));
+assert.equal(S1.zero[54].Z.v, 200.5);
+assert.equal(+(S1.trace.filter(e => e.segs.length).pop().pos1.r * 2).toFixed(3), 42);
+// külső alprogram feloldással
+const S2 = interpret('O1\nG0X100Z10\nM98P0004\nM30\n', { ref: { x: 300, z: 100 }, resolveSub: n => n === 4 ? 'O0004\nG1Z-5F0.2S300\nM99\n' : null });
+assert.ok(S2.trace.some(e => e.subProg === 4 && e.segs.length));
+assert.equal(S2.warnings.length, 0);
+console.log('OK – alprogram, M0/M1, G10, makró kezdőérték');
+
+// maró értelmező: osztókör C forgatással, teljes kör, G10, alprogram, #3000 riasztás, szerszámtábla
+import { interpretMill } from '../src/cnc/mill.js';
+const MP = `O0100
+G10G90L2P1X-300Y-300Z-400A0C90
+T5M6
+G54G90G43G95G0X-100Y0Z20H5S1000M3
+#1=0
+WHILE[#1LT4]DO1
+G1Z-5F0.2
+G91G3X0Y0I10J0F0.1
+G90G0Z20
+#1=#1+1
+G91G0C90
+G90
+END1
+M98P200
+M30
+O0200
+#2=#[60000+#3020]
+IF[#2LT100]GOTO900
+G0Z50
+M99
+N900
+#3000=55(ROVID SZERSZAM)
+M99
+`;
+const M1 = interpretMill(MP, { control: 'mazak', tools: [{ t: 5, len: 150, dia: 10 }] });
+assert.equal(M1.alarm, null);
+assert.equal(M1.zero.G54.off.z, -400);
+// a 4 furat a munkadarab nézetben 90°-onként körben (sugár 100)
+const holes = M1.trace.filter(e => e.segs.some(s => s.type === 'feed' && s.from.z > s.to.z)).map(e => e.segs[0].pp[1]);
+assert.equal(holes.length, 4);
+holes.forEach(h => assert.ok(Math.abs(Math.hypot(h[0], h[1]) - 100) < 1e-6));
+const angs = holes.map(h => Math.round(Math.atan2(h[1], h[0]) * 180 / Math.PI));
+assert.equal(new Set(angs).size, 4);
+assert.ok(M1.trace.some(e => e.segs.some(s => s.type === 'arc' && s.full)));
+const M2 = interpretMill(MP, { control: 'mazak', tools: [{ t: 5, len: 50, dia: 10 }] });
+assert.equal(M2.alarm.code, 55);
+console.log('OK – maró: osztókör, teljes kör, G10, szerszámtábla, #3000 riasztás');

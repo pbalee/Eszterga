@@ -1,0 +1,141 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  desktop:
+    name: Asztali (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Windows hordozható .exe
+        if: runner.os == 'Windows'
+        run: npx electron-builder --win portable zip --publish never
+      - name: Linux AppImage + Arch (pacman) csomag
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y libarchive-tools rpm
+          npx electron-builder --linux AppImage pacman --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ runner.os }}
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/*.AppImage
+            dist/*.pacman
+          if-no-files-found: error
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK (a futtatón előtelepítve)
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: APK fordítása
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Átnevezés
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          mkdir -p out && cp android/app/build/outputs/apk/debug/app-debug.apk "out/Eszterga-CNC-Editor-${VER}-android.apk"
+      - name: APK beírása a repó apk/ mappájába (telefonról is letölthető)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          mkdir -p apk
+          rm -f apk/*.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk apk/Eszterga-CNC-Editor.apk
+          echo "Verzió: ${VER} · commit: ${GITHUB_SHA::7} · $(date -u '+%Y-%m-%d %H:%M UTC')" > apk/VERZIO.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apk
+          git commit -m "APK frissítés ${VER} (${GITHUB_SHA::7}) [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: out/*.apk
+          if-no-files-found: error
+
+  release:
+    name: Kiadás (állandó letöltő linkek)
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+          merge-multiple: true
+      - name: Állandó fájlnevek
+        run: |
+          mkdir -p rel
+          cp art/*.exe      rel/Eszterga-CNC-Editor-Windows.exe
+          cp art/*win*.zip  rel/Eszterga-CNC-Editor-Windows.zip
+          cp art/*.pacman   rel/Eszterga-CNC-Editor-Arch.pacman
+          cp art/*.AppImage rel/Eszterga-CNC-Editor-Linux.AppImage
+          cp art/*.apk      rel/Eszterga-CNC-Editor-Android.apk
+          ls -la rel
+      - name: "„legujabb” címke a mostani commitra"
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git tag -f legujabb
+          git push -f origin refs/tags/legujabb
+      - name: Legújabb kiadás frissítése
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: legujabb
+          name: Legújabb fordítás
+          body: |
+            Mindig a main ág legutolsó fordítása. Közvetlen linkek:
+            - Windows (hordozható, egy fájl): Eszterga-CNC-Editor-Windows.exe
+            - Windows (zip, kicsomagolva fut, semmit nem ír a TEMP-be): Eszterga-CNC-Editor-Windows.zip
+            - Arch Linux: Eszterga-CNC-Editor-Arch.pacman  →  sudo pacman -U Eszterga-CNC-Editor-Arch.pacman
+            - Más Linux: Eszterga-CNC-Editor-Linux.AppImage
+            - Android: Eszterga-CNC-Editor-Android.apk
+            Commit: ${{ github.sha }}
+          files: rel/*
+          make_latest: true
+      - name: Verziós kiadás (v* címke esetén)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: rel/*
+          generate_release_notes: true

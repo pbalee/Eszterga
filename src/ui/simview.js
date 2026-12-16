@@ -1,0 +1,546 @@
+// Szerszámpálya rajzoló vászon: zoom, mozgatás, mérés, technológia-info
+import { stateAt } from '../cnc/timeline.js';
+import { techAt, segPoint } from '../cnc/interp.js';
+
+const SIDE_SIGN = { L: -1, R: 1 };
+const SIDE_NAME = { L: 'BAL', R: 'JOBB' };
+
+export function fmt(v, d = 3) { return (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace(/\.?0+$/, m => m.startsWith('.') ? '' : m) || '0'; }
+function f3(v) { return v.toFixed(3); }
+
+export class SimView {
+  constructor(canvas, app, sides) {
+    this.cv = canvas; this.ctx = canvas.getContext('2d'); this.app = app;
+    this.sides = sides; this.k = 1; this.ox = 0; this.oy = 0; this.fitted = false;
+    this.pointers = new Map(); this.measure = []; this.pick = null; this.lastTap = 0;
+    this.needs = false;
+    this.bind();
+    const ro = new ResizeObserver(() => this.resize());
+    ro.observe(canvas.parentElement);
+    this.resize();
+  }
+  setSides(sides) { this.sides = sides; this.measure = []; this.pick = null; this.fitted = false; this.fit(); }
+  resize() {
+    const p = this.cv.parentElement; const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(10, p.clientWidth), h = Math.max(10, p.clientHeight);
+    const pw = this.w || w, ph = this.h || h;
+    this.w = w; this.h = h; this.dpr = dpr;
+    this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
+    this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
+    if (!this.fitted || !this.userMoved) this.fit();
+    else { this.ox += (w - pw) / 2; this.oy += (h - ph) / 2; }
+    this.render();
+  }
+  rightPad() {
+    const nx = this.cv.parentElement.nextElementSibling;
+    return nx && !nx.classList.contains('hidden') ? 4 : 46;
+  }
+  // világ (előjeles sugár, z) -> képernyő
+  sx(side, r) { return this.ox + SIDE_SIGN[side] * r * this.k; }
+  sy(z) { return this.oy - z * this.k; }
+  toWorld(px, py) { return { wx: (px - this.ox) / this.k, wy: (this.oy - py) / this.k }; }
+
+  boundsSigned() {
+    const tl = this.app.timeline; let b = null;
+    for (const s of this.sides) {
+      const ch = tl && tl.ch[s]; if (!ch || !ch.res.bounds) continue;
+      const rb = ch.res.bounds; const sg = SIDE_SIGN[s];
+      const x1 = sg * rb.rMin, x2 = sg * rb.rMax;
+      const nb = { x0: Math.min(x1, x2), x1: Math.max(x1, x2), z0: rb.zMin, z1: rb.zMax };
+      b = b ? { x0: Math.min(b.x0, nb.x0), x1: Math.max(b.x1, nb.x1), z0: Math.min(b.z0, nb.z0), z1: Math.max(b.z1, nb.z1) } : nb;
+    }
+    // a munkadarab nullpontja (X0 Z0) mindig a nézetben legyen
+    if (b) b = { x0: Math.min(b.x0, 0), x1: Math.max(b.x1, 0), z0: Math.min(b.z0, 0), z1: Math.max(b.z1, 0) };
+    return b;
+  }
+  fit() {
+    if (!this.w) return;
+    let b = this.boundsSigned();
+    if (!b) b = { x0: -100, x1: 100, z0: -50, z1: 50 };
+    const bw = Math.max(b.x1 - b.x0, 10), bh = Math.max(b.z1 - b.z0, 10);
+    const pad = 0.08;
+    const rp = this.rightPad(), top = 22;
+    const W = Math.max(20, this.w - rp), H = Math.max(20, this.h - top);
+    this.k = Math.min(W / (bw * (1 + 2 * pad)), H / (bh * (1 + 2 * pad)));
+    const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+    this.ox = W / 2 - cx * this.k; this.oy = top + H / 2 + cz * this.k;
+    this.fitted = !!this.boundsSigned();
+    this.userMoved = false;
+    this.render();
+  }
+  zoomAt(px, py, f) {
+    const nk = Math.min(Math.max(this.k * f, 0.005), 500);
+    f = nk / this.k;
+    this.ox = px - (px - this.ox) * f; this.oy = py - (py - this.oy) * f; this.k = nk;
+    this.userMoved = true;
+    this.render();
+  }
+
+  // ---------- Bemenet ----------
+  bind() {
+    const cv = this.cv;
+    cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      const r = cv.getBoundingClientRect();
+      this.zoomAt(e.clientX - r.left, e.clientY - r.top, Math.pow(1.0015, -e.deltaY));
+    }, { passive: false });
+    cv.addEventListener('pointerdown', e => {
+      cv.setPointerCapture(e.pointerId);
+      const r = cv.getBoundingClientRect();
+      this.pointers.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top, sx: e.clientX - r.left, sy: e.clientY - r.top, moved: false, type: e.pointerType });
+      if (this.pointers.size === 2) this.pinch = this.pinchInfo();
+    });
+    cv.addEventListener('pointermove', e => {
+      const p = this.pointers.get(e.pointerId); if (!p) return;
+      const r = cv.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      if (this.pointers.size === 1) {
+        if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > 6) p.moved = true;
+        if (p.moved) { this.ox += x - p.x; this.oy += y - p.y; this.userMoved = true; this.render(); }
+        p.x = x; p.y = y;
+      } else if (this.pointers.size === 2) {
+        p.x = x; p.y = y; p.moved = true;
+        const n = this.pinchInfo(), o = this.pinch;
+        if (o && o.d > 0) {
+          this.ox += n.mx - o.mx; this.oy += n.my - o.my;
+          this.zoomAt(n.mx, n.my, n.d / o.d);
+        }
+        this.pinch = n;
+        for (const q of this.pointers.values()) q.moved = true;
+      }
+    });
+    const up = e => {
+      const p = this.pointers.get(e.pointerId); if (!p) return;
+      this.pointers.delete(e.pointerId);
+      if (this.pointers.size < 2) this.pinch = null;
+      if (!p.moved && this.pointers.size === 0) {
+        const now = performance.now();
+        if (now - this.lastTap < 300 && Math.hypot(p.x - this.lastTapX, p.y - this.lastTapY) < 20) { this.fit(); this.lastTap = 0; return; }
+        this.lastTap = now; this.lastTapX = p.x; this.lastTapY = p.y;
+        this.tap(p.x, p.y, p.type === 'touch' ? 22 : 12);
+      }
+    };
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', e => { this.pointers.delete(e.pointerId); this.pinch = null; });
+    cv.addEventListener('pointermove', e => {
+      if (this.pointers.size) return;
+      const r = cv.getBoundingClientRect();
+      const { wx, wy } = this.toWorld(e.clientX - r.left, e.clientY - r.top);
+      this.app.setCursorCoords(this.sides.length === 1 ? this.sides[0] : (wx < 0 ? 'L' : 'R'), wx, wy);
+    });
+  }
+  pinchInfo() {
+    const [a, b] = [...this.pointers.values()];
+    return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+  }
+
+  // Szegmensek bejárása (képernyő-koordinátákban)
+  *allSegs() {
+    const tl = this.app.timeline; if (!tl) return;
+    for (const s of this.sides) {
+      const ch = tl.ch[s]; if (!ch) continue;
+      const tr = ch.res.trace;
+      for (let i = 0; i < tr.length; i++) {
+        const e = tr[i];
+        for (let k = 0; k < e.segs.length; k++) yield { side: s, idx: i, k, seg: e.segs[k], e };
+      }
+    }
+  }
+  segScreenPts(side, sg) {
+    if (sg.type !== 'arc') return [[this.sx(side, sg.from.r), this.sy(sg.from.z)], [this.sx(side, sg.to.r), this.sy(sg.to.z)]];
+    const n = Math.max(6, Math.min(120, Math.ceil(Math.abs(sg.sweep) * sg.rad * this.k / 6)));
+    const pts = [];
+    for (let i = 0; i <= n; i++) { const p = segPoint(sg, i / n); pts.push([this.sx(side, p.r), this.sy(p.z)]); }
+    return pts;
+  }
+  nearestOnSegs(px, py, tol) {
+    let best = null;
+    for (const it of this.allSegs()) {
+      const pts = this.segScreenPts(it.side, it.seg);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+        const dx = x2 - x1, dy = y2 - y1; const L2 = dx * dx + dy * dy;
+        let u = L2 > 0 ? ((px - x1) * dx + (py - y1) * dy) / L2 : 0; u = Math.max(0, Math.min(1, u));
+        const qx = x1 + u * dx, qy = y1 + u * dy;
+        const d = Math.hypot(px - qx, py - qy);
+        if (d <= tol && (!best || d < best.d)) best = { ...it, d, qx, qy };
+      }
+    }
+    return best;
+  }
+  snap(px, py, tol) {
+    // végpontok, nullpont
+    let best = null;
+    const cand = (x, y, side, label) => {
+      const d = Math.hypot(px - x, py - y);
+      if (d <= tol && (!best || d < best.d)) best = { d, x, y, side, label };
+    };
+    // a nullpont elsőbbséget kap (nagyobb befogási sugár)
+    for (const s of this.sides) {
+      const d = Math.hypot(px - this.sx(s, 0), py - this.sy(0));
+      if (d <= tol * 1.8) return { d, x: this.sx(s, 0), y: this.sy(0), side: s, label: 'nullpont (G54 X0 Z0)' };
+    }
+    for (const it of this.allSegs()) {
+      cand(this.sx(it.side, it.seg.from.r), this.sy(it.seg.from.z), it.side, 'végpont');
+      cand(this.sx(it.side, it.seg.to.r), this.sy(it.seg.to.z), it.side, 'végpont');
+    }
+    if (best) return best;
+    const on = this.nearestOnSegs(px, py, tol * 0.7);
+    if (on) return { x: on.qx, y: on.qy, side: on.side, label: 'pályán' };
+    const { wx } = this.toWorld(px, py);
+    return { x: px, y: py, side: this.sides.length === 1 ? this.sides[0] : (wx < 0 ? 'L' : 'R'), label: 'szabad' };
+  }
+  ptInfo(sn) {
+    const { wx, wy } = this.toWorld(sn.x, sn.y);
+    const r = wx * SIDE_SIGN[sn.side];
+    return { side: sn.side, r, z: wy, wx, wy, label: sn.label };
+  }
+
+  tap(px, py, tol) {
+    const mode = this.app.mode;
+    if (mode === 'measure') {
+      const p = this.ptInfo(this.snap(px, py, tol));
+      if (this.measure.length >= 2) this.measure = [];
+      this.measure.push(p);
+      this.app.reportMeasure(this.measure, 'measure');
+      this.render();
+    } else if (mode === 'zero') {
+      const p = this.ptInfo(this.snap(px, py, tol));
+      this.measure = [p];
+      this.app.reportMeasure(this.measure, 'zero');
+      this.render();
+    } else {
+      const hit = this.nearestOnSegs(px, py, tol);
+      if (hit) {
+        const { wx, wy } = this.toWorld(hit.qx, hit.qy);
+        this.pick = { side: hit.side, idx: hit.idx, pt: { r: wx * SIDE_SIGN[hit.side], z: wy } };
+        this.app.onPathPick(hit.side, hit.idx, this.pick.pt);
+      } else {
+        this.pick = null; this.app.onPathPick(null);
+      }
+      this.render();
+    }
+  }
+  clearOverlays() { this.measure = []; this.pick = null; this.render(); }
+
+  // ---------- Rajzolás ----------
+  render() {
+    if (this.needs) return;
+    this.needs = true;
+    requestAnimationFrame(() => { this.needs = false; this.draw(); });
+  }
+  draw() {
+    const ctx = this.ctx, C = this.app.theme.colors, dpr = this.dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, this.h);
+    g.addColorStop(0, C.simBg1); g.addColorStop(1, C.simBg2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, this.w, this.h);
+    const tl = this.app.timeline;
+    const view = this.app.settings.view;
+    const T = this.app.time;
+
+    // Z tengely (a programozott Z kiterjedés szerint)
+    const b = this.boundsSigned();
+    {
+      let z0 = b ? b.z0 : -50, z1 = b ? b.z1 : 50;
+      const pad = Math.max(5, (z1 - z0) * 0.06);
+      z0 -= pad; z1 += pad;
+      if (z0 > 0) z0 = -pad; if (z1 < 0) z1 = pad;
+      ctx.save();
+      ctx.strokeStyle = C.axis; ctx.globalAlpha = 0.55; ctx.lineWidth = 1;
+      ctx.setLineDash([14, 4, 2, 4]);
+      const x = this.ox;
+      ctx.beginPath(); ctx.moveTo(x, this.sy(z1)); ctx.lineTo(x, this.sy(z0)); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 0.8; ctx.fillStyle = C.axis; ctx.font = '11px sans-serif';
+      ctx.fillText('Z+', x + 4, this.sy(z1) + 10);
+      ctx.restore();
+    }
+    // nullpont
+    // Z0 szintvonal a nullponttól a pálya széléig
+    {
+      const ctx = this.ctx; ctx.save();
+      ctx.strokeStyle = C.zero; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+      ctx.beginPath();
+      for (const s of this.sides) {
+        const rb = tl && tl.ch[s] && tl.ch[s].res.bounds;
+        const rMax = rb ? rb.rMax * 1.04 : 50;
+        ctx.moveTo(this.ox, this.sy(0)); ctx.lineTo(this.sx(s, rMax), this.sy(0));
+        ctx.globalAlpha = 0.35;
+      }
+      ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 0.8; ctx.fillStyle = C.zero; ctx.font = '10px sans-serif';
+      for (const s of this.sides) {
+        const rb = tl && tl.ch[s] && tl.ch[s].res.bounds;
+        if (rb) { const x = this.sx(s, rb.rMax * 1.04); ctx.fillText('Z0', s === 'L' ? x - 16 : x + 3, this.sy(0) - 3); }
+      }
+      ctx.restore();
+    }
+    this.drawZero(this.ox, this.sy(0), C);
+
+    if (tl) {
+      for (const s of this.sides) {
+        const ch = tl.ch[s]; if (!ch) continue;
+        this.drawSide(s, ch, T, C, view);
+      }
+      // kijelölt sor kiemelése
+      for (const s of this.sides) {
+        const sel = this.app.selection[s];
+        if (sel && tl.ch[s]) this.drawSelection(s, tl.ch[s], sel, C);
+      }
+      // szerszámok + infó doboz
+      for (const s of this.sides) {
+        const ch = tl.ch[s]; if (!ch) continue;
+        const st = stateAt(ch, T);
+        if (st && st.pos) this.drawTool(s, st, C, view, ch);
+      }
+    } else {
+      ctx.fillStyle = C.simText; ctx.globalAlpha = 0.6; ctx.font = '14px sans-serif';
+      ctx.fillText('Tölts be egy programot (Bal / Jobb megnyitás)', 16, 28); ctx.globalAlpha = 1;
+    }
+    // referenciapontok
+    for (const s of this.sides) {
+      const ref = this.app.refFor(s);
+      if (ref) this.drawRef(this.sx(s, ref.x / 2), this.sy(ref.z), C, 'REF ' + (s === 'L' ? 'B' : 'J'));
+    }
+    if (this.pick) this.drawPick(C);
+    // nullpont eltérés kiemelése
+    if (this.app.zeroIssues && this.app.zeroIssues.length && this.sides.length) {
+      const ctx = this.ctx; ctx.save();
+      ctx.font = 'bold 12px sans-serif';
+      const lines = ['⚠ NULLPONT ELTÉRÉS', ...this.app.zeroIssues.map(z => z.msg)];
+      const w = Math.min(this.w - 16, Math.max(...lines.map(l => ctx.measureText(l).width)) + 16);
+      const h = lines.length * 16 + 8;
+      const x = (this.w - w) / 2, y = this.h - h - 8;
+      ctx.fillStyle = 'rgba(200,0,0,0.85)'; ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = '#fff';
+      lines.forEach((l, i) => { ctx.font = (i ? '' : 'bold ') + '12px sans-serif'; ctx.fillText(l, x + 8, y + 18 + i * 16, w - 16); });
+      ctx.restore();
+    }
+    this.drawMeasure(C);
+    // oldal felirat
+    ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = C.simText; ctx.globalAlpha = 0.75;
+    if (this.sides.length === 2) { ctx.fillText('◀ BAL revolver', 8, 16); const t = 'JOBB revolver ▶'; ctx.fillText(t, this.w - ctx.measureText(t).width - 8, 16); }
+    else { const t = SIDE_NAME[this.sides[0]] + ' revolver'; ctx.fillText(t, this.sides[0] === 'L' ? 8 : this.w - ctx.measureText(t).width - 8, 16); }
+    ctx.globalAlpha = 1;
+  }
+
+  styleFor(type, C) {
+    switch (type) {
+      case 'rapid': return { c: C.rapid, w: 1, dash: [6, 4] };
+      case 'feed': return { c: C.feed, w: 1.4, dash: [] };
+      case 'arc': return { c: C.arc, w: 1.4, dash: [] };
+      default: return { c: C.ref, w: 1, dash: [2, 3] };
+    }
+  }
+  strokeSeg(side, sg, u0, u1) {
+    const ctx = this.ctx;
+    if (sg.type === 'arc') {
+      const sgn = SIDE_SIGN[side];
+      const cx = this.sx(side, sg.c.r), cy = this.sy(sg.c.z), R = Math.abs(sg.rad * this.k);
+      const th = a => sgn > 0 ? -a : Math.PI + a;
+      const a0 = sg.a0 + sg.sweep * u0, a1 = sg.a0 + sg.sweep * u1;
+      const t0 = th(a0), t1 = th(a1);
+      const dTh = sgn > 0 ? -(a1 - a0) : (a1 - a0);
+      ctx.moveTo(cx + R * Math.cos(t0), cy + R * Math.sin(t0));
+      ctx.arc(cx, cy, R, t0, t1, dTh < 0);
+    } else {
+      const p0 = u0 === 0 ? sg.from : segPoint(sg, u0), p1 = u1 === 1 ? sg.to : segPoint(sg, u1);
+      ctx.moveTo(this.sx(side, p0.r), this.sy(p0.z)); ctx.lineTo(this.sx(side, p1.r), this.sy(p1.z));
+    }
+  }
+  drawSide(side, ch, T, C, view) {
+    const ctx = this.ctx; const tr = ch.res.trace;
+    const st = stateAt(ch, T);
+    const cur = st ? st.idx : -1;
+    const types = ['ref', 'rapid', 'feed', 'arc'];
+    // hátralévő (halvány)
+    if (view.showFuture) {
+      ctx.save(); ctx.globalAlpha = 0.45;
+      for (const ty of types) {
+        const sty = this.styleFor(ty, C);
+        ctx.beginPath(); ctx.strokeStyle = C.future; ctx.lineWidth = 1; ctx.setLineDash(sty.dash);
+        for (let i = Math.max(cur, 0); i < tr.length; i++) {
+          const e = tr[i];
+          for (let k = 0; k < e.segs.length; k++) {
+            const sg = e.segs[k]; if (sg.type !== ty) continue;
+            if (i === cur && st) {
+              if (k < st.segIdx) continue;
+              if (k === st.segIdx) { if (st.segU < 1) this.strokeSeg(side, sg, st.segU, 1); continue; }
+            }
+            this.strokeSeg(side, sg, 0, 1);
+          }
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // megtett pálya
+    for (const ty of types) {
+      const sty = this.styleFor(ty, C);
+      ctx.beginPath(); ctx.strokeStyle = sty.c; ctx.lineWidth = sty.w; ctx.setLineDash(sty.dash);
+      for (let i = 0; i <= cur && i < tr.length; i++) {
+        const e = tr[i];
+        for (let k = 0; k < e.segs.length; k++) {
+          const sg = e.segs[k]; if (sg.type !== ty) continue;
+          if (i === cur && st) {
+            if (k > st.segIdx) continue;
+            if (k === st.segIdx) { if (st.segU > 0) this.strokeSeg(side, sg, 0, st.segU); continue; }
+          }
+          this.strokeSeg(side, sg, 0, 1);
+        }
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    // szinkronpontok
+    const tl = this.app.timeline;
+    ctx.font = '10px sans-serif';
+    for (let i = 0; i < tr.length; i++) {
+      const e = tr[i]; if (e.sync == null || !e.pos1) continue;
+      const x = this.sx(side, e.pos1.r), y = this.sy(e.pos1.z);
+      const bad = e.syncSkipped || e.syncOrphan || e.syncMismatch;
+      ctx.save();
+      ctx.fillStyle = bad ? 'rgba(0,0,0,0)' : C.sync; ctx.strokeStyle = C.sync; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      if (view.showLabels) {
+        ctx.fillStyle = C.sync; const t = 'M' + e.sync + (bad ? ' ⚠' : '');
+        const tw = ctx.measureText(t).width;
+        ctx.fillText(t, side === 'L' ? x - tw - 8 : x + 8, y + 3 + (i % 2 ? 9 : 0));
+      }
+      ctx.restore();
+    }
+  }
+  drawSelection(side, ch, sel, C) {
+    const ctx = this.ctx; const tr = ch.res.trace;
+    ctx.save(); ctx.strokeStyle = C.measure; ctx.lineWidth = 3.5; ctx.globalAlpha = 0.8; ctx.setLineDash([]);
+    ctx.beginPath();
+    for (const i of sel.idxs) for (const sg of tr[i].segs) this.strokeSeg(side, sg, 0, 1);
+    ctx.stroke(); ctx.restore();
+    const e = tr[sel.idxs[0]];
+    if (e && e.pos1) {
+      const x = this.sx(side, e.pos1.r), y = this.sy(e.pos1.z);
+      this.drawDot(x, y, C.measure);
+      this.drawBox(this.techLines(side, e, e.pos1, null), x, y, side, C, true);
+    }
+  }
+  techLines(side, e, pos, st) {
+    const lines = [];
+    const compact = this.w < 520;
+    const mot = ['G0', 'G1', 'G2', 'G3'][e.motion] || '';
+    const t = e.S ? techAt(e, pos.r) : null;
+    const sub = e.subProg ? 'O' + String(e.subProg).padStart(4, '0') + ' ' : '';
+    if (compact) {
+      lines.push(`${side === 'L' ? 'B' : 'J'} ${sub}sor${e.line + 1}${e.n != null ? ' N' + e.n : ''} ${mot} ${e.tool || ''}`);
+      lines.push(`Ø${f3(2 * pos.r)} Z${f3(pos.z)}`);
+      if (t) lines.push(`${e.spMode === 96 ? 'n' + Math.round(t.rpm) : 'Vc' + Math.round(t.vc)} F${fmt(e.F)}${e.feedMode === 98 ? '' : '→' + Math.round(t.fmin)}`);
+      if (st && st.waiting) lines.push(`⏳ M${e.sync}`);
+      return lines;
+    }
+    lines.push(`${SIDE_NAME[side]}  ${sub}sor ${e.line + 1}${e.n != null ? '  N' + e.n : ''}  ${mot === 'G0' ? 'G0 gyorsjárat' : mot}`);
+    if (e.tool) lines.push(`${e.tool}${e.toolName ? '  ' + e.toolName.slice(0, 30) : ''}`);
+    lines.push(`X Ø${f3(2 * pos.r)}  Z${f3(pos.z)}`);
+    if (t) {
+      if (e.spMode === 96) lines.push(`G96 Vc ${fmt(e.S, 1)} m/p → n ${Math.round(t.rpm)} 1/p${e.maxRpm ? ' (max ' + e.maxRpm + ')' : ''}`);
+      else lines.push(`G97 S${fmt(e.S, 1)} 1/p → Vc ${fmt(t.vc, 1)} m/p`);
+      if (e.F) lines.push(e.feedMode === 98 ? `F${fmt(e.F)} mm/p` : `F${fmt(e.F)} mm/ford → ${Math.round(t.fmin)} mm/p`);
+    }
+    if (st && st.waiting) lines.push(`⏳ Várakozás – szinkron M${e.sync}`);
+    if (e.warn) lines.push('⚠ ' + e.warn);
+    return lines;
+  }
+  drawTool(side, st, C, view, ch) {
+    const ctx = this.ctx;
+    const x = this.sx(side, st.pos.r), y = this.sy(st.pos.z);
+    // háromszög, csúcsa a szerszám pontja
+    ctx.save();
+    ctx.fillStyle = C.tool; ctx.strokeStyle = C.tool; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 7, y - 13); ctx.lineTo(x + 7, y - 13); ctx.closePath();
+    ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y - 13); ctx.lineTo(x, y - 30); ctx.stroke();
+    ctx.restore();
+    if (view.showLabels) this.drawBox(this.techLines(side, st.e, st.pos, st), x, y, side, C, false);
+  }
+  drawBox(lines, x, y, side, C, alt) {
+    const ctx = this.ctx;
+    ctx.save();
+    const small = this.w < 520;
+    ctx.font = (small ? '10px ' : '11px ') + 'Consolas, "DejaVu Sans Mono", monospace';
+    const lh = small ? 12 : 14, padX = small ? 4 : 6;
+    const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + padX * 2;
+    const h = lines.length * lh + 8;
+    let bx = side === 'L' ? x - w - 18 : x + 18;
+    let by = y - h - 18;
+    if (alt) by = y + 14;
+    bx = Math.max(4, Math.min(this.w - w - this.rightPad(), bx));
+    by = Math.max(22, Math.min(this.h - h - 4, by));
+    ctx.globalAlpha = 0.92; ctx.fillStyle = C.boxBg;
+    ctx.strokeStyle = alt ? C.measure : C.tool; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.rect(bx, by, w, h); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(side === 'L' ? bx + w : bx, by + (alt ? 0 : h)); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = C.boxText;
+    lines.forEach((l, i) => ctx.fillText(l, bx + padX, by + 4 + lh * (i + 0.8)));
+    ctx.restore();
+  }
+  drawZero(x, y, C) {
+    const ctx = this.ctx, R = 10;
+    ctx.save();
+    // fénylő gyűrű, hogy jól látható és megfogható legyen
+    ctx.strokeStyle = C.measure; ctx.globalAlpha = 0.35; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(x, y, R + 4, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.zero; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = C.zero;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, R, -Math.PI / 2, 0); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, R, Math.PI / 2, Math.PI); ctx.closePath(); ctx.fill();
+    ctx.font = 'bold 11px sans-serif';
+    const lbl = 'G54  X0 Z0', onlyL = this.sides.length === 1 && this.sides[0] === 'L';
+    ctx.fillText(lbl, onlyL ? x - 14 - ctx.measureText(lbl).width : x + 14, y + 18);
+    ctx.restore();
+  }
+  drawRef(x, y, C, label) {
+    const ctx = this.ctx;
+    ctx.save(); ctx.strokeStyle = C.ref; ctx.fillStyle = C.ref; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.moveTo(x - 9, y); ctx.lineTo(x + 9, y); ctx.moveTo(x, y - 9); ctx.lineTo(x, y + 9); ctx.stroke();
+    ctx.font = '10px sans-serif'; ctx.fillText(label, x + 8, y - 8);
+    ctx.restore();
+  }
+  drawDot(x, y, c) {
+    const ctx = this.ctx; ctx.save(); ctx.fillStyle = c; ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  drawPick(C) {
+    const tl = this.app.timeline; const p = this.pick;
+    if (!tl || !tl.ch[p.side]) return;
+    const e = tl.ch[p.side].res.trace[p.idx]; if (!e) return;
+    const x = this.sx(p.side, p.pt.r), y = this.sy(p.pt.z);
+    const ctx = this.ctx;
+    ctx.save(); ctx.strokeStyle = C.measure; ctx.lineWidth = 3; ctx.beginPath();
+    for (const sg of e.segs) this.strokeSeg(p.side, sg, 0, 1);
+    ctx.stroke(); ctx.restore();
+    this.drawDot(x, y, C.measure);
+    this.drawBox(this.techLines(p.side, e, p.pt, null), x, y, p.side, C, true);
+  }
+  drawMeasure(C) {
+    if (!this.measure.length) return;
+    const ctx = this.ctx;
+    const pts = this.measure.map(p => ({ ...p, x: this.ox + p.wx * this.k, y: this.oy - p.wy * this.k }));
+    ctx.save(); ctx.strokeStyle = C.measure; ctx.fillStyle = C.measure; ctx.lineWidth = 1.5;
+    if (this.app.mode === 'zero' || this.measure.mode === 'zero') {
+      const z = { x: this.ox, y: this.oy };
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.moveTo(z.x, z.y); ctx.lineTo(pts[0].x, z.y); ctx.lineTo(pts[0].x, pts[0].y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (pts.length === 2) {
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.stroke();
+      ctx.setLineDash([3, 3]); ctx.globalAlpha = 0.6;
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+    }
+    for (const p of pts) this.drawDot(p.x, p.y, C.measure);
+    ctx.restore();
+    const lines = this.app.measureLines(this.measure, this.app.mode);
+    const last = pts[pts.length - 1];
+    if (lines.length) this.drawBox(lines, last.x, last.y, last.side, C, true);
+  }
+}
