@@ -27,6 +27,8 @@ export class MacroGrid {
       <div class="mg-bar">
         <input type="search" id="mgFilter" placeholder="Keresés: szám vagy név…">
         <select id="mgGroup">${Object.entries(GROUP_NAMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+ <button type="button" data-a="nextPart" title="Következő darab: a program végén kialakult értékek (közös #100–199 és tartós #500–999, mindkét oldalon) lesznek az új kezdőértékek – így a darabszámlálók lépnek">▶| Következő darab</button>
+        <button type="button" data-a="undoPart" title="Az utolsó „Következő darab” visszavonása">↶</button>
         <button type="button" data-a="suggest" title="A megjegyzésekben talált javasolt értékek beírása az üres mezőkbe">Javasolt értékek</button>
         <button type="button" data-a="paste" title="Táblázat beillesztése (Excelből másolt cellák: szám, érték, név)">📋 Beillesztés</button>
         <button type="button" data-a="csvSave" title="Mentés CSV-be (Excelben megnyitható)">⤓ CSV</button>
@@ -278,6 +280,43 @@ export class MacroGrid {
       this.root.querySelectorAll('.mp-foot input').forEach(i => i.value = '');
       if (this.group === 'missing') this.group = 'used';
       return this.render(true);
+    }
+    if (a === 'nextPart') {
+      const m = this.machine; const tl = app.timeline;
+      if (!tl) return app.status('Nincs futtatható program.');
+      m.macroUndo = { macrosL: { ...(m.macrosL || {}) }, macrosR: { ...(m.macrosR || {}) } };
+      let k = 0; const changes = [];
+      for (const s of app.activeSides()) {
+        if (!app.docs[s].res) continue;
+        const { vals } = app.macroValuesAt(s, tl.total + 1);
+        const key = s === 'R' ? 'macrosR' : 'macrosL'; m[key] = m[key] || {};
+        // csak a „megmaradó” változók: amelyiknek van kezdőértéke, vagy a program a saját értékéből számolja
+        // (számláló: #561=#561+1), vagy érték nélkül olvassa – a program által újra beállított konstansok nem
+        const res = app.docs[s].res; const keep = new Set(Object.keys(m[key]).map(Number));
+        for (const r of res.readsEmpty || []) keep.add(r.n);
+        const seen = new Set();
+        for (const e of res.trace) for (const as of e.assigns || []) {
+          if (seen.has(as.n)) continue; seen.add(as.n);
+          const rhs = (e.raw || '').replace(/\([^)]*\)/g, '').split('=').slice(1).join('=');
+          if (new RegExp('#\\s*' + as.n + '(?!\\d)').test(rhs)) keep.add(as.n);
+        }
+        for (const [n, v] of vals) {
+          const g = varGroup(n);
+          if (keep.has(n) && (g === 'common' || g === 'keep') && v != null && m[key][n] !== v) { if (changes.length < 6) changes.push(`#${n}: ${m[key][n] ?? 'üres'} → ${fmtV(v)}`); m[key][n] = v; k++; }
+        }
+      }
+      app.saveSettings();
+      app.pause();
+      for (const s of app.activeSides()) if (app.docs[s].loaded) await app.recalc(s, false);
+      app.setTime(0);
+      this.render(true);
+      return app.status(k ? `Következő darab – ${k} kezdőérték frissült: ${changes.join(', ')}${k > 6 ? ' …' : ''}` : 'Következő darab: nem változott kezdőérték.');
+    }
+    if (a === 'undoPart') {
+      const m = this.machine; if (!m.macroUndo) return app.status('Nincs mit visszavonni.');
+      m.macrosL = m.macroUndo.macrosL; m.macrosR = m.macroUndo.macrosR; m.macroUndo = null;
+      app.saveSettings(); for (const s of app.activeSides()) if (app.docs[s].loaded) await app.recalc(s, false);
+      this.render(true); return app.status('A „Következő darab” visszavonva.');
     }
     if (a === 'suggest') {
       let k = 0;

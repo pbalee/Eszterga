@@ -71,6 +71,7 @@
       <button class="ph" data-act="openL" title="Megnyitás">📂</button>
       <button class="ph" data-act="saveL" title="Mentés (felülírás)">💾</button>
       <button class="ph" data-act="jumpL" title="Szimuláció ugrása a kurzor sorához">⤓</button>
+      <button class="ph" data-act="evalL" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
       <button class="ph" data-act="macroL" title="Makró táblázat (bal)">#</button>
       <button class="ph" data-act="subL" title="Alprogram betöltése (bal)">O+</button>
       <button class="ph" data-act="cmpL" title="Összehasonlítás egy másik nyitott programmal">⇄</button>
@@ -135,6 +136,7 @@
       <button class="ph" data-act="openR" title="Megnyitás">📂</button>
       <button class="ph" data-act="saveR" title="Mentés (felülírás)">💾</button>
       <button class="ph" data-act="jumpR" title="Szimuláció ugrása a kurzor sorához">⤓</button>
+      <button class="ph" data-act="evalR" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
       <button class="ph" data-act="macroR" title="Makró táblázat (jobb)">#</button>
       <button class="ph" data-act="subR" title="Alprogram betöltése (jobb)">O+</button>
       <button class="ph" data-act="cmpR" title="Összehasonlítás egy másik nyitott programmal">⇄</button>
@@ -146,6 +148,12 @@
 </main>
 
 <div id="macroPanel" class="macro-panel hidden"></div>
+<div id="evalPanel" class="eval-panel hidden">
+  <div class="mp-head"><b>fx Sor kiértékelése</b><span class="hint" id="evSide"></span><span class="ph-flex"></span>
+    <button type="button" id="evRefresh" title="Frissítés a szimuláció mostani helyére (F9)">⟳</button>
+    <button type="button" id="evClose" title="Bezár">✕</button></div>
+  <div class="ev-body" id="evBody"></div>
+</div>
 
 <footer class="status">
   <span id="stCursor" class="st-c"></span>

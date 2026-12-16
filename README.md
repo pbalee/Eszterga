@@ -125,6 +125,8 @@ Pendrive (USB OTG): a 📂 megnyitásnál a fájlválasztóban a pendrive is meg
 **Makró táblázat (Excel-szerű) – esztergán és marón is**
 - Rács: szám · név · kezdőérték · aktuális érték (a szimuláció helyén) · utolsó értékadás képlettel
 - A nevek a program megjegyzéseiből jönnek (pl. `#510=#510+1(T5 FURO DARABSZAM)`, `(#120 ANYAGVASTAGSAG)`), átírhatók
+- **fx – sor kiértékelése** (fx gomb vagy F9): a kurzor sorát a szimuláció mostani helyén számolja ki – a sorban szereplő változók értéke, minden képlet és részeredmény (pl. `COS[…]`, `#[60000+#3020]`), a végeredmény (X/Y/Z…, értékadás), IF/WHILE feltételnél IGAZ/HAMIS és hova ugrik; ciklusban a hányadik végrehajtásnál tart
+- **Következő darab (▶|)**: a program végén kialakult számlálók (pl. `#561=#561+1`) lesznek az új kezdőértékek mindkét oldalon – így kipróbálható, mit csinál a program, amikor egy darabszám eléri a határt (↶ visszavonás)
 - **Hiányzó értékek**: pirossal jelöli, ha a program érték nélkül olvas egy változót, és megmutatja hol
 - **Javasolt értékek** a megjegyzésekből (pl. `(#130=150.0 …)`) egy gombnyomással
 - Szűrés, csoportok (használt / hiányzó / helyi / közös / tartós / rendszer), rendezés, Enter/↑↓ léptetés

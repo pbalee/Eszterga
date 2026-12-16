@@ -232,14 +232,14 @@ export function interpretMill(text, opts = {}) {
             ended = true; break;
           }
           vars.set(n, v); noteAssign(n, v, p, me);
-        } else if (s.type === 'goto' || (s.type === 'if-goto' && ev(s.cond))) {
+        } else if (s.type === 'goto' || (s.type === 'if-goto' && (me.cond = !!ev(s.cond)))) {
           const n = Math.round(ev(s.target)); const idx = jumpN(n);
           if (idx < 0) { warn(prog === 0 ? p.line : (me.callLine ?? p.line), `GOTO ${n}: nincs ilyen N szám${prog ? ' (O' + prog + ')' : ''}`, 'error'); ended = true; }
           else pc = idx;
         } else if (s.type === 'if-then') {
-          if (ev(s.cond) && s.then && s.then.type === 'assign') { const n = Math.round(ev(s.then.target)), v = ev(s.then.value); vars.set(n, v); noteAssign(n, v, p, me); }
+          if ((me.cond = !!ev(s.cond)) && s.then && s.then.type === 'assign') { const n = Math.round(ev(s.then.target)), v = ev(s.then.value); vars.set(n, v); noteAssign(n, v, p, me); }
         } else if (s.type === 'while') {
-          if (ev(s.cond)) { if (!loopStack.length || loopStack[loopStack.length - 1].pc !== curPc || loopStack[loopStack.length - 1].lines !== lines) loopStack.push({ id: s.id, pc: curPc, lines }); }
+          if ((me.cond = !!ev(s.cond))) { if (!loopStack.length || loopStack[loopStack.length - 1].pc !== curPc || loopStack[loopStack.length - 1].lines !== lines) loopStack.push({ id: s.id, pc: curPc, lines }); }
           else {
             if (loopStack.length && loopStack[loopStack.length - 1].pc === curPc) loopStack.pop();
             let k = pc, depth = 0;
@@ -267,7 +267,7 @@ export function interpretMill(text, opts = {}) {
       else w[a] = v;
     }
     if (bad) continue;
-    const entry = pushEntry(p, { kind: 'block', gcodes: gs, mcodes: ms });
+    const entry = pushEntry(p, { kind: 'block', gcodes: gs, mcodes: ms, wv: { ...w, ...(ts.length ? { T: ts[0] } : {}) } });
 
     let g28 = false, g30 = false, g53 = false, g4 = false, g10 = false, g65 = false, g92 = false, wcsChange = null, g91once = null;
     for (const g of gs) {
