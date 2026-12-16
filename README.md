@@ -129,7 +129,9 @@ Pendrive (USB OTG): a 📂 megnyitásnál a fájlválasztóban a pendrive is meg
 - **Javasolt értékek** a megjegyzésekből (pl. `(#130=150.0 …)`) egy gombnyomással
 - Szűrés, csoportok (használt / hiányzó / helyi / közös / tartós / rendszer), rendezés, Enter/↑↓ léptetés
 - **Beillesztés Excelből** (szám · érték · név cellák), mentés/betöltés **CSV**-be, **profilok** (pl. alkatrészenként)
-- Marógépnél **szerszámtábla** fül (T · név · hossz · átmérő); a programban használt szerszámokat magától felveszi
+- Marógépnél **szerszámtábla** fül (T · név · hossz · átmérő · csúcs alak · R/szög · kinyúlás); a programban használt szerszámokat magától felveszi
+- **Arányos szerszám** a szimuláción: a tábla szerinti átmérővel és kinyúlással, A/C döntésnél a dőlésnek megfelelően; csúcs alak: lapos, gömb, sarokrádiuszos, fúrócsúcs (118°), letörő (90°)
+- Technológia dobozban: **körinterpolációnál a kész furat / csap átmérője** (pálya Ø ± szerszám Ø), csúcsos szerszámnál **a csúcs és a teljes átmérő mélysége**
 
 **Gépek, beállítások**
 - Gépenként: egy- vagy kétrevolveres, referenciapontok (első futtatáskor kéri), gyorsjárat, szerszámcsere ideje, szinkron tartomány, ívirány

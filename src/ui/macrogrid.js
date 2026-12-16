@@ -228,14 +228,19 @@ export class MacroGrid {
     if (res) for (const e of res.trace) if (e.tool) used.add(parseInt(e.tool.slice(1), 10));
     for (const t of used) if (!m.tools.some(x => +x.t === t)) m.tools.push({ t, name: '', len: '', dia: '' });
     m.tools.sort((a, b) => a.t - b.t);
-    body.innerHTML = `<table class="mg"><thead><tr><th class="c-n">T</th><th>Név</th><th class="c-v">Hossz</th><th class="c-v">Átmérő</th><th></th></tr></thead><tbody>${
+    const SH = [['flat','Lapos'],['ball','Gömb'],['corner','Sarok R'],['drill','Fúró csúcs'],['chamfer','Letörő']];
+    const pHint = sh => sh === 'corner' ? 'R mm' : sh === 'drill' ? '118°' : sh === 'chamfer' ? '90°' : '';
+    body.innerHTML = `<table class="mg"><thead><tr><th class="c-n">T</th><th>Név</th><th class="c-v">Hossz</th><th class="c-v">Átmérő</th><th>Csúcs alak</th><th class="c-v">R / szög</th><th class="c-v" title="A rajzon látható kinyúlás (ha üres: a hossz, vagy 3×Ø)">Kinyúlás</th><th></th></tr></thead><tbody>${
       m.tools.map((t, i) => `<tr data-i="${i}" class="${used.has(+t.t) ? '' : 'unused'}"><td class="c-n">T${t.t}</td>
         <td><input class="mg-name" data-f="name" data-i="${i}" value="${esc(t.name)}" placeholder="—"></td>
         <td class="c-v"><input data-f="len" data-i="${i}" inputmode="decimal" value="${esc(t.len)}" placeholder="mm"></td>
         <td class="c-v"><input data-f="dia" data-i="${i}" inputmode="decimal" value="${esc(t.dia)}" placeholder="mm"></td>
+        <td><select data-shape="${i}">${SH.map(([k, n]) => `<option value="${k}" ${(t.shape || 'flat') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
+        <td class="c-v"><input data-f="param" data-i="${i}" inputmode="decimal" value="${esc(t.param ?? '')}" placeholder="${pHint(t.shape)}" ${['corner', 'drill', 'chamfer'].includes(t.shape) ? '' : 'disabled'}></td>
+        <td class="c-v"><input data-f="vis" data-i="${i}" inputmode="decimal" value="${esc(t.vis ?? '')}" placeholder="auto"></td>
         <td><button type="button" class="del" data-del="${i}" title="Sor törlése">🗑</button></td></tr>`).join('')}</tbody></table>
       <div class="mg-addtool">T <input type="number" id="mgNewT" min="1" placeholder="szám"> <button type="button" id="mgAddT">Szerszám hozzáadása</button></div>
-      <p class="hint mg-hint">A program a szerszám hosszát / átmérőjét változóból olvashatja: hossz → <b>#${m.toolLenBase}+T</b>, átmérő → <b>#${m.toolDiaBase}+T</b>${m.curToolVar ? `, aktuális szerszám → <b>#${m.curToolVar}</b>` : ''} (a gép beállításaiban módosítható). Halvány sor: a program nem használja.</p>`;
+      <p class="hint mg-hint">Az átmérő és a csúcs alak alapján a szerszám arányos méretben látszik a szimuláción; a Kinyúlás a rajzon látható hossz (üresen: a Hossz, ha nincs: 3×Ø). Sarok R: a sarokrádiusz; Fúró / Letörő: a csúcsszög (alap 118° / 90°). A program a szerszám hosszát / átmérőjét változóból olvashatja: hossz → <b>#${m.toolLenBase}+T</b>, átmérő → <b>#${m.toolDiaBase}+T</b>${m.curToolVar ? `, aktuális szerszám → <b>#${m.curToolVar}</b>` : ''} (a gép beállításaiban módosítható). Halvány sor: a program nem használja.</p>`;
     body.querySelectorAll('input[data-f]').forEach(inp => {
       inp.addEventListener('change', () => {
         const t = m.tools[+inp.dataset.i]; const f = inp.dataset.f;
@@ -251,6 +256,7 @@ export class MacroGrid {
         }
       });
     });
+    body.querySelectorAll('select[data-shape]').forEach(sel => sel.onchange = () => { const t = m.tools[+sel.dataset.shape]; t.shape = sel.value; if (!['corner', 'drill', 'chamfer'].includes(t.shape)) t.param = ''; this.changed(); this.render(true); });
     body.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { m.tools.splice(+b.dataset.del, 1); this.changed(); this.render(true); });
     body.querySelector('#mgAddT').onclick = () => {
       const t = parseInt(body.querySelector('#mgNewT').value, 10); if (!(t > 0) || m.tools.some(x => +x.t === t)) return;
@@ -291,7 +297,7 @@ export class MacroGrid {
       const pre = this.presets(); const names = this.names(); const info = this.info();
       const ns = new Set([...Object.keys(pre).map(Number), ...this.rows().map(r => r.n)]);
       [...ns].sort((x, y) => x - y).forEach(n => rows.push([n, names[n] || info.get(n)?.name || '', pre[n] ?? '']));
-      if (this.isMill()) { rows.push([]); rows.push(['T', 'nev', 'hossz', 'atmero']); (this.machine.tools || []).forEach(t => rows.push(['T' + t.t, t.name || '', t.len ?? '', t.dia ?? ''])); }
+      if (this.isMill()) { rows.push([]); rows.push(['T', 'nev', 'hossz', 'atmero', 'csucs', 'R_szog', 'kinyulas']); (this.machine.tools || []).forEach(t => rows.push(['T' + t.t, t.name || '', t.len ?? '', t.dia ?? '', t.shape || 'flat', t.param ?? '', t.vis ?? ''])); }
       const csv = '﻿' + rows.map(r => r.map(c => /[;"\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(';')).join('\r\n');
       const name = `makro_${this.machine.id}${this.isMill() ? '' : '_' + (this.side === 'L' ? 'bal' : 'jobb')}.csv`;
       try { const r = await app.platform.saveProgramAs(name, csv); if (r) app.status('Makró táblázat mentve: ' + r.name); } catch (e) { app.alert('CSV mentés', esc(e.message)); }
@@ -344,6 +350,9 @@ export class MacroGrid {
         if (c[1]) row.name = c[1];
         const L = parseNum(c[2]), D = parseNum(c[3]);
         if (L != null && !Number.isNaN(L)) row.len = L; if (D != null && !Number.isNaN(D)) row.dia = D;
+        if (['flat', 'ball', 'corner', 'drill', 'chamfer'].includes(c[4])) row.shape = c[4];
+        const P = parseNum(c[5]), V = parseNum(c[6]);
+        if (P != null && !Number.isNaN(P)) row.param = P; if (V != null && !Number.isNaN(V)) row.vis = V;
         nt++; continue;
       }
       const n = parseInt(String(c[0]).replace(/^#/, ''), 10);

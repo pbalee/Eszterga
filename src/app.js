@@ -5,7 +5,7 @@ import { NcEditor } from './ui/editor.js';
 import { SimView, fmt } from './ui/simview.js';
 import { THEMES, THEME_GROUPS, COLOR_LABELS, COLOR_GROUPS, defaultSettings, defaultMachine, defaultMillMachine, applyThemeCss, resolveTheme } from './ui/themes.js';
 import { interpretMill } from './cnc/mill.js';
-import { MillView, MILL_PRESETS } from './ui/millview.js';
+import { MillView, MILL_PRESETS, tipLength } from './ui/millview.js';
 import { MacroGrid } from './ui/macrogrid.js';
 import { createPlatform } from './platform/index.js';
 import { SAMPLES } from './samples.gen.js';
@@ -17,7 +17,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.3.3';
+const VERSION = '0.3.4';
 
 class App {
   constructor() {
@@ -938,6 +938,17 @@ class App {
     const r = this.docs.L.res; const f = r && r.offOf ? r.offOf(wcs) : { x: 0, y: 0, z: 0, a: 0, c: 0 };
     return { x: m.x - f.x, y: m.y - f.y, z: m.z - f.z, a: m.a - f.a, c: m.c - f.c };
   }
+  // szerszámadatok a táblából: átmérő, látható hossz, csúcs alak
+  toolInfo(e) {
+    if (!e || !e.tool) return null;
+    const t = (this.machine().tools || []).find(x => +x.t === +e.tool.slice(1));
+    if (!t) return null;
+    const dia = parseFloat(t.dia); if (!(dia > 0)) return null;
+    let len = parseFloat(t.vis) || parseFloat(t.len);
+    // a teljes szerszámhossz (befogóval) helyett ésszerű kinyúlás, ha nagyon hosszú
+    if (!(len > 0)) len = Math.max(30, dia * 3);
+    return { dia, len, shape: t.shape || 'flat', param: t.param, tipDia: parseFloat(t.tipDia) || 0, name: t.name };
+  }
   millTechLines(e, m, st) {
     const L = [];
     const mot = ['G0 gyorsjárat', 'G1', 'G2', 'G3'][e.motion] || '';
@@ -956,6 +967,14 @@ class App {
       L.push(`S${e.S}${d ? `  Vc ${(Math.PI * d * e.S / 1000).toFixed(0)} m/p (Ø${d})` : ''}`);
     }
     if (e.F) L.push(e.feedMode === 95 ? `F${e.F} mm/ford → ${Math.round(e.F * (e.S || 0))} mm/p` : `F${e.F} mm/p`);
+    const ti = this.toolInfo(e);
+    if (ti) {
+      // körinterpolációval készülő furat / csap átmérője (sugárkorrekció nélkül számolva)
+      const arc = e.segs.find(s => s.type === 'arc' && Math.abs(s.arc.sweep) > Math.PI * 1.5);
+      if (arc) L.push(`Kör: pálya Ø${(2 * arc.arc.rad).toFixed(3)} → furat Ø${(2 * arc.arc.rad + ti.dia).toFixed(3)} / csap Ø${Math.max(0, 2 * arc.arc.rad - ti.dia).toFixed(3)}`);
+      const tl = tipLength(ti);
+      if (tl > 0.001 && m) { const w = this.millWork(m, e.wcs); L.push(`Csúcs Z${w.z.toFixed(3)} → teljes Ø${ti.dia} Z${(w.z + tl).toFixed(3)} (+${tl.toFixed(3)})`); }
+    }
     if (e.alarm) L.push(`RIASZTÁS #3000=${e.alarm.code} ${e.alarm.msg || ''}`);
     if (e.warn) L.push('⚠ ' + e.warn);
     return L;
