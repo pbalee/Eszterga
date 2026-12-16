@@ -250,7 +250,7 @@ export function interpret(text, opts = {}) {
         if (s.type === 'assign') {
           const n = Math.round(ev(s.target)), v = ev(s.value);
           vars.set(n, v); noteAssign(n, v, p, me);
-        } else if (s.type === 'goto' || (s.type === 'if-goto' && ev(s.cond))) {
+        } else if (s.type === 'goto' || (s.type === 'if-goto' && (me.cond = !!ev(s.cond)))) {
           const n = Math.round(ev(s.target));
           let idx = -1;
           for (let k = pc; k < lines.length; k++) if (lines[k].n === n) { idx = k; break; }
@@ -258,9 +258,9 @@ export function interpret(text, opts = {}) {
           if (idx < 0) { warn(p.line, `GOTO ${n}: nincs ilyen N szám`, 'error'); ended = true; }
           else pc = idx;
         } else if (s.type === 'if-then') {
-          if (ev(s.cond) && s.then && s.then.type === 'assign') { const n = Math.round(ev(s.then.target)), v = ev(s.then.value); vars.set(n, v); noteAssign(n, v, p, me); }
+          if ((me.cond = !!ev(s.cond)) && s.then && s.then.type === 'assign') { const n = Math.round(ev(s.then.target)), v = ev(s.then.value); vars.set(n, v); noteAssign(n, v, p, me); }
         } else if (s.type === 'while') {
-          if (ev(s.cond)) {
+          if ((me.cond = !!ev(s.cond))) {
             if (!loopStack.length || loopStack[loopStack.length - 1].pc !== curPc) loopStack.push({ id: s.id, pc: curPc, lines });
           } else {
             if (loopStack.length && loopStack[loopStack.length - 1].pc === curPc) loopStack.pop();
@@ -307,7 +307,7 @@ export function interpret(text, opts = {}) {
     }
     if (bad) continue;
 
-    const entry = pushEntry(p, { kind: 'block', gcodes: gs, mcodes: ms });
+    const entry = pushEntry(p, { kind: 'block', gcodes: gs, mcodes: ms, wv: { ...w } });
 
     // Modális G kódok
     let g28 = false, g53 = false, g4 = false, g50 = false, g65 = false, g30 = false, g10 = false;

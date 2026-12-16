@@ -10,6 +10,7 @@ import { MacroGrid } from './ui/macrogrid.js';
 import { createPlatform } from './platform/index.js';
 import { SAMPLES } from './samples.gen.js';
 import { diffLines, inlineDiff } from './ui/diff.js';
+import { evalExpr, exprToString, subExprs } from './cnc/expr.js';
 
 const SESSION_KEY = 'cnc-editor-session';
 let UID = 1;
@@ -17,7 +18,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.3.4';
+const VERSION = '0.3.5';
 
 class App {
   constructor() {
@@ -353,10 +354,25 @@ class App {
     $('#chkStop').checked = !!this.settings.sim.optStop;
     $('#chkStop').onchange = e => { this.settings.sim.optStop = e.target.checked; this.saveSettings(); };
     this.bindMacroPanel();
+    $('#evClose').onclick = () => $('#evalPanel').classList.add('hidden');
+    { // húzható kiértékelő ablak
+      const P = $('#evalPanel'), head = P.querySelector('.mp-head');
+      head.style.cursor = 'move'; head.style.touchAction = 'none';
+      head.addEventListener('pointerdown', e => {
+        if (e.target.closest('button')) return;
+        const r = P.getBoundingClientRect(); const ox = e.clientX - r.left, oy = e.clientY - r.top;
+        head.setPointerCapture(e.pointerId);
+        const mv = ev => { P.style.left = Math.max(0, Math.min(window.innerWidth - 80, ev.clientX - ox)) + 'px'; P.style.top = Math.max(0, Math.min(window.innerHeight - 40, ev.clientY - oy)) + 'px'; };
+        const up = () => { head.removeEventListener('pointermove', mv); head.removeEventListener('pointerup', up); };
+        head.addEventListener('pointermove', mv); head.addEventListener('pointerup', up);
+      });
+    }
+    $('#evRefresh').onclick = () => this.showEval(this.evalSide || this.activeSides()[0]);
     $('#stWarn').onclick = () => this.showWarnings();
     window.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); this.action('save' + this.focusSide()); }
       else if (e.key === 'F5') { e.preventDefault(); this.togglePlay(); }
+      else if (e.key === 'F9') { e.preventDefault(); this.showEval(this.focusSide()); }
       else if (e.key === 'F10') { e.preventDefault(); this.step(e.shiftKey ? -1 : 1); }
       else if (e.key === 'Escape') { if (this.mode !== 'info') this.setMode('info'); this.allViews().forEach(v => v.clearOverlays()); this.selection = { L: null, R: null }; SIDES.forEach(s => this.docs[s].editor.setPickLine(null, false)); this.renderViews(); }
     });
@@ -390,6 +406,7 @@ class App {
       if (a === 'saveL' || a === 'saveR') return this.saveProgram(side);
       if (a === 'saveAsL' || a === 'saveAsR') return this.saveProgramAs(side);
       if (a === 'toLibL' || a === 'toLibR') return this.saveToLibrary(side);
+      if (a === 'evalL' || a === 'evalR') return this.showEval(this.activeSides().includes(side) ? side : this.activeSides()[0]);
       if (a === 'macroL' || a === 'macroR') return this.openMacroPanel(this.activeSides().includes(side) ? side : this.activeSides()[0]);
       if (a === 'subL' || a === 'subR') return this.loadSubprogram(side);
       if (a === 'closeL' || a === 'closeR') return this.closeProgram(side);
@@ -745,6 +762,83 @@ class App {
   }
   renderMacroPanel(full) { if (this.grid) this.grid.render(full); }
 
+  // ---------- Sor kiértékelése (fx) ----------
+  // változóértékek egy adott végrehajtás ELŐTT
+  snapshotBefore(side, idx) {
+    const res = this.docs[side].res; const m = this.machine();
+    const vals = new Map();
+    for (const [k, v] of Object.entries(res.initialVars || {})) vals.set(+k, v);
+    for (const [k, v] of Object.entries((side === 'L' ? m.macrosL : m.macrosR) || {})) vals.set(+k, v);
+    for (let i = 0; i < idx && i < res.trace.length; i++) { const e = res.trace[i]; if (e.assigns) for (const a of e.assigns) vals.set(a.n, a.v); }
+    return vals;
+  }
+  showEval(side) {
+    this.evalSide = side;
+    const P = $('#evalPanel'), B = $('#evBody');
+    P.classList.remove('hidden');
+    const d = this.docs[side]; const res = d.res;
+    $('#evSide').textContent = this.isMill() ? '' : `· ${SIDE_HU[side]}`;
+    if (!res) { B.innerHTML = '<p>Nincs betöltött program ezen az oldalon.</p>'; return; }
+    const line = this.editors[side].currentLine();
+    const p = res.parsed && res.parsed[line];
+    const raw = esc((p && p.raw || '').trim());
+    const idxs = []; res.trace.forEach((e, i) => { if (e.prog === 0 && e.line === line) idxs.push(i); });
+    if (!idxs.length) { B.innerHTML = `<div class="ev-code">${raw || '(üres sor)'}</div><p class="note">Ezt a sort a program nem hajtja végre (megjegyzés, kihagyott ág, vagy a program előtte véget ért).</p>`; return; }
+    const ch = this.timeline && this.timeline.ch[side];
+    let k = -1; for (let j = 0; j < idxs.length; j++) if (ch && ch.t0[idxs[j]] <= this.time + 1e-9) k = j;
+    const future = k < 0; if (future) k = 0;
+    const idx = idxs[k]; const e = res.trace[idx];
+    const snap = this.snapshotBefore(side, idx);
+    const m = this.machine();
+    const vars = { get: (n) => {
+      if (snap.has(n)) return snap.get(n);
+      if (this.isMill() && m.curToolVar && n === m.curToolVar && e.tool) return +e.tool.slice(1);
+      const modal = { 4001: e.motion, 4005: e.feedMode, 4109: e.F, 4119: e.S, 4120: e.tool ? +e.tool.slice(1) : null };
+      if (modal[n] !== undefined) return modal[n];
+      return null;
+    } };
+    const fv = v => v == null ? '<i>üres</i>' : (Math.round(v * 1e6) / 1e6).toString();
+    const ev = x => { try { return evalExpr(x, vars); } catch (err) { return 'hiba: ' + err.message; } };
+    // a sorban olvasott változók
+    const used = new Map();
+    const walk = x => { if (!x) return; if (x.v) { const n = x.v.num !== undefined ? x.v.num : ev(x.v); if (typeof n === 'number') used.set(Math.round(n), true); walk(x.v); } walk(x.a); walk(x.b); };
+    const asts = [];
+    if (p.stmt) { const st = p.stmt; for (const key of ['cond', 'value', 'target']) if (st[key]) asts.push([key, st[key]]); if (st.then) for (const key of ['value', 'target']) if (st.then[key]) asts.push([key, st.then[key]]); }
+    for (const wd of p.words || []) if (wd.e.num === undefined) asts.push([wd.a, wd.e]);
+    asts.forEach(([, x]) => walk(x));
+    const info = this.grid ? this.grid.info() : new Map();
+    const names = m.macroNames || {};
+    let h = `<div class="note"><b>Sor ${line + 1}</b> · ${idxs.length > 1 ? `${k + 1}. végrehajtás / ${idxs.length}` : 'egyszer fut'} · ${ch ? ch.t0[idx].toFixed(1) + ' s' : ''}${future ? ' · <span class="no">még nem futott – az első végrehajtás szerint</span>' : ''}</div><div class="ev-code">${raw}</div>`;
+    if (used.size) {
+      h += `<table><tr><th>Változó</th><th>Név</th><th style="text-align:right">Értéke itt</th></tr>${[...used.keys()].sort((a, b) => a - b).map(n => `<tr><td>#${n}</td><td>${esc(names[n] || info.get(n)?.name || '')}</td><td class="v">${fv(vars.get(n))}</td></tr>`).join('')}</table>`;
+    }
+    const rows = [];
+    for (const [key, x] of asts) {
+      const subs = subExprs(x).filter(s => !(s.e.v));
+      for (const s of subs) rows.push([exprToString(s.e), ev(s.e)]);
+    }
+    if (rows.length) h += `<table><tr><th>Képlet / részeredmény</th><th style="text-align:right">=</th></tr>${rows.map(([t, v]) => `<tr><td>${esc(t)}</td><td class="v">${typeof v === 'number' ? fv(v) : esc(String(v))}</td></tr>`).join('')}</table>`;
+    // eredmény
+    const out = [];
+    if (p.stmt) {
+      const st = p.stmt;
+      if (e.assigns) for (const a of e.assigns) out.push([`#${a.n} =`, fv(a.v)]);
+      if (st.type === 'if-goto') out.push(['Feltétel', e.cond ? `<span class="ok">IGAZ</span> → ugrik: GOTO ${fv(ev(st.target))}` : '<span class="no">HAMIS</span> → nem ugrik, a következő sorral folytatja']);
+      if (st.type === 'if-then') out.push(['Feltétel', e.cond ? '<span class="ok">IGAZ</span> → az értékadás megtörtént' : '<span class="no">HAMIS</span> → az értékadás elmaradt']);
+      if (st.type === 'while') out.push(['Feltétel', e.cond ? `<span class="ok">IGAZ</span> → a ciklus (DO${st.id}) fut` : `<span class="no">HAMIS</span> → kilép az END${st.id} után`]);
+      if (st.type === 'goto') out.push(['Ugrás', 'GOTO ' + fv(ev(st.target))]);
+    } else if (e.wv) {
+      for (const [a, v] of Object.entries(e.wv)) out.push([a, fv(v)]);
+      if (e.gcodes && e.gcodes.length) out.push(['G', e.gcodes.join(' ')]);
+      if (e.mcodes && e.mcodes.length) out.push(['M', e.mcodes.join(' ')]);
+    }
+    if (e.alarm) out.push(['RIASZTÁS', `#3000=${e.alarm.code} ${esc(e.alarm.msg || '')}`]);
+    if (out.length) h += `<table class="res"><tr><th colspan="2">Eredmény</th></tr>${out.map(([a, v]) => `<tr class="res"><td>${esc(a)}</td><td class="v">${v}</td></tr>`).join('')}</table>`;
+    if (!used.size && !rows.length) h += '<p class="note">Ebben a sorban nincs makróváltozó vagy képlet.</p>';
+    h += `<p class="hint">A szimuláció mostani helyén (${this.time.toFixed(1)} s) érvényes értékekkel. Lépés, lejátszás után a ⟳ gombbal (F9) frissül; más sorra kattintva magától.</p>`;
+    B.innerHTML = h;
+  }
+
   // ---------- Referenciapont ----------
   ensureRef() {
     // egyszerre csak egy ablak, minden hiányzó oldallal
@@ -889,6 +983,7 @@ class App {
 
   // ---------- Kódkattintás / pályaérintés ----------
   onCursorLine(side, line) {
+    if (!$('#evalPanel').classList.contains('hidden')) setTimeout(() => this.showEval(side), 0);
     const d = this.docs[side];
     if (!d.res) return;
     const idxs = [];

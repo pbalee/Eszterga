@@ -167,3 +167,25 @@ function eqv(a, b) {
   if (a == null || b == null) return false;
   return Math.abs(a - b) < 1e-9;
 }
+
+// Kifejezés visszaírása szöveggé (a kiértékelő ablakhoz)
+export function exprToString(e) {
+  if (!e) return '';
+  if (e.num !== undefined) return e.raw ?? String(e.num);
+  if (e.v) return e.v.num !== undefined ? '#' + e.v.num : '#[' + exprToString(e.v) + ']';
+  if (e.fn === 'ATAN2') return 'ATAN[' + exprToString(e.a) + ']/[' + exprToString(e.b) + ']';
+  if (e.fn) return e.fn + '[' + exprToString(e.a) + ']';
+  if (e.op === 'neg') return '-' + wrap(e.a);
+  const sp = /^[A-Z]+$/.test(e.op) ? ' ' + e.op + ' ' : e.op;
+  return wrap(e.a) + sp + wrap(e.b);
+}
+function wrap(e) { return e && e.op && e.op !== 'neg' ? '[' + exprToString(e) + ']' : exprToString(e); }
+// Részkifejezések (belülről kifelé), amelyekben változó vagy függvény van
+export function subExprs(e, out = []) {
+  if (!e || e.num !== undefined) return out;
+  if (e.v) { if (e.v.num === undefined) { subExprs(e.v, out); out.push({ e: e.v, label: '#[…] index' }); } return out; }
+  if (e.a) subExprs(e.a, out);
+  if (e.b) subExprs(e.b, out);
+  out.push({ e });
+  return out;
+}

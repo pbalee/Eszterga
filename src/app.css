@@ -185,6 +185,18 @@ table.mg button.sug, table.mg button.del { border: 1px solid var(--c-uiBorder); 
 .themegrid .tp .c { padding: 4px 6px; font-family: Consolas, monospace; font-size: 11px; line-height: 1.35; }
 .themegrid .tp .s { position: relative; }
 .themegrid .tn { display: block; padding: 4px 8px; font-size: 12px; background: var(--c-uiPanel); }
+.eval-panel { position: fixed; left: 8px; top: 84px; width: min(560px, 96vw); max-height: 70vh; z-index: 41; display: flex; flex-direction: column;
+  background: var(--c-uiBg); border: 1px solid var(--c-uiBorder); border-radius: 6px; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+.eval-panel.hidden { display: none; }
+.eval-panel .mp-head button { border: 1px solid var(--c-uiBorder); background: var(--c-uiBg); padding: 2px 9px; border-radius: 3px; }
+.ev-body { overflow: auto; padding: 8px 10px; font-size: 12.5px; }
+.ev-body .ev-code { font-family: var(--code-font); background: var(--c-codeBg); color: var(--c-codeText); border: 1px solid var(--c-uiBorder); padding: 5px 8px; border-radius: 4px; white-space: pre-wrap; word-break: break-all; margin: 4px 0 8px; }
+.ev-body table { border-collapse: collapse; width: 100%; font-family: var(--code-font); font-size: 12px; margin-bottom: 8px; }
+.ev-body td, .ev-body th { border-bottom: 1px solid color-mix(in srgb, var(--c-uiBorder) 50%, transparent); padding: 3px 6px; text-align: left; vertical-align: top; }
+.ev-body td.v { text-align: right; font-weight: bold; white-space: nowrap; }
+.ev-body .res td { color: var(--c-uiAccent); }
+.ev-body .note { opacity: .8; margin: 2px 0 6px; }
+.ev-body .ok { color: #2e7d32; font-weight: bold; } .ev-body .no { color: #c62828; font-weight: bold; }
 .chk { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; font-size: 12px; }
 #zeroBanner { display: none; }
 .macro-panel { position: fixed; right: 8px; top: 80px; width: min(620px, 96vw); max-height: 70vh; z-index: 40; display: flex; flex-direction: column;
