@@ -1,0 +1,6 @@
+{
+  "appId": "hu.pbalee.eszterga",
+  "appName": "Eszterga CNC",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

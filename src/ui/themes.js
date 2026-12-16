@@ -1,0 +1,379 @@
+// Témák és alapbeállítások
+
+export const COLOR_LABELS = {
+  // felület
+  uiBg: 'Felület háttér', uiPanel: 'Panel / eszköztár', uiText: 'Felület szöveg', uiAccent: 'Kiemelő szín', uiBorder: 'Keret',
+  // kód
+  codeBg: 'Kód háttér', codeText: 'Kód alap szöveg', gutterBg: 'Sorszám sáv háttér', gutterText: 'Sorszámok',
+  simLine: 'Futó mondat sora (háttér)', selLine: 'Kijelölt sor háttér',
+  n: 'N mondatszám', g0: 'G0 gyorsjárat', g1: 'G1 egyenes', g23: 'G2/G3 ív', gref: 'G28/G53 referencia', g: 'Egyéb G kód',
+  m: 'M kód', msync: 'M5xx szinkron', msyncBg: 'Szinkron sor háttér', t: 'T szerszám', s: 'S fordulat', f: 'F előtolás',
+  ax: 'Koordináták (X Z U W R…)', p: 'P Q L', var: '# makróváltozó', kw: 'Makró kulcsszó', op: 'Műveleti jel', cmt: 'Megjegyzés', num: 'Szám', prog: 'O programszám', err: 'Hiba',
+  // szimuláció
+  simBg1: 'Szimuláció háttér (fent)', simBg2: 'Szimuláció háttér (lent)', rapid: 'G0 pálya (pontvonal)', feed: 'G1 pálya', arc: 'G2/G3 pálya',
+  ref: 'G28/G53 pálya', axis: 'Z tengely vonal', zero: 'Nullpont jel', tool: 'Szerszám jel', simText: 'Szimuláció szöveg',
+  boxBg: 'Szövegdoboz háttér', boxText: 'Szövegdoboz szöveg', measure: 'Mérés', future: 'Hátralévő pálya', sync: 'Szinkronpont',
+};
+
+export const COLOR_GROUPS = {
+  'Felület': ['uiBg', 'uiPanel', 'uiText', 'uiAccent', 'uiBorder'],
+  'Kód': ['codeBg', 'codeText', 'gutterBg', 'gutterText', 'simLine', 'selLine', 'n', 'g0', 'g1', 'g23', 'gref', 'g', 'm', 'msync', 'msyncBg', 't', 's', 'f', 'ax', 'p', 'var', 'kw', 'op', 'cmt', 'num', 'prog', 'err'],
+  'Szimuláció': ['simBg1', 'simBg2', 'rapid', 'feed', 'arc', 'ref', 'axis', 'zero', 'tool', 'simText', 'boxBg', 'boxText', 'measure', 'future', 'sync'],
+};
+
+const base = {
+  uiBg: '#f0f0f0', uiPanel: '#e4e4e4', uiText: '#1b1b1b', uiAccent: '#1565c0', uiBorder: '#b9b9b9',
+  codeBg: '#ffffff', codeText: '#000000', gutterBg: '#e4e4e4', gutterText: '#808080', simLine: '#fff59d', selLine: '#cfe8fc',
+  n: '#000000', g0: '#d50000', g1: '#00a000', g23: '#0000e0', gref: '#808080', g: '#000080', m: '#000000', msync: '#e65100', msyncBg: '#ffe0b2',
+  t: '#000000', s: '#000000', f: '#000000', ax: '#000000', p: '#000000', var: '#008080', kw: '#0000ff', op: '#000080', cmt: '#8000ff', num: '#000000', prog: '#000000', err: '#ff0000',
+  simBg1: '#000040', simBg2: '#2a2aff', rapid: '#ff3030', feed: '#40ff40', arc: '#40ff40', ref: '#c0c0c0', axis: '#9aa4ff', zero: '#ffffff', tool: '#ff2080',
+  simText: '#ffffff', boxBg: '#fffde7', boxText: '#111111', measure: '#ffeb3b', future: '#7f86c9', sync: '#ff9800',
+};
+
+export const THEMES = {
+  alap: {
+    name: 'Alap (kék szimuláció)',
+    lineMode: 'motion', font: '"Courier New", Courier, monospace', colors: { ...base },
+  },
+  npp: {
+    name: 'Notepad++ (jegyzettömb)',
+    lineMode: 'token', font: '"Courier New", Consolas, monospace',
+    colors: {
+      ...base,
+      uiBg: '#f3f3f3', uiPanel: '#ececec', gutterBg: '#e4e4e4', gutterText: '#808080', simLine: '#e8e8ff', selLine: '#c0c0c0',
+      n: '#808080', g0: '#ff0000', g1: '#008000', g23: '#0000ff', gref: '#808080', g: '#0000ff', m: '#ff8000', msync: '#ffffff', msyncBg: '#ff8000',
+      t: '#8000ff', s: '#804000', f: '#804000', ax: '#000000', p: '#804000', var: '#008080', kw: '#0000ff', op: '#000080', cmt: '#008000', num: '#ff8000', prog: '#800000',
+      simBg1: '#ffffff', simBg2: '#e8eef5', rapid: '#e00000', feed: '#008000', arc: '#0050d0', ref: '#909090', axis: '#5060a0', zero: '#000000', tool: '#c2185b',
+      simText: '#202020', boxBg: '#ffffe1', boxText: '#000000', measure: '#d000d0', future: '#b0b8c8', sync: '#ff8000',
+    },
+  },
+  dark: {
+    name: 'Sötét (Obsidian)',
+    lineMode: 'token', font: 'Consolas, "DejaVu Sans Mono", monospace',
+    colors: {
+      ...base,
+      uiBg: '#1e2224', uiPanel: '#2b3134', uiText: '#e0e2e4', uiAccent: '#66bb6a', uiBorder: '#3d4548',
+      codeBg: '#293134', codeText: '#e0e2e4', gutterBg: '#3f4b4e', gutterText: '#81969a', simLine: '#4a5a2a', selLine: '#2f4f6f',
+      n: '#7f8c8d', g0: '#ff6b6b', g1: '#93c763', g23: '#678cb1', gref: '#9e9e9e', g: '#a082bd', m: '#ec7600', msync: '#1e2224', msyncBg: '#ffb74d',
+      t: '#e8e2b7', s: '#ffcd22', f: '#ffcd22', ax: '#e0e2e4', p: '#d39745', var: '#4dd0e1', kw: '#93c763', op: '#e8e2b7', cmt: '#7d8c93', num: '#ffcd22', prog: '#ffcd22',
+      simBg1: '#101418', simBg2: '#1e2a33', rapid: '#ff5252', feed: '#69f0ae', arc: '#40c4ff', ref: '#8d8d8d', axis: '#607d8b', zero: '#ffffff', tool: '#ff4081',
+      simText: '#e0e2e4', boxBg: '#263238', boxText: '#eceff1', measure: '#ffd740', future: '#37474f', sync: '#ffab40',
+    },
+  },
+  edgecam: {
+    name: 'EdgeCAM klasszikus ISO szerkesztő',
+    lineMode: 'token', font: '"Courier New", Courier, monospace',
+    colors: {
+      ...base,
+      uiBg: '#d4d0c8', uiPanel: '#d4d0c8', uiText: '#000000', uiAccent: '#0a246a', uiBorder: '#808080',
+      codeBg: '#ffffff', codeText: '#000000', gutterBg: '#d4d0c8', gutterText: '#000000', simLine: '#0a246a', selLine: '#b5c4e6',
+      n: '#808080', g0: '#0000ff', g1: '#0000ff', g23: '#0000ff', gref: '#0000ff', g: '#0000ff', m: '#ff0000', msync: '#ff0000', msyncBg: '#ffff80',
+      t: '#008000', s: '#800080', f: '#800080', ax: '#000000', p: '#000000', var: '#008080', kw: '#000080', op: '#000000', cmt: '#808000', num: '#000000', prog: '#000000',
+      simBg1: '#000000', simBg2: '#000000', rapid: '#ff0000', feed: '#ffff00', arc: '#00ffff', ref: '#808080', axis: '#00a000', zero: '#ffffff', tool: '#ff00ff',
+      simText: '#ffffff', boxBg: '#ffffe1', boxText: '#000000', measure: '#ffffff', future: '#404040', sync: '#ff8000',
+    },
+  },
+};
+
+// ---- további témák ----
+const mk = (name, lineMode, font, c) => ({ name, lineMode, font, colors: { ...base, ...c } });
+const MONO = 'Consolas, "DejaVu Sans Mono", monospace';
+Object.assign(THEMES, {
+  monokai: mk('Monokai', 'token', MONO, {
+    uiBg: '#1e1f1c', uiPanel: '#272822', uiText: '#f8f8f2', uiAccent: '#a6e22e', uiBorder: '#3e3d32',
+    codeBg: '#272822', codeText: '#f8f8f2', gutterBg: '#2f3129', gutterText: '#8f908a', simLine: '#49483e', selLine: '#3e3d32',
+    n: '#75715e', g0: '#f92672', g1: '#a6e22e', g23: '#66d9ef', gref: '#75715e', g: '#ae81ff', m: '#fd971f', msync: '#272822', msyncBg: '#e6db74',
+    t: '#e6db74', s: '#fd971f', f: '#fd971f', ax: '#f8f8f2', p: '#fd971f', var: '#66d9ef', kw: '#f92672', op: '#f8f8f2', cmt: '#75715e', num: '#ae81ff', prog: '#e6db74',
+    simBg1: '#1b1c18', simBg2: '#2d2e27', rapid: '#f92672', feed: '#a6e22e', arc: '#66d9ef', ref: '#75715e', axis: '#8f908a', zero: '#f8f8f2', tool: '#fd971f',
+    simText: '#f8f8f2', boxBg: '#3e3d32', boxText: '#f8f8f2', measure: '#e6db74', future: '#49483e', sync: '#fd971f',
+  }),
+  dracula: mk('Dracula', 'token', MONO, {
+    uiBg: '#21222c', uiPanel: '#282a36', uiText: '#f8f8f2', uiAccent: '#bd93f9', uiBorder: '#44475a',
+    codeBg: '#282a36', codeText: '#f8f8f2', gutterBg: '#21222c', gutterText: '#6272a4', simLine: '#44475a', selLine: '#3b3e52',
+    n: '#6272a4', g0: '#ff5555', g1: '#50fa7b', g23: '#8be9fd', gref: '#6272a4', g: '#bd93f9', m: '#ffb86c', msync: '#282a36', msyncBg: '#f1fa8c',
+    t: '#ff79c6', s: '#ffb86c', f: '#ffb86c', ax: '#f8f8f2', p: '#ffb86c', var: '#8be9fd', kw: '#ff79c6', op: '#f8f8f2', cmt: '#6272a4', num: '#bd93f9', prog: '#f1fa8c',
+    simBg1: '#191a21', simBg2: '#282a36', rapid: '#ff5555', feed: '#50fa7b', arc: '#8be9fd', ref: '#6272a4', axis: '#6272a4', zero: '#f8f8f2', tool: '#ff79c6',
+    simText: '#f8f8f2', boxBg: '#44475a', boxText: '#f8f8f2', measure: '#f1fa8c', future: '#44475a', sync: '#ffb86c',
+  }),
+  nord: mk('Nord (hideg kék)', 'token', MONO, {
+    uiBg: '#2e3440', uiPanel: '#3b4252', uiText: '#eceff4', uiAccent: '#88c0d0', uiBorder: '#4c566a',
+    codeBg: '#2e3440', codeText: '#d8dee9', gutterBg: '#3b4252', gutterText: '#616e88', simLine: '#434c5e', selLine: '#434c5e',
+    n: '#616e88', g0: '#bf616a', g1: '#a3be8c', g23: '#81a1c1', gref: '#616e88', g: '#b48ead', m: '#d08770', msync: '#2e3440', msyncBg: '#ebcb8b',
+    t: '#ebcb8b', s: '#d08770', f: '#d08770', ax: '#d8dee9', p: '#d08770', var: '#8fbcbb', kw: '#81a1c1', op: '#eceff4', cmt: '#616e88', num: '#b48ead', prog: '#ebcb8b',
+    simBg1: '#242933', simBg2: '#2e3440', rapid: '#bf616a', feed: '#a3be8c', arc: '#88c0d0', ref: '#616e88', axis: '#4c566a', zero: '#eceff4', tool: '#ebcb8b',
+    simText: '#eceff4', boxBg: '#3b4252', boxText: '#eceff4', measure: '#ebcb8b', future: '#434c5e', sync: '#d08770',
+  }),
+  solarLight: mk('Solarized világos', 'token', MONO, {
+    uiBg: '#eee8d5', uiPanel: '#e4ddc8', uiText: '#586e75', uiAccent: '#268bd2', uiBorder: '#c9c1a8',
+    codeBg: '#fdf6e3', codeText: '#586e75', gutterBg: '#eee8d5', gutterText: '#93a1a1', simLine: '#f5e9b8', selLine: '#e6dfc8',
+    n: '#93a1a1', g0: '#dc322f', g1: '#859900', g23: '#268bd2', gref: '#93a1a1', g: '#6c71c4', m: '#cb4b16', msync: '#fdf6e3', msyncBg: '#b58900',
+    t: '#d33682', s: '#b58900', f: '#b58900', ax: '#586e75', p: '#b58900', var: '#2aa198', kw: '#859900', op: '#657b83', cmt: '#93a1a1', num: '#2aa198', prog: '#cb4b16',
+    simBg1: '#fdf6e3', simBg2: '#eee8d5', rapid: '#dc322f', feed: '#859900', arc: '#268bd2', ref: '#93a1a1', axis: '#839496', zero: '#073642', tool: '#d33682',
+    simText: '#586e75', boxBg: '#fdf6e3', boxText: '#073642', measure: '#6c71c4', future: '#d3cbb3', sync: '#cb4b16',
+  }),
+  solarDark: mk('Solarized sötét', 'token', MONO, {
+    uiBg: '#002b36', uiPanel: '#073642', uiText: '#93a1a1', uiAccent: '#268bd2', uiBorder: '#0f4a57',
+    codeBg: '#002b36', codeText: '#93a1a1', gutterBg: '#073642', gutterText: '#586e75', simLine: '#0d4a3a', selLine: '#0a4050',
+    n: '#586e75', g0: '#dc322f', g1: '#859900', g23: '#268bd2', gref: '#586e75', g: '#6c71c4', m: '#cb4b16', msync: '#002b36', msyncBg: '#b58900',
+    t: '#d33682', s: '#b58900', f: '#b58900', ax: '#93a1a1', p: '#b58900', var: '#2aa198', kw: '#859900', op: '#839496', cmt: '#586e75', num: '#2aa198', prog: '#cb4b16',
+    simBg1: '#00212b', simBg2: '#002b36', rapid: '#dc322f', feed: '#859900', arc: '#2aa198', ref: '#586e75', axis: '#586e75', zero: '#eee8d5', tool: '#d33682',
+    simText: '#93a1a1', boxBg: '#073642', boxText: '#eee8d5', measure: '#b58900', future: '#0f4a57', sync: '#cb4b16',
+  }),
+  gruvbox: mk('Gruvbox (meleg barna)', 'token', MONO, {
+    uiBg: '#1d2021', uiPanel: '#282828', uiText: '#ebdbb2', uiAccent: '#d79921', uiBorder: '#504945',
+    codeBg: '#282828', codeText: '#ebdbb2', gutterBg: '#32302f', gutterText: '#7c6f64', simLine: '#3c3836', selLine: '#504945',
+    n: '#7c6f64', g0: '#fb4934', g1: '#b8bb26', g23: '#83a598', gref: '#928374', g: '#d3869b', m: '#fe8019', msync: '#282828', msyncBg: '#fabd2f',
+    t: '#fabd2f', s: '#fe8019', f: '#fe8019', ax: '#ebdbb2', p: '#fe8019', var: '#8ec07c', kw: '#fb4934', op: '#ebdbb2', cmt: '#928374', num: '#d3869b', prog: '#fabd2f',
+    simBg1: '#1d2021', simBg2: '#32302f', rapid: '#fb4934', feed: '#b8bb26', arc: '#83a598', ref: '#928374', axis: '#665c54', zero: '#ebdbb2', tool: '#fe8019',
+    simText: '#ebdbb2', boxBg: '#3c3836', boxText: '#ebdbb2', measure: '#fabd2f', future: '#504945', sync: '#fe8019',
+  }),
+  fanuc: mk('Fanuc vezérlő (fekete-sárga)', 'token', '"Courier New", Courier, monospace', {
+    uiBg: '#2b2b2b', uiPanel: '#3a3a3a', uiText: '#f0f0f0', uiAccent: '#f5c400', uiBorder: '#555555',
+    codeBg: '#000000', codeText: '#f0f0f0', gutterBg: '#1a1a1a', gutterText: '#7a7a7a', simLine: '#f5c400', selLine: '#333333',
+    n: '#7fd4ff', g0: '#ff5050', g1: '#7cfc00', g23: '#00e5ff', gref: '#a0a0a0', g: '#ffffff', m: '#ffd000', msync: '#000000', msyncBg: '#ff9800',
+    t: '#ff9cf0', s: '#ffd000', f: '#ffd000', ax: '#f0f0f0', p: '#ffd000', var: '#00e5ff', kw: '#7fd4ff', op: '#f0f0f0', cmt: '#7cfc00', num: '#f0f0f0', prog: '#f5c400',
+    simBg1: '#000000', simBg2: '#0a0a0a', rapid: '#ff5050', feed: '#7cfc00', arc: '#00e5ff', ref: '#808080', axis: '#f5c400', zero: '#ffffff', tool: '#ffd000',
+    simText: '#f0f0f0', boxBg: '#1a1a1a', boxText: '#f5c400', measure: '#ff9cf0', future: '#303030', sync: '#ff9800',
+  }),
+  mazatrol: mk('Mazatrol (kék-szürke vezérlő)', 'token', MONO, {
+    uiBg: '#c9ced6', uiPanel: '#aeb6c2', uiText: '#0b1a33', uiAccent: '#0050a0', uiBorder: '#7f8a99',
+    codeBg: '#e9edf2', codeText: '#0b1a33', gutterBg: '#c9ced6', gutterText: '#4b5869', simLine: '#ffe680', selLine: '#cfdcf0',
+    n: '#4b5869', g0: '#c00000', g1: '#007a33', g23: '#0050a0', gref: '#6b7787', g: '#5b2a86', m: '#b35900', msync: '#ffffff', msyncBg: '#b35900',
+    t: '#a0007a', s: '#805300', f: '#805300', ax: '#0b1a33', p: '#805300', var: '#00707a', kw: '#0050a0', op: '#0b1a33', cmt: '#5f6b7b', num: '#0b1a33', prog: '#c00000',
+    simBg1: '#0a1f44', simBg2: '#1c3f7a', rapid: '#ff6b6b', feed: '#7dff9b', arc: '#7fd6ff', ref: '#b8c2d0', axis: '#8fa3c7', zero: '#ffffff', tool: '#ffcc00',
+    simText: '#ffffff', boxBg: '#e9edf2', boxText: '#0b1a33', measure: '#ffcc00', future: '#3a5a8f', sync: '#ff9800',
+  }),
+  contrast: mk('Nagy kontraszt (műhely, erős fény)', 'token', '"Courier New", Courier, monospace', {
+    uiBg: '#ffffff', uiPanel: '#e0e0e0', uiText: '#000000', uiAccent: '#0000c0', uiBorder: '#000000',
+    codeBg: '#ffffff', codeText: '#000000', gutterBg: '#e0e0e0', gutterText: '#000000', simLine: '#ffff00', selLine: '#c0d8ff',
+    n: '#555555', g0: '#d00000', g1: '#006000', g23: '#0000d0', gref: '#555555', g: '#000000', m: '#a04000', msync: '#ffffff', msyncBg: '#d05000',
+    t: '#800080', s: '#000000', f: '#000000', ax: '#000000', p: '#000000', var: '#006060', kw: '#0000d0', op: '#000000', cmt: '#606060', num: '#000000', prog: '#000000',
+    simBg1: '#ffffff', simBg2: '#ffffff', rapid: '#e00000', feed: '#008000', arc: '#0000e0', ref: '#606060', axis: '#000000', zero: '#000000', tool: '#c000c0',
+    simText: '#000000', boxBg: '#ffffcc', boxText: '#000000', measure: '#ff6600', future: '#c8c8c8', sync: '#d05000',
+  }),
+  night: mk('Éjszakai (vörös, nem vakít)', 'token', MONO, {
+    uiBg: '#0a0000', uiPanel: '#170303', uiText: '#d04a3a', uiAccent: '#a02818', uiBorder: '#3a0d08',
+    codeBg: '#0a0000', codeText: '#c84432', gutterBg: '#120202', gutterText: '#6a2015', simLine: '#2a0805', selLine: '#220604',
+    n: '#6a2015', g0: '#ff5a40', g1: '#d87a30', g23: '#e09050', gref: '#7a2a1a', g: '#c84432', m: '#e06030', msync: '#0a0000', msyncBg: '#a04020',
+    t: '#ff8060', s: '#c86030', f: '#c86030', ax: '#c84432', p: '#c86030', var: '#e07050', kw: '#ff6a50', op: '#c84432', cmt: '#7a2a1a', num: '#d05a40', prog: '#ff6a50',
+    simBg1: '#050000', simBg2: '#120202', rapid: '#ff4a30', feed: '#d87a30', arc: '#e09050', ref: '#6a2015', axis: '#5a1a10', zero: '#ff8060', tool: '#ff6a50',
+    simText: '#d04a3a', boxBg: '#1a0404', boxText: '#e06048', measure: '#ffa070', future: '#2a0a06', sync: '#e06030',
+  }),
+  vscode: mk('VS Code sötét', 'token', 'Consolas, "Cascadia Mono", monospace', {
+    uiBg: '#1e1e1e', uiPanel: '#252526', uiText: '#cccccc', uiAccent: '#0e639c', uiBorder: '#3c3c3c',
+    codeBg: '#1e1e1e', codeText: '#d4d4d4', gutterBg: '#1e1e1e', gutterText: '#858585', simLine: '#264f78', selLine: '#2a2d2e',
+    n: '#858585', g0: '#f44747', g1: '#6a9955', g23: '#569cd6', gref: '#808080', g: '#c586c0', m: '#ce9178', msync: '#1e1e1e', msyncBg: '#dcdcaa',
+    t: '#dcdcaa', s: '#b5cea8', f: '#b5cea8', ax: '#9cdcfe', p: '#b5cea8', var: '#4ec9b0', kw: '#c586c0', op: '#d4d4d4', cmt: '#6a9955', num: '#b5cea8', prog: '#dcdcaa',
+    simBg1: '#181818', simBg2: '#252526', rapid: '#f44747', feed: '#6a9955', arc: '#569cd6', ref: '#808080', axis: '#555555', zero: '#d4d4d4', tool: '#ce9178',
+    simText: '#cccccc', boxBg: '#252526', boxText: '#d4d4d4', measure: '#dcdcaa', future: '#3c3c3c', sync: '#ce9178',
+  }),
+  paper: mk('Papír (nyomtatott rajz)', 'token', '"Courier New", Courier, monospace', {
+    uiBg: '#f7f4ec', uiPanel: '#ece7da', uiText: '#2b2b2b', uiAccent: '#2f5d8a', uiBorder: '#cfc8b6',
+    codeBg: '#fffdf7', codeText: '#2b2b2b', gutterBg: '#ece7da', gutterText: '#9a927f', simLine: '#fff1b8', selLine: '#e6eef7',
+    n: '#9a927f', g0: '#b22222', g1: '#2e7d32', g23: '#1f5fa8', gref: '#8a8a8a', g: '#2b2b2b', m: '#8a5a00', msync: '#ffffff', msyncBg: '#c77700',
+    t: '#7b1fa2', s: '#2b2b2b', f: '#2b2b2b', ax: '#2b2b2b', p: '#2b2b2b', var: '#00796b', kw: '#1f5fa8', op: '#2b2b2b', cmt: '#8a7f6a', num: '#2b2b2b', prog: '#b22222',
+    simBg1: '#ffffff', simBg2: '#f4f1e8', rapid: '#d32f2f', feed: '#111111', arc: '#111111', ref: '#9e9e9e', axis: '#1f5fa8', zero: '#111111', tool: '#d32f2f',
+    simText: '#2b2b2b', boxBg: '#ffffff', boxText: '#111111', measure: '#1f5fa8', future: '#d8d2c2', sync: '#c77700',
+  }),
+});
+THEMES.fanuc.simLineText = '#000000';
+
+// ---- még több téma ----
+Object.assign(THEMES, {
+  sinumerik: mk('Siemens Sinumerik (türkiz-szürke)', 'token', MONO, {
+    uiBg: '#d9dee3', uiPanel: '#b9c3cc', uiText: '#1a2a33', uiAccent: '#009999', uiBorder: '#8a99a6',
+    codeBg: '#f4f6f8', codeText: '#1a2a33', gutterBg: '#d9dee3', gutterText: '#5a6b78', simLine: '#bfe8e8', selLine: '#dde7ee',
+    n: '#5a6b78', g0: '#d12d2d', g1: '#1e7f3c', g23: '#0066b3', gref: '#6b7a86', g: '#007a7a', m: '#a85a00', msync: '#ffffff', msyncBg: '#e08a00',
+    t: '#8a2be2', s: '#6b4f00', f: '#6b4f00', ax: '#1a2a33', p: '#6b4f00', var: '#007a7a', kw: '#0066b3', op: '#1a2a33', cmt: '#5d8a8a', num: '#1a2a33', prog: '#009999',
+    simBg1: '#e8eef2', simBg2: '#c5d1da', rapid: '#d12d2d', feed: '#1e7f3c', arc: '#0066b3', ref: '#7a8894', axis: '#00a0a0', zero: '#1a2a33', tool: '#e08a00',
+    simText: '#1a2a33', boxBg: '#ffffff', boxText: '#1a2a33', measure: '#8a2be2', future: '#a9b6c1', sync: '#e08a00',
+  }),
+  heidenhain: mk('Heidenhain (szürke-narancs)', 'token', MONO, {
+    uiBg: '#3a3d42', uiPanel: '#4a4e55', uiText: '#e6e6e6', uiAccent: '#f39200', uiBorder: '#5d626b',
+    codeBg: '#2a2d31', codeText: '#e6e6e6', gutterBg: '#33363b', gutterText: '#8a8f98', simLine: '#5a4520', selLine: '#3f444b',
+    n: '#8a8f98', g0: '#ff6b5b', g1: '#8bd17c', g23: '#6cb8ff', gref: '#9aa0a8', g: '#f39200', m: '#ffcc66', msync: '#2a2d31', msyncBg: '#f39200',
+    t: '#ffa94d', s: '#ffcc66', f: '#ffcc66', ax: '#e6e6e6', p: '#ffcc66', var: '#7fdbca', kw: '#f39200', op: '#e6e6e6', cmt: '#8a8f98', num: '#e6e6e6', prog: '#f39200',
+    simBg1: '#1f2125', simBg2: '#3a3d42', rapid: '#ff6b5b', feed: '#8bd17c', arc: '#6cb8ff', ref: '#8a8f98', axis: '#f39200', zero: '#ffffff', tool: '#f39200',
+    simText: '#e6e6e6', boxBg: '#2a2d31', boxText: '#ffcc66', measure: '#7fdbca', future: '#4a4e55', sync: '#f39200',
+  }),
+  okuma: mk('Okuma OSP (zöld-szürke)', 'token', MONO, {
+    uiBg: '#d6dbd2', uiPanel: '#b8c2b2', uiText: '#1d2a1a', uiAccent: '#2e7d32', uiBorder: '#8d9a87',
+    codeBg: '#f1f4ee', codeText: '#1d2a1a', gutterBg: '#d6dbd2', gutterText: '#5c6b57', simLine: '#d6ecb8', selLine: '#e1e8da',
+    n: '#5c6b57', g0: '#c62828', g1: '#2e7d32', g23: '#1565c0', gref: '#6d7a68', g: '#4e342e', m: '#ad5700', msync: '#ffffff', msyncBg: '#ad5700',
+    t: '#6a1b9a', s: '#5d4600', f: '#5d4600', ax: '#1d2a1a', p: '#5d4600', var: '#00695c', kw: '#1565c0', op: '#1d2a1a', cmt: '#6d8a60', num: '#1d2a1a', prog: '#2e7d32',
+    simBg1: '#0f1a0d', simBg2: '#22331e', rapid: '#ff6e6e', feed: '#9cff8a', arc: '#80d8ff', ref: '#9aa894', axis: '#6f8f66', zero: '#ffffff', tool: '#ffd54f',
+    simText: '#e8f0e4', boxBg: '#f1f4ee', boxText: '#1d2a1a', measure: '#ffd54f', future: '#33452e', sync: '#ffb74d',
+  }),
+  haas: mk('Haas (fekete-piros)', 'token', MONO, {
+    uiBg: '#1a1a1a', uiPanel: '#2a2a2a', uiText: '#f2f2f2', uiAccent: '#d71920', uiBorder: '#444444',
+    codeBg: '#101010', codeText: '#f2f2f2', gutterBg: '#1c1c1c', gutterText: '#777777', simLine: '#4a1416', selLine: '#2c2c2c',
+    n: '#888888', g0: '#ff4d4d', g1: '#5cd65c', g23: '#4da6ff', gref: '#999999', g: '#ffffff', m: '#ffb84d', msync: '#101010', msyncBg: '#ffb84d',
+    t: '#ff80bf', s: '#ffd24d', f: '#ffd24d', ax: '#f2f2f2', p: '#ffd24d', var: '#66e0e0', kw: '#d71920', op: '#f2f2f2', cmt: '#8c8c8c', num: '#f2f2f2', prog: '#d71920',
+    simBg1: '#0a0a0a', simBg2: '#1e1e1e', rapid: '#ff4d4d', feed: '#5cd65c', arc: '#4da6ff', ref: '#777777', axis: '#d71920', zero: '#ffffff', tool: '#ffb84d',
+    simText: '#f2f2f2', boxBg: '#1c1c1c', boxText: '#f2f2f2', measure: '#ffd24d', future: '#333333', sync: '#ffb84d',
+  }),
+  crtGreen: mk('Retro CRT zöld (foszfor)', 'token', '"Courier New", Courier, monospace', {
+    uiBg: '#020a02', uiPanel: '#061406', uiText: '#33ff33', uiAccent: '#1f9f1f', uiBorder: '#0f3f0f',
+    codeBg: '#000800', codeText: '#33ff33', gutterBg: '#031003', gutterText: '#178f17', simLine: '#0f3a0f', selLine: '#0a240a',
+    n: '#1fa01f', g0: '#aaffaa', g1: '#33ff33', g23: '#7dff7d', gref: '#178f17', g: '#66ff66', m: '#ccffcc', msync: '#000800', msyncBg: '#33ff33',
+    t: '#ccffcc', s: '#7dff7d', f: '#7dff7d', ax: '#33ff33', p: '#7dff7d', var: '#99ff99', kw: '#ccffcc', op: '#33ff33', cmt: '#1a8f1a', num: '#33ff33', prog: '#ccffcc',
+    simBg1: '#000500', simBg2: '#021202', rapid: '#1a8f1a', feed: '#33ff33', arc: '#7dff7d', ref: '#0f5f0f', axis: '#0f5f0f', zero: '#ccffcc', tool: '#ccffcc',
+    simText: '#33ff33', boxBg: '#021202', boxText: '#33ff33', measure: '#ccffcc', future: '#0a2a0a', sync: '#ccffcc',
+  }),
+  crtAmber: mk('Retro CRT borostyán', 'token', '"Courier New", Courier, monospace', {
+    uiBg: '#0a0600', uiPanel: '#170e00', uiText: '#ffb000', uiAccent: '#b87a00', uiBorder: '#3d2800',
+    codeBg: '#080500', codeText: '#ffb000', gutterBg: '#120b00', gutterText: '#9a6a00', simLine: '#3d2a00', selLine: '#241800',
+    n: '#9a6a00', g0: '#ffe0a0', g1: '#ffb000', g23: '#ffcc55', gref: '#8a5f00', g: '#ffc533', m: '#fff0cc', msync: '#080500', msyncBg: '#ffb000',
+    t: '#fff0cc', s: '#ffcc55', f: '#ffcc55', ax: '#ffb000', p: '#ffcc55', var: '#ffd680', kw: '#fff0cc', op: '#ffb000', cmt: '#8a5f00', num: '#ffb000', prog: '#fff0cc',
+    simBg1: '#050300', simBg2: '#140c00', rapid: '#9a6a00', feed: '#ffb000', arc: '#ffcc55', ref: '#5f4100', axis: '#5f4100', zero: '#fff0cc', tool: '#fff0cc',
+    simText: '#ffb000', boxBg: '#140c00', boxText: '#ffb000', measure: '#fff0cc', future: '#2a1c00', sync: '#fff0cc',
+  }),
+  cyberpunk: mk('Cyberpunk (neon)', 'token', MONO, {
+    uiBg: '#0b0221', uiPanel: '#1a0638', uiText: '#f5f0ff', uiAccent: '#ff2a6d', uiBorder: '#3d1a6e',
+    codeBg: '#0d0221', codeText: '#e8e3ff', gutterBg: '#140330', gutterText: '#7a5cb8', simLine: '#3a0a4a', selLine: '#26104a',
+    n: '#7a5cb8', g0: '#ff2a6d', g1: '#05ffa1', g23: '#01cdfe', gref: '#7a5cb8', g: '#b967ff', m: '#fffb96', msync: '#0d0221', msyncBg: '#ff2a6d',
+    t: '#ff71ce', s: '#fffb96', f: '#fffb96', ax: '#e8e3ff', p: '#fffb96', var: '#01cdfe', kw: '#ff71ce', op: '#e8e3ff', cmt: '#6b56a8', num: '#b967ff', prog: '#05ffa1',
+    simBg1: '#05010f', simBg2: '#2a0845', rapid: '#ff2a6d', feed: '#05ffa1', arc: '#01cdfe', ref: '#6b56a8', axis: '#b967ff', zero: '#fffb96', tool: '#ff71ce',
+    simText: '#f5f0ff', boxBg: '#1a0638', boxText: '#05ffa1', measure: '#fffb96', future: '#2d1259', sync: '#fffb96',
+  }),
+  tokyo: mk('Tokyo Night', 'token', MONO, {
+    uiBg: '#16161e', uiPanel: '#1f2335', uiText: '#c0caf5', uiAccent: '#7aa2f7', uiBorder: '#292e42',
+    codeBg: '#1a1b26', codeText: '#c0caf5', gutterBg: '#16161e', gutterText: '#3b4261', simLine: '#283457', selLine: '#292e42',
+    n: '#565f89', g0: '#f7768e', g1: '#9ece6a', g23: '#7aa2f7', gref: '#565f89', g: '#bb9af7', m: '#ff9e64', msync: '#1a1b26', msyncBg: '#e0af68',
+    t: '#e0af68', s: '#ff9e64', f: '#ff9e64', ax: '#c0caf5', p: '#ff9e64', var: '#7dcfff', kw: '#bb9af7', op: '#89ddff', cmt: '#565f89', num: '#ff9e64', prog: '#e0af68',
+    simBg1: '#13131c', simBg2: '#1f2335', rapid: '#f7768e', feed: '#9ece6a', arc: '#7dcfff', ref: '#565f89', axis: '#3b4261', zero: '#c0caf5', tool: '#e0af68',
+    simText: '#c0caf5', boxBg: '#24283b', boxText: '#c0caf5', measure: '#e0af68', future: '#292e42', sync: '#ff9e64',
+  }),
+  mocha: mk('Catppuccin Mocha (pasztell sötét)', 'token', MONO, {
+    uiBg: '#181825', uiPanel: '#1e1e2e', uiText: '#cdd6f4', uiAccent: '#cba6f7', uiBorder: '#313244',
+    codeBg: '#1e1e2e', codeText: '#cdd6f4', gutterBg: '#181825', gutterText: '#6c7086', simLine: '#45475a', selLine: '#313244',
+    n: '#6c7086', g0: '#f38ba8', g1: '#a6e3a1', g23: '#89b4fa', gref: '#7f849c', g: '#cba6f7', m: '#fab387', msync: '#1e1e2e', msyncBg: '#f9e2af',
+    t: '#f5c2e7', s: '#fab387', f: '#fab387', ax: '#cdd6f4', p: '#fab387', var: '#94e2d5', kw: '#cba6f7', op: '#89dceb', cmt: '#6c7086', num: '#fab387', prog: '#f9e2af',
+    simBg1: '#11111b', simBg2: '#1e1e2e', rapid: '#f38ba8', feed: '#a6e3a1', arc: '#89b4fa', ref: '#6c7086', axis: '#45475a', zero: '#cdd6f4', tool: '#f5c2e7',
+    simText: '#cdd6f4', boxBg: '#313244', boxText: '#cdd6f4', measure: '#f9e2af', future: '#313244', sync: '#fab387',
+  }),
+  latte: mk('Catppuccin Latte (pasztell világos)', 'token', MONO, {
+    uiBg: '#e6e9ef', uiPanel: '#dce0e8', uiText: '#4c4f69', uiAccent: '#8839ef', uiBorder: '#bcc0cc',
+    codeBg: '#eff1f5', codeText: '#4c4f69', gutterBg: '#e6e9ef', gutterText: '#8c8fa1', simLine: '#f2e3c2', selLine: '#dce0e8',
+    n: '#8c8fa1', g0: '#d20f39', g1: '#40a02b', g23: '#1e66f5', gref: '#8c8fa1', g: '#8839ef', m: '#fe640b', msync: '#eff1f5', msyncBg: '#df8e1d',
+    t: '#ea76cb', s: '#fe640b', f: '#fe640b', ax: '#4c4f69', p: '#fe640b', var: '#179299', kw: '#8839ef', op: '#04a5e5', cmt: '#9ca0b0', num: '#fe640b', prog: '#df8e1d',
+    simBg1: '#eff1f5', simBg2: '#dce0e8', rapid: '#d20f39', feed: '#40a02b', arc: '#1e66f5', ref: '#9ca0b0', axis: '#7287fd', zero: '#4c4f69', tool: '#ea76cb',
+    simText: '#4c4f69', boxBg: '#ffffff', boxText: '#4c4f69', measure: '#8839ef', future: '#c6cad6', sync: '#df8e1d',
+  }),
+  onedark: mk('One Dark', 'token', MONO, {
+    uiBg: '#21252b', uiPanel: '#282c34', uiText: '#abb2bf', uiAccent: '#61afef', uiBorder: '#3e4451',
+    codeBg: '#282c34', codeText: '#abb2bf', gutterBg: '#21252b', gutterText: '#5c6370', simLine: '#3e4451', selLine: '#2c313a',
+    n: '#5c6370', g0: '#e06c75', g1: '#98c379', g23: '#61afef', gref: '#5c6370', g: '#c678dd', m: '#d19a66', msync: '#282c34', msyncBg: '#e5c07b',
+    t: '#e5c07b', s: '#d19a66', f: '#d19a66', ax: '#abb2bf', p: '#d19a66', var: '#56b6c2', kw: '#c678dd', op: '#abb2bf', cmt: '#5c6370', num: '#d19a66', prog: '#e5c07b',
+    simBg1: '#1b1e23', simBg2: '#282c34', rapid: '#e06c75', feed: '#98c379', arc: '#61afef', ref: '#5c6370', axis: '#4b5263', zero: '#abb2bf', tool: '#e5c07b',
+    simText: '#abb2bf', boxBg: '#2c313a', boxText: '#abb2bf', measure: '#e5c07b', future: '#3e4451', sync: '#d19a66',
+  }),
+  github: mk('GitHub világos', 'token', '"Cascadia Mono", Consolas, monospace', {
+    uiBg: '#f6f8fa', uiPanel: '#eaeef2', uiText: '#1f2328', uiAccent: '#0969da', uiBorder: '#d0d7de',
+    codeBg: '#ffffff', codeText: '#1f2328', gutterBg: '#f6f8fa', gutterText: '#8c959f', simLine: '#fff8c5', selLine: '#ddf4ff',
+    n: '#8c959f', g0: '#cf222e', g1: '#116329', g23: '#0550ae', gref: '#6e7781', g: '#8250df', m: '#953800', msync: '#ffffff', msyncBg: '#bc4c00',
+    t: '#8250df', s: '#953800', f: '#953800', ax: '#1f2328', p: '#953800', var: '#0a3069', kw: '#cf222e', op: '#1f2328', cmt: '#6e7781', num: '#0550ae', prog: '#116329',
+    simBg1: '#ffffff', simBg2: '#f6f8fa', rapid: '#cf222e', feed: '#1a7f37', arc: '#0969da', ref: '#8c959f', axis: '#8c959f', zero: '#1f2328', tool: '#8250df',
+    simText: '#1f2328', boxBg: '#ffffff', boxText: '#1f2328', measure: '#bf8700', future: '#d8dee4', sync: '#bc4c00',
+  }),
+  blueprint: mk('Kék tervrajz', 'token', '"Courier New", Courier, monospace', {
+    uiBg: '#0d3b66', uiPanel: '#0f4a80', uiText: '#e8f1ff', uiAccent: '#ffffff', uiBorder: '#3d6fa3',
+    codeBg: '#0b3157', codeText: '#e8f1ff', gutterBg: '#0d3b66', gutterText: '#86a9d1', simLine: '#1d5c99', selLine: '#164a7d',
+    n: '#86a9d1', g0: '#ffb3b3', g1: '#ffffff', g23: '#b3e0ff', gref: '#86a9d1', g: '#e8f1ff', m: '#ffe08a', msync: '#0b3157', msyncBg: '#ffe08a',
+    t: '#ffe08a', s: '#cfe6ff', f: '#cfe6ff', ax: '#e8f1ff', p: '#cfe6ff', var: '#b3e0ff', kw: '#ffffff', op: '#e8f1ff', cmt: '#86a9d1', num: '#e8f1ff', prog: '#ffe08a',
+    simBg1: '#0b3157', simBg2: '#134f88', rapid: '#ffb3b3', feed: '#ffffff', arc: '#ffffff', ref: '#86a9d1', axis: '#86a9d1', zero: '#ffffff', tool: '#ffe08a',
+    simText: '#e8f1ff', boxBg: '#0b3157', boxText: '#ffffff', measure: '#ffe08a', future: '#2d6aa3', sync: '#ffe08a',
+  }),
+});
+THEMES.blueprint.simLineText = '#ffffff';
+THEMES.crtGreen.simLineText = '#ccffcc';
+THEMES.crtAmber.simLineText = '#fff0cc';
+
+// csoportok a témaválasztóhoz
+export const THEME_GROUPS = [
+  ['Világos', ['alap', 'npp', 'solarLight', 'latte', 'github', 'paper', 'contrast']],
+  ['Sötét', ['dark', 'vscode', 'onedark', 'monokai', 'dracula', 'nord', 'tokyo', 'mocha', 'solarDark', 'gruvbox']],
+  ['Gépvezérlő hangulat', ['fanuc', 'mazatrol', 'sinumerik', 'heidenhain', 'okuma', 'haas', 'edgecam']],
+  ['Különleges', ['cyberpunk', 'blueprint', 'crtGreen', 'crtAmber', 'night']],
+];
+
+// az EdgeCAM témában a futó sor sötétkék, szöveg fehér
+THEMES.edgecam.simLineText = '#ffffff';
+
+export function defaultSettings() {
+  return {
+    version: 1,
+    theme: 'alap',
+    colors: {},              // egyedi felülírások
+    lineMode: null,          // null = a téma szerint ('motion' | 'token')
+    font: null,
+    fontSize: 14,
+    machine: 'Eszterga 1',
+    machines: [
+      defaultMachine('Eszterga 1', 'dual'),
+      defaultMachine('Eszterga 2', 'dual'),
+      defaultMillMachine('Maró Fanuc', 'fanuc'),
+      defaultMillMachine('Maró Mazak', 'mazak'),
+    ],
+    millAdded: true,
+    view: { layout: 'split', showFuture: true, showLabels: true, hideSim: false, hideCode: false, linkZoom: false, codeTab: 'L', millFrame: 'part', millPreset: 'iso' },
+    sim: { speed: 5, optStop: false },
+    recent: [],
+  };
+}
+
+// Marógép (5 tengely, A/C asztal)
+export function defaultMillMachine(id, control = 'fanuc') {
+  const mz = control === 'mazak';
+  return {
+    id, name: id, type: 'mill', control, sides: 'L',
+    rapid: 30000, rapidRot: 10000, toolChange: 4,
+    ref1: { x: 0, y: 0, z: 0, a: 0, c: 0 }, ref2: { x: 0, y: 0, z: 0, a: 0, c: 0 },
+    toolLenBase: mz ? 60000 : 11000, toolDiaBase: mz ? 61000 : 13000, curToolVar: mz ? 3020 : 0,
+    kin: { pivotY: 0, pivotZ: 0, aSign: 1, cSign: 1 },
+    macrosL: {}, macrosR: {}, macroNames: {}, tools: [], macroProfiles: {},
+  };
+}
+
+export function defaultMachine(id, sides = 'dual') {
+  return {
+    id, name: id, type: 'lathe', sides,     // 'dual' | 'L' | 'R'
+    singleShow: 'R',         // egyoldalas gépnél melyik oldalon jelenjen meg
+    refL: null, refR: null,  // {x (átmérő), z}
+    rapid: 20000, toolChange: 2,
+    syncMin: 500, syncMax: 599,
+    arcFlipL: false, arcFlipR: false,
+    macrosL: {}, macrosR: {},  // makró kezdőértékek oldalanként: { '100': 12.5 }
+  };
+}
+
+export function resolveTheme(settings) {
+  if (settings.theme === 'cimco') settings.theme = 'alap';
+  const th = THEMES[settings.theme] || THEMES.alap;
+  const colors = { ...th.colors, ...(settings.colors || {}) };
+  return {
+    colors,
+    lineMode: settings.lineMode || th.lineMode,
+    font: settings.font || th.font,
+    fontSize: settings.fontSize || 14,
+    simLineText: th.simLineText || null,
+  };
+}
+
+export function applyThemeCss(settings) {
+  const t = resolveTheme(settings);
+  const r = document.documentElement.style;
+  for (const [k, v] of Object.entries(t.colors)) r.setProperty('--c-' + k, v);
+  r.setProperty('--code-font', t.font);
+  r.setProperty('--code-size', t.fontSize + 'px');
+  r.setProperty('--simline-text', t.simLineText || 'inherit');
+  // a kiemelő színen olvasható betűszín (sárga kiemelésen fekete)
+  const hex = (t.colors.uiAccent || '#1565c0').replace('#', '');
+  if (hex.length === 6) {
+    const [R, G, B] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+    r.setProperty('--on-accent', (0.299 * R + 0.587 * G + 0.114 * B) > 0.6 ? '#000' : '#fff');
+  }
+  document.body.dataset.lineMode = t.lineMode;
+  document.body.dataset.theme = settings.theme;
+  return t;
+}
