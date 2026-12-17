@@ -19,7 +19,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.4.4';
+const VERSION = '0.4.5';
 
 class App {
   constructor() {
@@ -1507,7 +1507,7 @@ class App {
   }
   about() {
     this.alert('Eszterga CNC Editor', `<p><b>Verzió ${VERSION}</b> · platform: ${esc(this.platform.label())}</p>
-      <p>CNC program szerkesztő és szerszámpálya-szimulátor esztergákhoz (egy vagy két revolver, M5xx szinkron) és 5 tengelyes marógépekhez (A/C, Fanuc és Mazak EIA). Makró táblázat, szerszámtábla, sorkiértékelés, összehasonlítás.</p>
+      <p>CNC program szerkesztő és szerszámpálya-szimulátor esztergákhoz (egy vagy két revolver, M5xx szinkron), 5 tengelyes marógépekhez (A/C, Fanuc és Mazak EIA) és esztergamaró központokhoz (X Y Z, B fej, C orsó; vízszintes és függőleges kivitel, alsó revolver, ellenorsó). Makró táblázat, szerszámtábla, sorkiértékelés, összehasonlítás.</p>
       <table class="kbd">
         <tr><td>F5</td><td>lejátszás / megállítás</td></tr>
         <tr><td>F10 / Shift+F10</td><td>következő / előző mondat</td></tr>
@@ -1518,9 +1518,10 @@ class App {
         <tr><td>dupla kattintás a kódban</td><td>a szimuláció odaugrik</td></tr>
         <tr><td>dupla koppintás a pályán</td><td>illesztés</td></tr>
         <tr><td>jobb gomb / Shift+húzás</td><td>forgatás (marás, 3D)</td></tr>
+        <tr><td>fájl behúzása</td><td>megnyitás új fülön</td></tr>
       </table>
       <p class="hint">Leírás, letöltés: github.com/pbalee/Eszterga</p>
-      <p class="hint">Felhasznált nyílt forrású könyvtárak: CodeMirror 6 (MIT), Electron (MIT, Chromium: BSD és mások), Capacitor (MIT), AndroidX DocumentFile (Apache 2.0). A vezérlőgyártók nevét viselő témák nevei a jogtulajdonosok védjegyei.</p>`);
+      <p class="hint">Felhasznált nyílt forrású könyvtárak: CodeMirror 6 (MIT), Electron (MIT, Chromium: BSD és mások), Capacitor (MIT), AndroidX DocumentFile (Apache 2.0). Az említett vezérlő- és gyártónevek a jogtulajdonosok védjegyei; a program független tőlük.</p>`);
   }
 
   // ---------- Párbeszédablakok ----------
