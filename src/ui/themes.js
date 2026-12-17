@@ -385,6 +385,9 @@ export function applyThemeCss(settings) {
   for (const [k, v] of Object.entries(t.colors)) r.setProperty('--c-' + k, v);
   r.setProperty('--code-font', t.font);
   r.setProperty('--code-size', t.fontSize + 'px');
+  // a felület mérete (%), pl. telefonon kisebb
+  const ui = Math.min(150, Math.max(60, parseInt(settings.uiScale, 10) || 100));
+  document.documentElement.style.zoom = ui === 100 ? '' : String(ui / 100);
   r.setProperty('--simline-text', t.simLineText || 'inherit');
   // a kiemelő színen olvasható betűszín (sárga kiemelésen fekete)
   const hex = (t.colors.uiAccent || '#1565c0').replace('#', '');
