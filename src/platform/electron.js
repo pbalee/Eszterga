@@ -1,5 +1,5 @@
 // Asztali (Electron) platform: Windows és Arch Linux
-import { APP_DIR, sideDir, subNames, libDirs, matchSubs } from './common.js';
+import { APP_DIR, sideDir, subNames, libDirs, matchSubs, scanDirByContent } from './common.js';
 
 export class ElectronPlatform {
   constructor(n) { this.kind = 'electron'; this.n = n; this.base = null; }
@@ -54,7 +54,7 @@ export class ElectronPlatform {
   }
   // alprogramok: 1) a főprogram mappája, 2) a gép könyvtára, 3) a gép alprogram-mappái
   async resolveSubs(ref, nums, opt = {}) {
-    const out = new Map(); let rest = [...nums];
+    const out = new Map(); let rest = [...nums]; this.lastSearch = [];
     const dirs = [];
     if (ref && ref.type === 'path') dirs.push({ dir: this.n.dirname(ref.path), label: 'a főprogram mappája' });
     if (opt.machine) dirs.push({ dir: this.libPath(opt.machine, opt.side || 'P'), label: 'a gép könyvtára' });
@@ -69,6 +69,13 @@ export class ElectronPlatform {
         try { out.set(n, { text: await this.n.readFile(p), label, name: real, ref: { type: 'path', path: p } }); } catch { /* */ }
       }
       rest = rest.filter(n => !out.has(n));
+      if (rest.length && items.length) {
+        this._idx = this._idx || new Map();
+        const got = await scanDirByContent(this._idx, dir, items, rest, nm => this.n.readFile(this.n.join(dir, nm)));
+        for (const [n, v] of got) out.set(n, { text: v.text, label: label + ' (O-szám a fájlban)', name: v.name, ref: { type: 'path', path: this.n.join(dir, v.name) } });
+        rest = rest.filter(n => !out.has(n));
+      }
+      this.lastSearch = this.lastSearch || []; this.lastSearch.push({ label, dir, files: items.filter(i => !i.dir).length });
     }
     return out;
   }

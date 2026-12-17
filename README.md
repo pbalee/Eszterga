@@ -8,7 +8,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.5.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.5.1** · Készítő: **pbalee**
 
 ---
 
@@ -219,7 +219,7 @@ A kódpanel **O+** gombja (vagy ☰ → *Alprogramok*) megnyitja az **Alprogramo
 - **Lista**: minden hívott alprogram (az alprogramokból hívottak is), és hogy honnan jött: ✓ *ugyanebben a fájlban*, ✓ *a főprogram mappája*, ✓ *a gép könyvtára*, ✓ *alprogram-mappa*, ✓ *kézzel* – vagy ✗ *hiányzik* (kihagyva).
 - **Megnyitás**: az alprogram új fülön, szerkeszthetően (mappából / kézzel betöltöttnél az eredeti fájlba menthető). Amíg nyitva van, a főprogram szimulációja a fül – akár még nem mentett – szövegével számol.
 - **Betöltés… / Csere…**: fájl kiválasztása egy adott számhoz. **Több fájl betöltése…** vagy **behúzás a panelre**: több alprogram egyszerre – a fájlban lévő O-szám (`O2000`, `<O2000…>`), ennek híján a fájlnév szerint kerülnek a helyükre.
-- **Keresési sorrend**: 1) ugyanebben a fájlban, 2) a főprogram mappája, 3) a gép könyvtára (`CNC-Editor/<gép>/…`), 4) a gép **alprogram-mappái** – ezeket a panelen adhatod hozzá (＋ Alprogram-mappa hozzáadása…), gépenként megjegyzi. Fájlnevek: `O2000`, `O2000.NC`, `2000.EIA`, `O2000.MIN`, `.TXT`, `.ISO`, `.PRG` …
+- **Keresési sorrend**: 1) ugyanebben a fájlban, 2) a főprogram mappája, 3) a gép könyvtára (`CNC-Editor/<gép>/…`), 4) a gép **alprogram-mappái** – ezeket a panelen adhatod hozzá (＋ Alprogram-mappa hozzáadása…), gépenként megjegyzi. Egy mappán belül így keres: 1) pontos név (`O2000`, `O2000.NC`, `2000.EIA`, `.MIN`, `.TXT`, `.ISO`, `.PRG` …), 2) a fájlnév eleje bármilyen kiterjesztéssel (`O2000.CNC`, `O2000_BAL.NC`, `2000 alprogram.txt`), 3) a fájlok **tartalma**: bármilyen nevű fájl, amelynek az elején `O2000` (vagy `<O2000…>`) áll. Ha valami mégis hiányzik, a panel kiírja, melyik mappákban és hány fájl között keresett.
 - **Megjegyzi**: a kézzel betöltött alprogramokat főprogramonként elmenti – legközelebb a főprogram megnyitásakor magától újra betölti őket (ha a fájl még megvan).
 - **Androidon** a kiválasztott alprogram-mappát a rendszer tartósan engedélyezi, így pendrive-ról tallózott főprogramnál is működik a keresés. Böngészőben mappa nem adható meg, ott a több fájl betöltése használható.
 

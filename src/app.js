@@ -20,7 +20,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 
 class App {
   constructor() {
@@ -949,6 +949,13 @@ class App {
       dlg.querySelector('#spBody').innerHTML = `
         ${called.length || extra.length ? `<table class="sp-tab">${called.map(n => row(n, true)).join('')}${extra.map(n => row(n, false)).join('')}</table>` : '<p class="hint">A program nem hív alprogramot (M98 P… / G65 P…).</p>'}
         <div class="sp-drop" id="spDrop">Ide húzhatod az alprogram-fájlokat (többet is) – a fájlban lévő O-szám szerint kerülnek a helyükre.</div>
+        ${(() => {
+          const ls = this.platform.lastSearch || []; const miss = called.filter(n => !d.manualSubs.has(n) && !local.has(n) && !(d.subs && d.subs.get(n)));
+          if (!miss.length) return '';
+          const pick = d.ref && (d.ref.type === 'uri' || d.ref.type === 'blob' || d.ref.type === 'fsa' || d.ref.type === 'sample');
+          return `<div class="sp-diag"><b>Hol kerestem a hiányzókat:</b>${ls.length ? `<ul>${ls.map(x => `<li>${esc(x.label)}: <code>${esc(x.dir)}</code> – ${x.files} fájl</li>`).join('')}</ul>` : ' <i>sehol – a főprogram mappája nem elérhető</i>'}
+            ${pick ? `<p class="hint">A főprogramot tallózással nyitottad meg${this.platform.kind === 'android' ? ' – Androidon ilyenkor a rendszer csak azt az egy fájlt engedi elérni, a mappáját nem' : ''}. Add hozzá a mappát (pl. a <b>BAL</b> vagy <b>JOBB</b> könyvtárat) lent az <b>＋ Alprogram-mappa hozzáadása…</b> gombbal, vagy húzd be ide az alprogramokat.</p>` : '<p class="hint">A fájlnévben vagy a fájl elején lévő O-szám alapján keresek (pl. O0002, O0002.NC, 0002_bal.txt, vagy bármilyen nevű fájl, amelynek az első sora O0002). Ha a fájl máshol van, add hozzá a mappáját lent.</p>'}</div>`;
+        })()}
         <h4>Keresési sorrend (${esc(m.name)})</h4>
         <ol class="sp-dirs">
           <li>ugyanebben a fájlban (O… / M99)</li>

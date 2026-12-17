@@ -17,10 +17,34 @@ export function progNumOf(text, name) {
 }
 // alprogram-keresés: a fájlnevek indexe egy mappában -> a keresett számok
 export function matchSubs(items, nums) {
-  const names = new Map(items.filter(i => !i.dir).map(i => [i.name.toUpperCase(), i.name]));
+  const files = items.filter(i => !i.dir && !i.name.startsWith('.'));
+  const names = new Map(files.map(i => [i.name.toUpperCase(), i.name]));
   const hit = new Map();
   for (const n of nums) for (const nm of subNames(n)) { const real = names.get(nm.toUpperCase()); if (real) { hit.set(n, real); break; } }
+  // lazább egyezés a fájlnévben: O0002_BAL.NC, 0002 alprogram.txt, O2-RAGASZTO …
+  const rest = nums.filter(n => !hit.has(n));
+  if (rest.length) for (const f of files) {
+    const m = /^[O:]?0*(\d{1,5})(?![\d])/i.exec(f.name);
+    if (m) { const k = parseInt(m[1], 10); if (rest.includes(k) && !hit.has(k)) hit.set(k, f.name); }
+  }
   return hit;
+}
+// a fájlnév alapján nem talált számokhoz: a mappa fájljainak tartalmát nézzük (O-szám a fájl elején)
+export async function scanDirByContent(cache, key, items, nums, read) {
+  const files = items.filter(i => !i.dir && !i.name.startsWith('.')).slice(0, 600);
+  const sig = files.map(f => f.name).join('|');
+  let idx = cache.get(key);
+  if (!idx || idx.sig !== sig) {
+    idx = { sig, map: new Map() };
+    for (const f of files) {
+      if (/\.(png|jpe?g|gif|bmp|pdf|zip|rar|7z|exe|dll|docx?|xlsx?|mp4|avi)$/i.test(f.name)) continue;
+      try { const t = await read(f.name); const n = progNumOf(String(t).slice(0, 4000), null); if (n != null && !idx.map.has(n)) idx.map.set(n, { name: f.name, text: t }); } catch { /* */ }
+    }
+    cache.set(key, idx);
+  }
+  const out = new Map();
+  for (const n of nums) if (idx.map.has(n)) out.set(n, idx.map.get(n));
+  return out;
 }
 
 export const APP_DIR = 'CNC-Editor';

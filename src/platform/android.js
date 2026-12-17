@@ -1,6 +1,6 @@
 // Android (Capacitor) platform – a saját CncFs natív bővítményen keresztül (Storage Access Framework)
 // Így pendrive (USB OTG), memóriakártya és belső tár is elérhető, és az eredeti fájl felülírható.
-import { APP_DIR, sideDir, subNames, libDirs, matchSubs } from './common.js';
+import { APP_DIR, sideDir, subNames, libDirs, matchSubs, scanDirByContent } from './common.js';
 import { registerPlugin } from '@capacitor/core';
 
 const CncFs = registerPlugin('CncFs');
@@ -78,7 +78,7 @@ export class AndroidPlatform {
   }
   // alprogramok: 1) a főprogram mappája (ha a könyvtárból nyílt), 2) a gép könyvtára, 3) a kiválasztott alprogram-mappák
   async resolveSubs(ref, nums, opt = {}) {
-    const out = new Map(); let rest = [...nums];
+    const out = new Map(); let rest = [...nums]; this.lastSearch = [];
     const dirs = [];
     if (ref && ref.type === 'tree') dirs.push({ tree: ref.tree, dir: ref.dir, label: 'a főprogram mappája' });
     if (this.tree && opt.machine) dirs.push({ tree: this.tree, dir: this.libPath(opt.machine, opt.side || 'P'), label: 'a gép könyvtára' });
@@ -94,6 +94,14 @@ export class AndroidPlatform {
         try { out.set(n, { text: (await this.fs.readPath({ tree, path })).text, label, name: real, ref: { type: 'tree', tree, path, dir, name: real } }); } catch { /* */ }
       }
       rest = rest.filter(n => !out.has(n));
+      if (rest.length && items.length) {
+        this._idx = this._idx || new Map();
+        const pth = nm => (dir ? dir + '/' + nm : nm);
+        const got = await scanDirByContent(this._idx, key, items, rest, async nm => (await this.fs.readPath({ tree, path: pth(nm) })).text);
+        for (const [n, v] of got) out.set(n, { text: v.text, label: label + ' (O-szám a fájlban)', name: v.name, ref: { type: 'tree', tree, path: pth(v.name), dir, name: v.name } });
+        rest = rest.filter(n => !out.has(n));
+      }
+      this.lastSearch.push({ label, dir: dir || label, files: items.filter(i => !i.dir).length });
     }
     return out;
   }

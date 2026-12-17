@@ -351,3 +351,6 @@ table.sp-tab td.sp-act button, .sp-dirs button, #spAddDir { margin-left: 4px; pa
 .sp-drop.over { border-color: var(--c-uiAccent); background: rgba(128,128,128,.12); opacity: 1; }
 .sp-dirs { margin: 4px 0 8px 18px; padding: 0; }
 .sp-dirs li { margin: 2px 0; word-break: break-all; }
+
+.sp-diag { border: 1px solid #e5393588; border-radius: 6px; padding: 6px 10px; margin: 6px 0; font-size: 12px; }
+.sp-diag ul { margin: 4px 0 4px 18px; padding: 0; } .sp-diag code { word-break: break-all; }

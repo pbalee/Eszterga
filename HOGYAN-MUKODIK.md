@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.5.0**-s verzióra.
+Érvényes a **0.5.1**-es verzióra.
 
 ---
 
@@ -87,7 +87,7 @@ A `GOTO`, a `WHILE` és az `IF` csak azt állítja át, **honnan olvassa a köve
 
 - `M98 P2000` / `G65 P2000 A… B…`: a vezérlő **felírja, hová kell visszatérnie**, és az alprogram első sorára ugrik; `M99`-nél visszatér. `M98 P30002` = háromszor az O0002.
 - `G65` a paramétereket a lokális változókba teszi (A→#1, B→#2, …, X→#24…), és az alprogram saját lokális változókat kap.
-- Az alprogramot a program **előre megkeresi**: ugyanebben a fájlban → a főprogram mappájában → a gép könyvtárában → a megadott alprogram-mappákban → a kézzel betöltöttek között – az alprogramokból hívottakat is.
+- Az alprogramot a program **előre megkeresi**: ugyanebben a fájlban → a főprogram mappájában → a gép könyvtárában → a megadott alprogram-mappákban → a kézzel betöltöttek között – az alprogramokból hívottakat is. Egy mappán belül előbb a fájlnév (pontos név, majd a név eleje bármilyen kiterjesztéssel), végül a fájlok tartalma (O-szám a fájl elején) alapján.
 
 ### Mozgásból szakasz
 
