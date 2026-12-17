@@ -18,7 +18,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.3.6';
+const VERSION = '0.3.7';
 
 class App {
   constructor() {
@@ -49,6 +49,7 @@ class App {
         onChange: () => this.onEdit(s),
         onCursorLine: (ln) => this.onCursorLine(s, ln),
         onJumpLine: (ln) => this.jumpToLine(s, ln),
+        onDropFiles: (files) => this.openDropped(s, files),
         getSync: () => { const m = this.machine(); return { min: m.syncMin, max: m.syncMax }; },
       });
       this.tabs[s] = [this.newDoc(s)];
@@ -61,6 +62,7 @@ class App {
     this.bindUi();
     this.fillMachineSel();
     this.applyLayout();
+    this.bindDrop();
     window.addEventListener('beforeunload', e => { this.saveSessionNow(); if (SIDES.some(s => this.tabs[s].some(d => d.dirty))) { e.preventDefault(); e.returnValue = ''; } });
     window.addEventListener('pagehide', () => this.saveSessionNow());
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.saveSessionNow(); });
@@ -428,6 +430,38 @@ class App {
     const r = await this.platform.openProgram();
     if (!r) return;
     this.loadDoc(side, r.name, r.text, r.ref);
+  }
+  // Fájlok behúzása egérrel: mindig új fülön nyílik (a kódpanelre húzva arra az oldalra)
+  bindDrop() {
+    const isFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+    window.addEventListener('dragover', e => { if (isFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+    window.addEventListener('drop', e => {
+      if (!isFiles(e)) return;
+      e.preventDefault();
+      const pane = e.target.closest && e.target.closest('.pane.code');
+      let side = pane && pane.dataset.side;
+      if (!side) {
+        const act = this.activeSides();
+        side = act.length > 1 ? (e.clientX < window.innerWidth / 2 ? 'L' : 'R') : act[0];
+      }
+      this.openDropped(side, [...e.dataTransfer.files]);
+    });
+  }
+  async openDropped(side, files) {
+    if (!this.activeSides().includes(side)) side = this.activeSides()[0];
+    let n = 0;
+    for (const f of files) {
+      try {
+        if (f.size > 20e6) { this.status(`${f.name}: túl nagy fájl (${Math.round(f.size / 1e6)} MB) – kihagyva.`); continue; }
+        const nat = window.cncNative;
+        const p = nat && nat.pathForFile ? nat.pathForFile(f) : '';
+        let text, ref;
+        if (p) { text = await nat.readFile(p); ref = { type: 'path', path: p }; }
+        else { text = new TextDecoder('latin1').decode(await f.arrayBuffer()); ref = { type: 'blob', name: f.name }; }
+        await this.loadDoc(side, f.name, text, ref); n++;
+      } catch (err) { console.error(err); this.status(`${f.name}: nem sikerült megnyitni (${err.message || err}).`); }
+    }
+    if (n > 1) this.status(`${n} program megnyitva új fülön.`);
   }
   // Megnyitás új fülön (az üres fület újrahasznosítja; ugyanaz a fájl már nyitva: oda vált)
   async loadDoc(side, name, text, ref) {
