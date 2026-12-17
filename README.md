@@ -411,7 +411,7 @@ test/run.mjs          önellenőrzés
 
 ## Licencek
 
-A program saját kódja ebben a repóban van. Felhasznált nyílt forrású könyvtárak:
+A program saját kódja MIT-licenc alatt áll, lásd a [LICENSE](LICENSE) fájlt. Felhasznált nyílt forrású könyvtárak:
 
 | Könyvtár | Mire | Licenc |
 |---|---|---|
