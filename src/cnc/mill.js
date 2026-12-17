@@ -1,5 +1,5 @@
 // Maró értelmező: Fanuc (pl. 31i) és Mazak EIA vezérlésű 5 tengelyes (A/C) gépekhez,
-// valamint esztergamaró központokhoz (pl. Integrex: X Y Z, B fej, C orsó; X átmérőben).
+// valamint esztergamaró központokhoz (X Y Z, B fej, C orsó; X átmérőben).
 // Tengelyek: X Y Z (mm), A B C (fok). Belül gépkoordinátában követjük a szerszámcsúcsot
 // (esztergamarón az X belül sugár).
 import { parseProgram } from './parse.js';

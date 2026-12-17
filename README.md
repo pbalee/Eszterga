@@ -6,7 +6,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.4.0**
+Jelenlegi verzió: **0.4.1**
 
 ---
 
@@ -16,7 +16,7 @@ Jelenlegi verzió: **0.4.0**
 - [Telepítés és futtatás](#telepítés-és-futtatás) – [Windows](#windows) · [Arch Linux](#arch-linux) · [Android](#android)
 - [Első lépések](#első-lépések)
 - [A felület](#a-felület)
-- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás-integrex) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
+- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
 - [Gépek és beállítások](#gépek-és-beállítások)
 - [Adatmappa](#adatmappa)
 - [Billentyűk és mozdulatok](#billentyűk-és-mozdulatok)
@@ -184,9 +184,9 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - **Arányos szerszám** a szerszámtábla szerinti átmérővel, kinyúlással és csúcs alakkal; A/C döntésnél a dőlésnek megfelelően.
 - Technológia dobozban: vágósebesség (ha ismert az átmérő), előtolás, **körinterpolációnál a kész furat / csap átmérője**, csúcsos szerszámnál **a csúcs és a teljes átmérő mélysége**.
 
-### Esztergamarás (Integrex)
+### Esztergamarás
 
-**Eszt.-marás** üzemmód esztergamaró központokhoz (a gyári beállítás neve *Integrex i-200S*, átnevezhető). EIA/ISO G-kódos programokhoz – a Mazatrol párbeszédes programokat nem értelmezi.
+**Eszt.-marás** üzemmód esztergamaró központokhoz – B tengelyes marófejjel és C tengelyes főorsóval, pl. Integrex-szerű gépekhez (a gyári gép neve *Esztergamaró*, átnevezhető). EIA/ISO G-kódos programokhoz – a Mazatrol párbeszédes programokat nem értelmezi.
 
 - Tengelyek: **X** (átmérőben), **Y**, **Z**, **B** (marófej döntése), **C** (főorsó). U / V / W növekményes.
 - **Esztergálás** (alapból, M202): G18, G96 állandó vágósebesség a pillanatnyi átmérőn, **G50 S** fordulatkorlát, G97, G98 / G99 (és G94 / G95) előtolás, G2/G3, G28 U0 W0. A technológia dobozban: Vc, fordulat az adott átmérőn, előtolás mm/perc.
@@ -391,4 +391,4 @@ A program saját kódja ebben a repóban van. Felhasznált nyílt forrású kön
 | AndroidX DocumentFile | fájlkezelés Androidon | Apache 2.0 |
 | esbuild, electron-builder | csak a fordításhoz | MIT |
 
-A témák egy része ismert, szabad színpaletták (Dracula, Nord, Solarized, Gruvbox, Catppuccin, Tokyo Night, One Dark) alapján készült. A vezérlőgyártók nevét viselő témák csak hangulatukban idézik a vezérlőket; a nevek a jogtulajdonosok védjegyei, a programnak nincs kapcsolata velük.
+A témák egy része ismert, szabad színpaletták (Dracula, Nord, Solarized, Gruvbox, Catppuccin, Tokyo Night, One Dark) alapján készült. A vezérlőgyártók nevét viselő témák csak hangulatukban idézik a vezérlőket. A leírásban és a programban említett gép- és vezérlőnevek (pl. Fanuc, Mazak, Mazatrol, Integrex, Siemens, Heidenhain, Okuma, Haas) csak azt jelzik, milyen programformátumhoz készült a szimuláció; a nevek a jogtulajdonosok védjegyei, a program független, nincs kapcsolata velük, és nem tartalmaz tőlük származó anyagot.
