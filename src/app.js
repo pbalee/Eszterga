@@ -19,7 +19,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.4.7';
+const VERSION = '0.4.8';
 
 class App {
   constructor() {
@@ -345,6 +345,7 @@ class App {
     document.querySelectorAll('.tabsw button').forEach(b => b.onclick = () => { this.settings.view.codeTab = b.dataset.tab; this.applyLayout(); });
     document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => this.setMode(b.dataset.mode));
     document.querySelectorAll('#millPreset button[data-p]').forEach(b => b.onclick = () => { this.mview.setPreset(b.dataset.p); this.updateMillPresetUi(); });
+    document.querySelectorAll('#millPreset button[data-roll]').forEach(b => b.onclick = () => { this.mview.rollBy(+b.dataset.roll); this.updateMillPresetUi(); });
     $('#vpToggle').onclick = () => { this.settings.view.viewPadClosed = !this.settings.view.viewPadClosed; this.updateMillPresetUi(); this.saveSettings(); };
     $('#millFrame').onchange = e => { this.settings.view.millFrame = e.target.value; this.mview.clearOverlays(); this.mview.fit(); this.saveSettings(); };
     $('#btnOrbit').onclick = () => { this.mview.orbit = !this.mview.orbit; this.updateMillPresetUi(); this.status(this.mview.orbit ? 'Forgatás: húzással forgatod a nézetet (Shift+húzás: mozgatás).' : 'Mozgatás: húzással mozgatod a nézetet (jobb gomb vagy Shift+húzás: forgatás).'); };
