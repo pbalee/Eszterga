@@ -308,3 +308,27 @@ table.mg td input:disabled { opacity: .35; }
 .kbd { border-collapse: collapse; margin: 6px 0; font-size: 12px; }
 .kbd td { padding: 2px 8px; border-bottom: 1px solid color-mix(in srgb, var(--c-uiBorder) 50%, transparent); }
 .kbd td:first-child { font-family: var(--code-font); white-space: nowrap; font-weight: bold; }
+
+/* ---------- Összehasonlító nézet ---------- */
+.cmpview { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--c-uiBg); color: var(--c-uiText); }
+.cmp-bar { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: var(--c-uiPanel); border-bottom: 1px solid var(--c-uiBorder); flex-wrap: wrap; }
+.cmp-bar .tb { height: 30px; padding: 0 10px; border: 1px solid var(--c-uiBorder); border-radius: 3px; background: var(--c-uiBg); }
+.cmp-bar .tb:hover { border-color: var(--c-uiAccent); }
+.cmp-sum .diff-ok { color: #4caf50; font-weight: 600; } .cmp-sum .diff-bad { color: #ff7043; font-weight: 600; }
+.cmp-pos { opacity: .8; margin-left: 6px; }
+.cmp-opts { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 4px 10px; border-bottom: 1px solid var(--c-uiBorder); font-size: 12px; align-items: center; }
+.cmp-opts .hint { opacity: .7; }
+.cmp-heads { display: grid; grid-template-columns: 1fr 14px 1fr; background: var(--c-uiPanel); border-bottom: 1px solid var(--c-uiBorder); }
+.cmp-h { padding: 4px 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cmp-h .hint { opacity: .65; font-size: 11px; }
+.cmp-tag { display: inline-block; min-width: 18px; text-align: center; border-radius: 3px; background: var(--c-uiAccent); color: var(--on-accent, #fff); font-weight: 700; margin-right: 4px; }
+.cmp-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 14px 1fr; }
+.cmp-body .cmp-ed { min-width: 0; min-height: 0; overflow: hidden; }
+.cmp-map { position: relative; background: var(--c-uiPanel); border-left: 1px solid var(--c-uiBorder); border-right: 1px solid var(--c-uiBorder); cursor: pointer; }
+.cmp-map i { position: absolute; left: 2px; right: 2px; height: 4px; margin-top: -2px; background: #ffb300; border-radius: 2px; }
+.cmp-map i.on { background: var(--c-uiAccent); outline: 1px solid var(--c-uiText); }
+.cmpview .cm-line.cmp-chg { background: rgba(255, 193, 7, .16); }
+.cmpview .cmp-ed[data-s=a] .cm-line.cmp-del { background: rgba(255, 82, 82, .2); }
+.cmpview .cmp-ed[data-s=b] .cm-line.cmp-ins { background: rgba(76, 175, 80, .22); }
+.cmpview .cmp-mark { background: rgba(255, 152, 0, .55); border-radius: 2px; }
+.cmpview .cmp-spacer { background: repeating-linear-gradient(135deg, rgba(128,128,128,.14) 0 6px, transparent 6px 12px); }

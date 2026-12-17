@@ -10,6 +10,7 @@ import { MacroGrid } from './ui/macrogrid.js';
 import { createPlatform } from './platform/index.js';
 import { SAMPLES } from './samples.gen.js';
 import { diffLines, inlineDiff } from './ui/diff.js';
+import { CompareView } from './ui/cmpview.js';
 import { evalExpr, exprToString, subExprs } from './cnc/expr.js';
 
 const SESSION_KEY = 'cnc-editor-session';
@@ -18,7 +19,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.3.7';
+const VERSION = '0.3.8';
 
 class App {
   constructor() {
@@ -661,7 +662,7 @@ class App {
       return this.alert('Összehasonlítás', `<p>Nyiss meg egy másik programot is (pl. ugyanazt a nevűt egy másik mappából) a ＋ füllel vagy a 📂 gombbal – az új fülön nyílik meg, a mostani megmarad.</p>`);
     }
     const sameName = cands.filter(c => c.s === side && base(c.d.name) === base(A.name));
-    let pick = sameName.length === 1 ? sameName[0] : null;
+    let pick = sameName.length === 1 ? sameName[0] : cands.length === 1 ? cands[0] : null;
     if (!pick) {
       pick = await new Promise(res => {
         const dlg = this.dialog({
@@ -673,10 +674,48 @@ class App {
       });
       if (!pick) return;
     }
-    this.showDiff({ s: side, d: A }, pick);
+    if (window.innerWidth < 760) this.showDiff({ s: side, d: A }, pick);
+    else this.openCompareView({ s: side, d: A }, pick);
+  }
+  diffOpts() {
+    const o = this.settings.diff || (this.settings.diff = { ignoreSpace: true, ignoreN: false, ignoreComments: false, ignoreEmpty: true, onlyDiff: true });
+    if (o.syncScroll === undefined) o.syncScroll = true;
+    return o;
+  }
+  // Egymás melletti, szerkeszthető összehasonlító nézet
+  openCompareView(X, Y) {
+    if (this.cmpView) this.cmpView.close();
+    this.pause();
+    const side = o => {
+      const mn = o.d.machineId && this.machineName(o.d.machineId);
+      return {
+        title: `<b>${esc(o.d.name || 'program')}</b>${mn ? ` <span class="fmach">${esc(mn)}</span>` : ''}${this.machine().sides === 'dual' ? ' · ' + SIDE_HU[o.s] : ''}`,
+        sub: o.d.ref && o.d.ref.path ? esc(o.d.ref.path) : '',
+        text: this.docText(o.d),
+        onText: t => this.applyDocText(o, t),
+      };
+    };
+    this.cmpView = new CompareView(this, side(X), side(Y), this.diffOpts(), {
+      onClose: () => { this.cmpView = null; },
+      onTable: () => { this.cmpView.close(); this.showDiff(X, Y); },
+    });
+  }
+  // Szöveg visszaírása egy fülre (csak a megváltozott részt cseréli, a visszavonás megmarad)
+  applyDocText(o, text) {
+    const d = o.d, old = this.docText(d);
+    if (old === text) return;
+    let p = 0; const m = Math.min(old.length, text.length);
+    while (p < m && old.charCodeAt(p) === text.charCodeAt(p)) p++;
+    let q = 0; while (q < m - p && old.charCodeAt(old.length - 1 - q) === text.charCodeAt(text.length - 1 - q)) q++;
+    const changes = { from: p, to: old.length - q, insert: text.slice(p, text.length - q) };
+    if (d === this.docs[o.s]) { this.editors[o.s].view.dispatch({ changes }); return; }
+    d.state = (d.state || d.editor.makeState('')).update({ changes }).state;
+    d.loaded = true;
+    if (!d.dirty) { d.dirty = true; this.renderTabs(o.s); }
+    this.saveSessionSoon();
   }
   showDiff(X, Y) {
-    const opts = this.settings.diff || (this.settings.diff = { ignoreSpace: true, ignoreN: false, ignoreComments: false, ignoreEmpty: true, onlyDiff: true });
+    const opts = this.diffOpts();
     const ta = this.docText(X.d), tb = this.docText(Y.d);
     const label = o => `${SIDE_HU[o.s]} · ${esc(o.d.name)}${o.d.machineId && this.machineName(o.d.machineId) ? ' · <b>' + esc(this.machineName(o.d.machineId)) + '</b>' : ''}${o.d.ref && o.d.ref.path ? `<br><span class="hint">${esc(o.d.ref.path)}</span>` : ''}`;
     const dlg = this.dialog({
@@ -1371,6 +1410,7 @@ class App {
         <tr><td>F5</td><td>lejátszás / megállítás</td></tr>
         <tr><td>F10 / Shift+F10</td><td>következő / előző mondat</td></tr>
         <tr><td>F9</td><td>a kurzor sorának kiértékelése (fx)</td></tr>
+        <tr><td>F7 / Shift+F7</td><td>összehasonlításban: következő / előző eltérés</td></tr>
         <tr><td>Ctrl+S · Ctrl+F</td><td>mentés · keresés</td></tr>
         <tr><td>Esc</td><td>mérés vége, kijelölés törlése</td></tr>
         <tr><td>dupla kattintás a kódban</td><td>a szimuláció odaugrik</td></tr>

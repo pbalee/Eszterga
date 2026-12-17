@@ -6,7 +6,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.3.7**
+Jelenlegi verzió: **0.3.8**
 
 ---
 
@@ -233,7 +233,16 @@ A szimuláció jobb oldali gombjai:
 
 ### Összehasonlítás
 
-**⇄** gomb: két nyitott program soronként (pl. ugyanaz a nevű program két gépről). Egymás mellett, az eltérő karakterek kiemelve, ▲▼ ugrás az eltérésekre, sorszámra kattintva ugrás a kódba. Kapcsolható: szóközök / kis-nagybetű, N számok, megjegyzések, üres sorok figyelmen kívül hagyása.
+**⇄** gomb: két nyitott program összevetése (pl. ugyanaz a nevű program két gépről, vagy két változat). Ha csak egy másik program van nyitva, rögtön azzal hasonlít; ha több, választhatsz.
+
+- **Egymás mellett, teljes ablakban**: bal oldalon az **A**, jobb oldalon a **B** program, színezve, sorhoz igazítva – ahol az egyikben plusz sorok vannak, a másikban csíkozott üres sáv tartja a helyet, így az összetartozó sorok mindig egy magasságban vannak.
+- Színek: **sárga** = módosított sor (a soron belül az eltérő rész narancs kiemeléssel), **piros** = csak az A-ban van, **zöld** = csak a B-ben van.
+- **Együtt görgetés** (kikapcsolható), középen **eltéréstérkép**: kattintásra odaugrik.
+- **▲ Előző / ▼ Következő** (F7 / Shift+F7) eltérés, „3. / 7 eltérés” számláló.
+- **Mindkét oldal szerkeszthető**: a változás azonnal a fülre kerül (mentés a szokásos 💾-vel), az eltérések élőben frissülnek.
+- Kapcsolható: szóközök / kis-nagybetű, N számok, megjegyzések, üres sorok figyelmen kívül hagyása.
+- **☰ Táblázat**: a régi, tömör nézet (csak az eltérések ± 3 sor). Telefonon (keskeny képernyőn) ez nyílik meg.
+- **Esc** vagy **✕ Bezár**: vissza a szerkesztőhöz.
 
 ### Témák
 
@@ -288,6 +297,7 @@ CNC-Editor/
 | F5 | lejátszás / megállítás |
 | F10 / Shift+F10 | következő / előző mondat |
 | F9 | a kurzor sorának kiértékelése (fx) |
+| F7 / Shift+F7 | összehasonlításban: következő / előző eltérés |
 | Ctrl+S | mentés |
 | Ctrl+F | keresés a kódban |
 | Esc | mérés vége, kijelölés törlése, listák bezárása |
