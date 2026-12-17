@@ -332,13 +332,17 @@ export function interpretMill(text, opts = {}) {
           if ((!free || k === N) && inCut) { inCut = false; iv.push([ba, free ? bq : prevB]); }
           prevB = bq;
         }
+        // Fanuc G71 szerint: a kezdő Z-ből (anyagon kívül) gyorsjárattal a fogásra, előtolással végig,
+        // 45°-os visszahúzás R-rel, majd a visszahúzott magasságon gyorsjárattal vissza a kezdő Z-be
+        const curA = () => sw([toWork(st.m).x, toWork(st.m).z])[0];
         for (const [ba1, bb1] of iv) {
           const out = ext ? lv + rr : lv - rr;
-          goS('rapid', out, curB());
-          goS('rapid', out, ba1);
-          goS('feed', lv, ba1);
+          const atStart = Math.abs(ba1 - b0) < 1e-6;
+          if (!atStart) { goS('rapid', ext ? Math.max(curA(), out) : Math.min(curA(), out), ba1); }
+          if (atStart) goS('rapid', lv, ba1); else goS('feed', lv, ba1);   // zsebbe: előtolással
           goS('feed', lv, bb1);
           goS('feed', out, bb1 + bdir * rr);
+          goS('rapid', out, b0);
         }
       }
       // a kontúr mentén (ráhagyással), majd vissza a kezdőpontba
