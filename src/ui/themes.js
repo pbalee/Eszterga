@@ -315,8 +315,9 @@ export function defaultSettings() {
       defaultMillMachine('Maró Fanuc', 'fanuc'),
       defaultMillMachine('Maró EIA', 'mazak'),
       defaultMillTurnMachine('Esztergamaró'),
+      defaultMillTurnMachine('Függőleges esztergamaró', 'v'),
     ],
-    millAdded: true, mtAdded: true,
+    millAdded: true, mtAdded: true, mtvAdded: true,
     view: { layout: 'split', showFuture: true, showLabels: true, hideSim: false, hideCode: false, linkZoom: false, codeTab: 'L', millFrame: 'part', millPreset: 'iso' },
     sim: { speed: 5, optStop: false },
     recent: [],
@@ -337,7 +338,9 @@ export function defaultMillMachine(id, control = 'fanuc') {
 }
 
 // Esztergamaró központ: X Y Z, B (marófej döntés), C (főorsó); X átmérőben
-export function defaultMillTurnMachine(id) {
+// orient: 'h' = vízszintes (Z vízszintes, fő- és ellenorsó, alsó revolver), 'v' = függőleges (Z felfelé, forgóasztal)
+export function defaultMillTurnMachine(id, orient = 'h') {
+  const v = orient === 'v';
   return {
     ...defaultMillMachine(id, 'mazak'), kinType: 'millturn',
     rapid: 30000, rapidRot: 20000, toolChange: 3,
@@ -345,7 +348,7 @@ export function defaultMillTurnMachine(id) {
     mt: {
       xDiam: true, millOn: '200, 300', millOff: '202, 302', spMain: 901, spSub: 902, b0: 'z', bSign: 1, cSign: 1,
       subWcs: '', subLen: 0, arcFlip: false, maxS: 0, wSub: true, syncMin: 950, syncMax: 999,
-      home: { x: 500, y: 0, z: 400 }, home2: { x: 400, y: 0, z: 600 },
+      home: v ? { x: 800, y: 0, z: 500 } : { x: 500, y: 0, z: 400 }, home2: { x: 400, y: 0, z: 600 }, orient,
       stockD: 0, stockL: 0, stockZ: 0, ver: 2,
     },
   };

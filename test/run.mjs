@@ -101,7 +101,7 @@ const M2 = interpretMill(MP, { control: 'mazak', tools: [{ t: 5, len: 50, dia: 1
 assert.equal(M2.alarm.code, 55);
 console.log('OK – maró: osztókör, teljes kör, G10, szerszámtábla, #3000 riasztás');
 
-// ---------- esztergamaró (Integrex jellegű) ----------
+// ---------- esztergamaró (B/C tengelyes, vízszintes) ----------
 const MTP = readFileSync(new URL('../samples/pelda/esztergamaro.nc', import.meta.url), 'latin1');
 const MT1 = interpretMill(MTP, { kinType: 'millturn', control: 'mazak', ref1: { x: 500, y: 0, z: 400, a: 0, b: 0, c: 0 } });
 assert.equal(MT1.warnings.length, 0, JSON.stringify(MT1.warnings));

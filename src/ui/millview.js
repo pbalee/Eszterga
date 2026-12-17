@@ -32,8 +32,10 @@ export class MillView {
   }
   // esztergamarón a Z vízszintes (jobbra), az X felfelé: a nézet tengelyei (Z, -Y, X)
   get mt() { const r = this.res; return !!(r && r.kinType === 'millturn') || this.app.machine().kinType === 'millturn'; }
-  vmap(p) { return this.mt ? [p[2], -p[1], p[0]] : p; }
-  vunmap(q) { return this.mt ? [q[2], -q[1], q[0]] : q; }
+  // vízszintes esztergamarón a Z jobbra mutat; függőlegesen (Z felfelé) marad a megszokott maró nézet
+  get mtH() { const m = this.app.machine(); return this.mt && !(m.mt && m.mt.orient === 'v'); }
+  vmap(p) { return this.mtH ? [p[2], -p[1], p[0]] : p; }
+  vunmap(q) { return this.mtH ? [q[2], -q[1], q[0]] : q; }
   setPreset(p) {
     const q = PRESETS[p]; if (!q) return;
     this.preset = p; this.yaw = q.yaw; this.pitch = q.pitch; this.fit();
@@ -266,7 +268,7 @@ export class MillView {
     // fejléc
     ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = C.simText; ctx.globalAlpha = .8;
     const fr = { part: this.mt ? 'munkadarab (C visszaforgatva)' : 'munkadarab (A/C visszaforgatva)', mach: 'gép koordináta', prog: 'program koordináta' }[this.frame];
-    const pn = (this.mt ? MT_NAMES[this.preset] : null) || (PRESETS[this.preset] || { name: 'Szabad forgatás' }).name;
+    const pn = (this.mtH ? MT_NAMES[this.preset] : null) || (PRESETS[this.preset] || { name: 'Szabad forgatás' }).name;
     ctx.fillText(`${pn} · ${fr}${this.mt ? ' · X sugárban' : ''}`, 8, 16); ctx.globalAlpha = 1;
     // riasztás
     if (r.alarm) {
