@@ -194,3 +194,41 @@ M30
   assert.ok(lo.trace.find(e => e.line === i2 + 3).segs[0].pp.at(-1)[0] < 0);
   console.log('OK – esztergamaró: G109 L1/L2 szinkron, G10.9, G271 nagyolás, G68 forgatás');
 }
+
+// ---------- esztergamaró: G272 homlok nagyolás, leszúrásból a darab hossza ----------
+{
+  const P3 = `G109 L1
+M901
+M202
+G10.9 X1.
+G92 S1000 R1
+G96 G95 S150 R1 M204
+G54 G18 G90
+G0 X46. Z5.
+G272 W1. R1.
+G272 P20 Q30 U0. W0. F0.2
+N20 G0 Z0.
+N30 G1 X-1.6
+G0 X46. Z-60.
+G1 X0. F0.1
+G0 X46.
+M902
+M302
+G55 G18 G90
+G0 X46. Z1.
+G1 X0. Z0. F0.1
+M30
+`;
+  const r = interpretMill(P3, { kinType: 'millturn' });
+  assert.equal(r.warnings.length, 0, JSON.stringify(r.warnings));
+  const cyc = r.trace.find(e => e.line === 9);
+  // Z5-ről 1 mm-es fogásokkal: Z4, 3, 2, 1 szinten homlokfogás (X irányban), majd a kontúr Z0-n
+  const faces = cyc.segs.filter(s => s.type === 'feed' && Math.abs(s.from.z - s.to.z) < 1e-9 && s.to.x < s.from.x - 5);
+  assert.ok(faces.length >= 4, 'homlokfogások: ' + faces.length);
+  assert.ok(cyc.segs.every(s => s.pp.every(q => q[2] >= -1e-6)));
+  // a leszúrás Z-60-on: a darab hossza 60, az ellenorsós homlok Z0 a darab másik végén (-60)
+  assert.equal(r.partLen, 60);
+  const back = r.trace.find(e => e.line === 19).segs[0].pp.at(-1);
+  assert.ok(Math.abs(back[2] + 60) < 1e-6, back.join());
+  console.log('OK – esztergamaró: G272 homlok nagyolás, darabhossz a leszúrásból');
+}

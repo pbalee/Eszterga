@@ -19,7 +19,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.4.3';
+const VERSION = '0.4.4';
 
 class App {
   constructor() {
@@ -1413,7 +1413,7 @@ class App {
         <h4>Ellenorsó (2. oldal)</h4>
         <p class="hint">Melyik koordinátarendszer(ek) tartoznak az ellenorsóhoz (pl. <b>G55</b> vagy <b>G54.1P2</b>, vesszővel). Ezek pályája a munkadarab nézetben tükrözve (Z), a darab hosszával eltolva kerül a helyére.</p>
         <label class="row">Ellenorsó koordinátarendszerei<input type="text" name="mtSub" value="${esc(Array.isArray(t.subWcs) ? t.subWcs.join(', ') : t.subWcs || '')}" placeholder="pl. G55"></label>
-        <label class="row">Kész darab hossza (mm)<input type="number" step="0.01" name="mtSubLen" value="${t.subLen || 0}"></label>
+        <label class="row">Kész darab hossza (mm, 0 = a leszúrásból)<input type="number" step="0.01" name="mtSubLen" value="${t.subLen || 0}"></label>
         <h4>Nyersdarab a nézetben (0 = nincs)</h4>
         <div class="xz"><span>Ø</span><input type="number" step="0.1" name="mtSD" value="${t.stockD || 0}"><span>Hossz</span><input type="number" step="0.1" name="mtSL" value="${t.stockL || 0}"></div>
         <label class="row">Nyersdarab homlok Z (G54)<input type="number" step="0.1" name="mtSZ" value="${t.stockZ || 0}"></label>

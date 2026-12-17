@@ -6,7 +6,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.4.3**
+Jelenlegi verzió: **0.4.4**
 
 ---
 
@@ -193,10 +193,10 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - **Két csatorna**: a **G109 L1** (felső fej) és a **G109 L2** (alsó revolver) rész egy fájlban – egyszerre, időarányosan fut, az **M950–M999** szinkronkódoknál a gyorsabb megvárja a másikat (a tartomány állítható). Az alsó revolver pályája a forgástengely alatt látszik.
 - **Esztergálás** (M202 / ellenorsón M302):
   - G96 állandó vágósebesség a pillanatnyi átmérőn, fordulatkorlát **G92 S… R…** (vagy G50 S), G97, G94/G95 és G98/G99 előtolás, G2/G3, **G33** menetvágás.
-  - **G71 / G271 nagyoló ciklus** (kétmondatos alak: U fogás, R visszahúzás; P Q U W F): a fogások a kontúrig, ráhagyással, majd a kontúr mentén. **G70 / G270** simítás: a P–Q kontúr. G72/G73 (G272/G273): csak a kontúr látszik.
+  - **G71 / G271 nagyoló ciklus** (kétmondatos alak: U fogás, R visszahúzás; P Q U W F): a fogások a kontúrig, ráhagyással, majd a kontúr mentén. **G72 / G272 homlok nagyoló ciklus** (W fogás, R visszahúzás) ugyanígy, Z irányú fogásokkal. **G70 / G270** simítás: a P–Q kontúr. G73 / G273: csak a kontúr látszik.
   - A technológia dobozban: Vc, fordulat az adott átmérőn (G92/G50 korláttal), előtolás mm/perc.
 - **Marás** (M200 / ellenorsón M300): G17/G18/G19, C osztás, B döntés, M6 szerszámcsere, **G68 X Y Z I J K R** koordináta-forgatás (pl. B90-es palástmarás, B180-as ellenorsós homlokmarás), **G12.1 / G13.1 polárinterpoláció**.
-- **Fő- és ellenorsó**: **M901 / M902** választja ki (állítható), illetve a beállításokban megadott koordinátarendszer(ek) (pl. G55). Az ellenorsós műveletek a munkadarab nézetben a darab másik végén (tükrözve, a kész darab hosszával eltolva) látszanak.
+- **Fő- és ellenorsó**: **M901 / M902** választja ki (állítható), illetve a beállításokban megadott koordinátarendszer(ek) (pl. G55). Az ellenorsós műveletek a munkadarab nézetben a darab másik végén (tükrözve, a kész darab hosszával eltolva) látszanak. A darab hosszát a főorsón végzett leszúrásból (esztergálás a tengelyig) magától kiszámolja; ha nincs leszúrás, a beállításokban adható meg.
 - **Szerszámhívás**: `T001.01 T021 M6` (szerszám + következő), `T0101`, `T002000` – M6 nélkül is vált.
 - **Mazak programnév** (`<O0071.G>`), egymásba ágyazott megjegyzés (`(KES ( R0.8))`).
 - **Nézet**: vízszintes kivitelnél a Z vízszintes (jobbra), az X felfelé, mint egy esztergarajzon (*Elölnézet* = Z–X, *Felülről* = Z–Y, *Homlok felől* = X–Y, *3D*). **Függőleges kivitelnél** (Z felfelé, X jobbra, Y befelé – forgóasztalos esztergálás-marás, ellenorsó és alsó revolver nélkül) a megszokott maró nézetek. A **munkadarab** nézet a C elforgatást visszaforgatja. Nyersdarab-henger megadható (Ø × hossz).

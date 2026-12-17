@@ -72,6 +72,7 @@ export function interpretMill(text, opts = {}) {
   const assignLog = new Map();
   const readsEmpty = new Map(); // változó -> első sor, ahol érték nélkül olvasták
   let alarm = null;
+  let partLen = 0;
 
   // ----- állapot -----
   const st = {
@@ -171,6 +172,8 @@ export function interpretMill(text, opts = {}) {
       else dur = (L > 1e-9 ? L : R) / f * 60;
     }
     const seg = { type, from: { ...from }, to: { ...to }, len: L, dur, wcs: st.wcs, sub: isSub(st.wcs), ...extra };
+    // leszúrás a főorsón (esztergálás a tengelyig): ebből adódik a darab hossza az ellenorsós oldalhoz
+    if (MT && type === 'feed' && !st.millMode && !seg.sub) { const tw = toWork(to); if (tw.x <= 0.05 && tw.z < -1) partLen = Math.max(partLen, -tw.z); }
     e.segs.push(seg); e.dur += dur;
     st.m = { ...to };
   };
@@ -298,47 +301,54 @@ export function interpretMill(text, opts = {}) {
     const cur = toWork(st.m); const S0 = { ...cur };
     const prof = contourOf(iP, iQ, cur, e, p);
     const go = (type, x, z) => { const t = toWork(st.m); t.x = x; t.z = z; mkSeg(e, type, st.m, toMach(t)); };
-    if (kind === 'rough') {
-      const u = (w.U ?? 0) / 2 * (st.xd ? 1 : 2), wz = w.W ?? 0;
-      const first = prof[1] ? prof[1][0] : cur.x;
-      const ext = cur.x >= first;                               // külső (X csökkenő fogások) vagy belső
-      const P = prof.slice(1).map(([x, z]) => [x + (ext ? u : -u), z + wz]);
+    if (kind === 'rough' || kind === 'face') {
+      // G71: hosszirányú fogások (X szintek), G72: homlokfogások (Z szintek) – ugyanaz a számítás, felcserélt tengelyekkel
+      const face = kind === 'face';
+      const u = (w.U ?? 0) * (st.xd ? 0.5 : 1), wz = w.W ?? 0;
+      const sw = (q) => (face ? [q[1], q[0]] : q);            // [szint-tengely, vágási tengely]
+      const P = prof.slice(1).map(([x, z]) => sw([x + u, z + wz]));
+      if (!P.length) return;
+      const [a0, b0] = sw([cur.x, cur.z]);
+      const ext = a0 >= P[0][0];                              // a szintek csökkennek (külső / homlok felülről)
       const d = Math.max(0.05, (st.cyc && st.cyc.d) || 1);
       const rr = (st.cyc && st.cyc.e) || 0.5;
-      const xs0 = cur.x, zs0 = cur.z;
-      const xAt = (zq) => { // profil x a zq helyen (lineáris interpoláció; a profilon kívül null)
-        for (let k = 0; k < P.length - 1; k++) { const [x1, z1] = P[k], [x2, z2] = P[k + 1]; if ((zq <= z1 && zq >= z2) || (zq >= z1 && zq <= z2)) { if (Math.abs(z2 - z1) < 1e-9) return ext ? Math.max(x1, x2) : Math.min(x1, x2); return x1 + (x2 - x1) * (zq - z1) / (z2 - z1); } }
+      const bEnd = P[P.length - 1][1];
+      const aAt = (bq) => {
+        for (let k = 0; k < P.length - 1; k++) { const [x1, z1] = P[k], [x2, z2] = P[k + 1]; if ((bq <= z1 && bq >= z2) || (bq >= z1 && bq <= z2)) { if (Math.abs(z2 - z1) < 1e-9) return ext ? Math.max(x1, x2) : Math.min(x1, x2); return x1 + (x2 - x1) * (bq - z1) / (z2 - z1); } }
         return null;
       };
       const lim = ext ? Math.min(...P.map(q => q[0])) : Math.max(...P.map(q => q[0]));
-      const zEnd = P.length ? P[P.length - 1][1] : zs0;
+      const goS = (type, A, B) => { const [x, z] = sw([A, B]); go(type, x, z); };
+      const curB = () => sw([toWork(st.m).x, toWork(st.m).z])[1];
+      const bdir = bEnd < b0 ? 1 : -1;
       let guard = 0;
-      for (let lv = ext ? xs0 - d : xs0 + d; ext ? lv > lim + 1e-6 : lv < lim - 1e-6; lv += ext ? -d : d) {
-        if (++guard > 500) break;
-        // a fogás z-intervallumai: ahol a profil a szint alatt (külső) / felett (belső) van
-        const zs = []; const N = 400; let inCut = false, za = null;
+      for (let lv = ext ? a0 - d : a0 + d; ext ? lv > lim + 1e-6 : lv < lim - 1e-6; lv += ext ? -d : d) {
+        if (++guard > 1000) break;
+        const iv = []; const N = 600; let inCut = false, ba = null, prevB = b0;
         for (let k = 0; k <= N; k++) {
-          const zq = zs0 + (zEnd - zs0) * k / N; const xp = xAt(zq);
-          const free = xp == null ? true : (ext ? xp < lv - 1e-9 : xp > lv + 1e-9);
-          if (free && !inCut) { inCut = true; za = zq; }
-          if ((!free || k === N) && inCut) { inCut = false; zs.push([za, free ? zq : zs0 + (zEnd - zs0) * (k - 1) / N]); }
+          const bq = b0 + (bEnd - b0) * k / N; const ap = aAt(bq);
+          const free = ap == null ? true : (ext ? ap < lv - 1e-9 : ap > lv + 1e-9);
+          if (free && !inCut) { inCut = true; ba = bq; }
+          if ((!free || k === N) && inCut) { inCut = false; iv.push([ba, free ? bq : prevB]); }
+          prevB = bq;
         }
-        for (const [za1, zb1] of zs) {
+        for (const [ba1, bb1] of iv) {
           const out = ext ? lv + rr : lv - rr;
-          go('rapid', out, toWork(st.m).z);
-          go('rapid', out, za1);
-          go('feed', lv, za1);
-          go('feed', lv, zb1);
-          go('feed', out, zb1 + (zEnd < zs0 ? rr : -rr));
+          goS('rapid', out, curB());
+          goS('rapid', out, ba1);
+          goS('feed', lv, ba1);
+          goS('feed', lv, bb1);
+          goS('feed', out, bb1 + bdir * rr);
         }
       }
-      // simítási ráhagyással a kontúr mentén
-      go('rapid', P[0] ? P[0][0] : xs0, zs0);
-      for (const [x, z] of P) go('feed', x, z);
-      go('rapid', xs0, toWork(st.m).z); go('rapid', xs0, zs0);
-      e.note = e.note || `Nagyoló ciklus (${prof.length - 1} kontúrpont, fogás ${((st.cyc && st.cyc.d) || 1)} mm)`;
+      // a kontúr mentén (ráhagyással), majd vissza a kezdőpontba
+      goS('rapid', P[0][0], curB());
+      goS('rapid', P[0][0], b0);
+      for (const q of P) goS('feed', q[0], q[1]);
+      go('rapid', face ? toWork(st.m).x : S0.x, face ? S0.z : toWork(st.m).z); go('rapid', S0.x, S0.z);
+      e.note = e.note || `${face ? 'Homlok' : 'Hossz'} nagyoló ciklus (${prof.length - 1} kontúrpont, fogás ${d} mm)`;
     } else {
-      if (kind === 'contour') warn(p.line, 'G72/G73 ciklus: csak a kontúr látszik', 'warn');
+      if (kind === 'contour') warn(p.line, 'G73 ciklus: csak a kontúr látszik', 'warn');
       for (const [x, z] of prof.slice(1)) go('feed', x, z);
       go('rapid', S0.x, toWork(st.m).z); go('rapid', S0.x, S0.z);
     }
@@ -471,7 +481,8 @@ export function interpretMill(text, opts = {}) {
           case 69: st.rot = null; break;
           case 70: case 270: cycle = 'finish'; break;
           case 71: case 271: cycle = 'rough'; break;
-          case 72: case 272: case 73: case 273: cycle = 'contour'; break;
+          case 72: case 272: cycle = 'face'; break;
+          case 73: case 273: cycle = 'contour'; break;
           case 13.1: case 113: st.polar = false; break;
           case 7.1: case 107: warn(p.line, `G${g} hengerpalást-interpoláció még nem szimulált`, 'warn'); break;
           case 74: case 75: case 76: case 274: case 275: case 276:
@@ -561,12 +572,13 @@ export function interpretMill(text, opts = {}) {
       const n = Math.hypot(...ax); const R = (w.R ?? 0) * RAD;
       st.rot = n > 0 && Math.abs(R) > 1e-12 ? { c: [sc('x', w.X ?? 0), w.Y ?? 0, w.Z ?? 0], k: ax.map(v => v / n), R } : null;
     }
-    if (MT && cycle && (w.P != null || cycle !== 'rough')) {
-      if (w.P == null || w.Q == null) { if (cycle !== 'rough') warn(p.line, `G${gs.find(g => g >= 70)} P/Q nélkül`, 'warn'); }
+    if (MT && cycle && (w.P != null || (cycle !== 'rough' && cycle !== 'face'))) {
+      if (w.P == null || w.Q == null) { if (cycle !== 'rough' && cycle !== 'face') warn(p.line, `G${gs.find(g => g >= 70)} P/Q nélkül`, 'warn'); }
       else { turnCycle(entry, cycle, w, p); hasAxis = false; }
-    } else if (MT && cycle === 'rough') {
-      // első mondat: fogásmélység (U) és visszahúzás (R)
-      st.cyc = { d: w.U ?? (st.cyc ? st.cyc.d : 1), e: w.R ?? (st.cyc ? st.cyc.e : 0.5) };
+    } else if (MT && (cycle === 'rough' || cycle === 'face')) {
+      // első mondat: fogásmélység (G71: U, G72: W) és visszahúzás (R)
+      const dd = cycle === 'face' ? (w.W ?? w.U) : w.U;
+      st.cyc = { d: dd ?? (st.cyc ? st.cyc.d : 1), e: w.R ?? (st.cyc ? st.cyc.e : 0.5) };
       hasAxis = false;
     }
     if (g10) {
@@ -688,7 +700,7 @@ export function interpretMill(text, opts = {}) {
     // gép (x radiális, y) -> munkadarab: visszaforgatás C-vel
     const px = x * cc - y * sn, py = x * sn + y * cc;
     const lw = o.lower ? -1 : 1;    // alsó revolver: a forgástengely alatt (X, Y tükrözve)
-    return sub ? [lw * px, -lw * py, -(o.mt.subLen || 0) - z] : [lw * px, lw * py, z];
+    return sub ? [lw * px, -lw * py, -(o.mt.subLen || partLen || 0) - z] : [lw * px, lw * py, z];
   };
   const toPart = MT ? toPartMT : toPartMill;
   const toProg = (m, wcs) => { const f = offOf(wcs); return [m.x - f.x, m.y - f.y, m.z - f.z]; };
@@ -736,7 +748,7 @@ export function interpretMill(text, opts = {}) {
     initialVars, usedVars: [...usedVars].sort((a, b) => a - b), subsCalled, syncLines: [],
     readsEmpty: [...readsEmpty.entries()].map(([n, r]) => ({ n, ...r })).filter(r => !(r.n >= 1 && r.n <= 33)),
     externals: [...externals.keys()], segPoint: millSegPoint, parsed, toPart, toProg, offOf, toolAxis,
-    kinType: MT ? 'millturn' : 'mill', xScale: xs, axes: AX,
+    kinType: MT ? 'millturn' : 'mill', xScale: xs, axes: AX, partLen,
   };
 }
 
