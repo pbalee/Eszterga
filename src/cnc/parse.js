@@ -8,17 +8,31 @@ export function parseLine(raw) {
   let s = raw.replace(/\r/g, '');
   // megjegyzések kigyűjtése
   const comments = [];
-  s = s.replace(/\(([^)]*)\)?/g, (m, c) => { comments.push(c.trim()); return ' '; });
+  // megjegyzések (zárójelben, egymásba ágyazva is: "(KES ( R0.8))")
+  if (s.indexOf('(') >= 0) {
+    let o = '', depth = 0, cur = '';
+    for (const ch of s) {
+      if (ch === '(') { if (depth) cur += ch; depth++; continue; }
+      if (ch === ')' && depth) { depth--; if (depth) cur += ch; else { comments.push(cur.trim()); cur = ''; o += ' '; } continue; }
+      if (depth) cur += ch; else o += ch;
+    }
+    if (depth) comments.push(cur.trim());
+    s = o;
+  }
+  // Mazak EIA programnév: <O0071.G> vagy <NEV>
+  const pn = /^\s*<([^>]*)>/.exec(s);
+  if (pn) { out.progName = pn[1]; const d = /O?(\d+)/i.exec(pn[1]); out.prog = d ? parseInt(d[1], 10) : 0; s = s.slice(pn[0].length); }
   const semi = s.indexOf(';');
   if (semi >= 0) { const c = s.slice(semi + 1).trim(); if (c) comments.push(c); s = s.slice(0, semi); }
   if (comments.length) out.comment = comments.join(' ');
   s = s.toUpperCase().replace(/[\s\t]+/g, '');
   if (s.startsWith('%')) { out.percent = true; out.empty = true; return out; }
   if (s.startsWith('/')) { out.blockDelete = true; s = s.slice(1); }
-  if (!s) { out.empty = true; return out; }
+  if (!s) { if (!pn) out.empty = true; return out; }
   // Programszám O1234 vagy :1234
   let m = /^[O:](\d+)/.exec(s);
   if (m) { out.prog = parseInt(m[1], 10); s = s.slice(m[0].length); if (!s) return out; }
+  if (pn && !s) return out;
   m = /^N(\d+)/.exec(s);
   if (m) { out.n = parseInt(m[1], 10); s = s.slice(m[0].length); }
   try {

@@ -6,7 +6,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.4.1**
+Jelenlegi verzió: **0.4.2**
 
 ---
 
@@ -186,19 +186,25 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 
 ### Esztergamarás
 
-**Eszt.-marás** üzemmód esztergamaró központokhoz – B tengelyes marófejjel és C tengelyes főorsóval, pl. Integrex-szerű gépekhez (a gyári gép neve *Esztergamaró*, átnevezhető). EIA/ISO G-kódos programokhoz – a Mazatrol párbeszédes programokat nem értelmezi.
+**Eszt.-marás** üzemmód esztergamaró központokhoz – B tengelyes marófejjel, C tengelyes fő- és ellenorsóval, alsó revolverrel, pl. Integrex-szerű gépekhez (a gyári gép neve *Esztergamaró*, átnevezhető). EIA/ISO G-kódos programokhoz – a Mazatrol párbeszédes programokat nem értelmezi.
 
-- Tengelyek: **X** (átmérőben), **Y**, **Z**, **B** (marófej döntése), **C** (főorsó). U / V / W növekményes.
-- **Esztergálás** (alapból, M202): G18, G96 állandó vágósebesség a pillanatnyi átmérőn, **G50 S** fordulatkorlát, G97, G98 / G99 (és G94 / G95) előtolás, G2/G3, G28 U0 W0. A technológia dobozban: Vc, fordulat az adott átmérőn, előtolás mm/perc.
-- **Marás** (M200 – C tengely): G17/G18/G19, C osztás (pl. radiális furatok C0/90/180/270), B döntés, M6 szerszámcsere, **G12.1 / G13.1 polárinterpoláció** (X átmérő + C lineáris a homloksíkban, pl. hatlap, lapolás).
-- **T0101** alakú esztergaszerszám-hívás M6 nélkül is szerszámot vált.
-- **Nézet**: a Z vízszintes (jobbra), az X felfelé, mint egy esztergarajzon. *Elölnézet* = Z–X, *Felülről* = Z–Y, *Homlok felől* = X–Y, *3D*. A **munkadarab** nézet a C elforgatást visszaforgatja, így a homlokon és a palástra mart elemek a helyükön látszanak. Nyersdarab-henger megadható (Ø × hossz).
-- **Szerszám**: a szerszámtábla szerinti átmérővel és hosszal, a **B szöggel** megdöntve (B0 = X irányú / függőleges – állítható).
-- **Ellenorsó**: a beállításokban megadott koordinátarendszer(ek) (pl. *G55*) az ellenorsóhoz tartoznak – a munkadarab nézetben ezek pályája tükrözve (Z), a kész darab hosszával eltolva kerül a helyére.
-- Állítható: marómód / esztergamód M-kódja (alap: M200 / M202), B0 iránya, B és C forgásirány, G2/G3 csere, fordulatkorlát.
+- Tengelyek: **X**, **Y**, **Z**, **B** (marófej döntése: B0 = vízszintes, a főorsó felé; B90 = függőleges; B180 = az ellenorsó felé), **C** (orsó). U / V növekményes, **W** = ellenorsó tengely (beállítható).
+- **X átmérőben vagy sugárban**: alapból átmérő, a programban **G10.9 X1 / X0** váltja (marásnál gyakran sugár).
+- **Két csatorna**: a **G109 L1** (felső fej) és a **G109 L2** (alsó revolver) rész egy fájlban – egyszerre, időarányosan fut, az **M950–M999** szinkronkódoknál a gyorsabb megvárja a másikat (a tartomány állítható). Az alsó revolver pályája a forgástengely alatt látszik.
+- **Esztergálás** (M202 / ellenorsón M302):
+  - G96 állandó vágósebesség a pillanatnyi átmérőn, fordulatkorlát **G92 S… R…** (vagy G50 S), G97, G94/G95 és G98/G99 előtolás, G2/G3, **G33** menetvágás.
+  - **G71 / G271 nagyoló ciklus** (kétmondatos alak: U fogás, R visszahúzás; P Q U W F): a fogások a kontúrig, ráhagyással, majd a kontúr mentén. **G70 / G270** simítás: a P–Q kontúr. G72/G73 (G272/G273): csak a kontúr látszik.
+  - A technológia dobozban: Vc, fordulat az adott átmérőn (G92/G50 korláttal), előtolás mm/perc.
+- **Marás** (M200 / ellenorsón M300): G17/G18/G19, C osztás, B döntés, M6 szerszámcsere, **G68 X Y Z I J K R** koordináta-forgatás (pl. B90-es palástmarás, B180-as ellenorsós homlokmarás), **G12.1 / G13.1 polárinterpoláció**.
+- **Fő- és ellenorsó**: **M901 / M902** választja ki (állítható), illetve a beállításokban megadott koordinátarendszer(ek) (pl. G55). Az ellenorsós műveletek a munkadarab nézetben a darab másik végén (tükrözve, a kész darab hosszával eltolva) látszanak.
+- **Szerszámhívás**: `T001.01 T021 M6` (szerszám + következő), `T0101`, `T002000` – M6 nélkül is vált.
+- **Mazak programnév** (`<O0071.G>`), egymásba ágyazott megjegyzés (`(KES ( R0.8))`).
+- **Nézet**: a Z vízszintes (jobbra), az X felfelé, mint egy esztergarajzon. *Elölnézet* = Z–X, *Felülről* = Z–Y, *Homlok felől* = X–Y, *3D*. A **munkadarab** nézet a C elforgatást visszaforgatja. Nyersdarab-henger megadható (Ø × hossz).
+- **G53 nullpont**: ha a program nem adja meg a nullpont-eltolást, a G53 X0 Y0 Z0 (szerszámcsere-hely) helye a G54-hez képest állítható (felső fej és alsó revolver külön) – csak a rajzot befolyásolja.
+- Állítható még: marómód / esztergamód M-kódjai, B és C forgásirány, G2/G3 csere, fordulatkorlát.
 - Példa: ☰ → **Példa betöltése** (kitalált O2000: esztergálás, polár hatlap, radiális és homlok furatok).
 
-Még nem szimulált: esztergaciklusok (G70–G76), fúróciklusok (G83–G89), hengerpalást-interpoláció (G7.1), TCP / döntött sík, ST alsó revolver.
+Még nem szimulált: G74–G76 / G274–G276 ciklusok, fúróciklusok (G83–G89), hengerpalást-interpoláció (G7.1), TCP, a darabátadás (az ellenorsó mozgása csak időt ad).
 
 ### Makró táblázat
 
@@ -333,7 +339,7 @@ Nem teljes CAM-szimulátor: anyagleválasztást és ütközésvizsgálatot nem v
 Még nem szimulált (a kódban figyelmeztetéssel jelölve):
 - esztergán a G70–G76 és G90/G92/G94 ciklusok,
 - marón a G73–G89 fúróciklusok és a döntött sík / TCP (G68.2, G43.4),
-- esztergamarón a G70–G76 esztergaciklusok, G83–G89 fúróciklusok, G7.1 hengerpalást-interpoláció és az alsó revolver (ST),
+- esztergamarón a G74–G76 ciklusok, G83–G89 fúróciklusok, G7.1 hengerpalást-interpoláció (a G71/G271 nagyolás egyszerűsítve, fogásonként),
 - a G41/G42 sugárkorrekció (a programozott kontúr látszik).
 
 A marógép munkadarab nézete az A tengely forgáspontját a beállításokból veszi – ha nincs megadva, a döntött (A≠0) műveletek helye csak közelítő; a **Program (G54…)** nézet ilyenkor is hű.
@@ -360,7 +366,7 @@ Felépítés:
 
 ```
 src/cnc/interp.js     eszterga értelmező
-src/cnc/mill.js       maró és esztergamaró értelmező (Fanuc / Mazak, A/C és B/C kinematika, G12.1)
+src/cnc/mill.js       maró és esztergamaró értelmező (Fanuc / Mazak, A/C és B/C kinematika, G68, G12.1, G71)
 src/cnc/expr.js       makró kifejezések (Custom Macro B)
 src/cnc/timeline.js   két revolver közös idővonala, szinkron
 src/cnc/macroinfo.js  makró nevek és javasolt értékek a megjegyzésekből

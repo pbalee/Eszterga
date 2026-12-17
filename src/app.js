@@ -19,7 +19,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.4.1';
+const VERSION = '0.4.2';
 
 class App {
   constructor() {
@@ -580,13 +580,20 @@ class App {
     }
     const subs = new Map([...(d.subs || new Map()), ...(d.manualSubs || new Map())]);
     if (m.type === 'mill') {
-      d.res = interpretMill(text, {
+      const mopt = {
         control: m.control, rapid: m.rapid, rapidRot: m.rapidRot, toolChange: m.toolChange,
         ref1: m.ref1, ref2: m.ref2, toolLenBase: m.toolLenBase, toolDiaBase: m.toolDiaBase, curToolVar: m.curToolVar,
         kin: m.kin, tools: m.tools || [], vars: m.macrosL || {},
         kinType: m.kinType || 'mill', mt: m.mt ? { ...m.mt, subWcs: String(m.mt.subWcs || '').split(/[,;\s]+/).filter(Boolean) } : undefined,
         resolveSub: n => subs.get(n) || null,
-      });
+      };
+      // esztergamaró: G109 L1 (felső fej) és G109 L2 (alsó revolver) külön csatorna, M950… szinkronnal
+      const lines = text.split('\n');
+      const i2 = m.kinType === 'millturn' ? lines.findIndex(l => /^\s*G109\s*L2\b/i.test(l.replace(/\([^)]*\)/g, ''))) : -1;
+      if (i2 > 0) {
+        d.res = interpretMill(lines.map((l, i) => (i < i2 ? l : '')).join('\n'), mopt);
+        d.res2 = interpretMill(lines.map((l, i) => (i >= i2 ? l : '')).join('\n'), { ...mopt, lower: true });
+      } else { d.res = interpretMill(text, mopt); d.res2 = null; }
       return this.rebuildTimeline();
     }
     d.res = interpret(text, {
@@ -602,6 +609,7 @@ class App {
     const sides = this.activeSides();
     const chans = {};
     for (const s of sides) if (this.docs[s].res) chans[s] = this.docs[s].res;
+    if (this.isMT() && this.docs.L.res && this.docs.L.res2) chans.R = this.docs.L.res2;
     this.timeline = Object.keys(chans).length ? buildTimeline(chans) : null;
     const tot = this.timeline ? this.timeline.total : 0;
     if (this.time > tot) this.time = tot;
@@ -612,14 +620,17 @@ class App {
     for (const s of SIDES) {
       const d = this.docs[s];
       if (!d.res || !sides.includes(s)) { d.editor.setDiagnostics({ sync: [], warnings: [] }); continue; }
-      const sync = d.res.trace.filter(e => e.sync != null && e.prog === 0).map(e => {
-        if (!dual) return { line: e.line, cls: 'ln-sync-skip', msg: `M${e.sync} szinkronkód – egy program fut, ezért átugorva` };
+      const two = s === 'L' && d.res2 && this.isMT();
+      const dl = dual || (two && this.timeline && this.timeline.dual);
+      const sync = [...d.res.trace, ...(two ? d.res2.trace : [])].filter(e => e.sync != null && e.prog === 0).map(e => {
+        if (two) return e.syncOrphan || e.syncMismatch ? { line: e.line, cls: 'ln-sync-bad', msg: `M${e.sync}: nincs párja a másik csatornában` } : { line: e.line, cls: 'ln-sync', msg: `M${e.sync} szinkron: felső fej ↔ alsó revolver` };
+        if (!dl) return { line: e.line, cls: 'ln-sync-skip', msg: `M${e.sync} szinkronkód – egy program fut, ezért átugorva` };
         if (e.syncOrphan || e.syncMismatch) return { line: e.line, cls: 'ln-sync-bad', msg: `M${e.sync}: ${e.syncOrphan ? 'nincs párja a másik oldalon' : 'a másik oldalon más szinkronkód áll'}` };
         return { line: e.line, cls: 'ln-sync', msg: `M${e.sync} szinkron a másik revolverrel` };
       });
-      const tw = (this.timeline?.warnings || []).filter(w => w['line' + s] != null).map(w => ({ line: w['line' + s], msg: w.msg, kind: 'error' }));
+      const tw = (this.timeline?.warnings || []).filter(w => w['line' + s] != null || (two && w.lineR != null)).map(w => ({ line: w['line' + s] ?? w.lineR, msg: w.msg, kind: 'error' }));
       const zw = this.zeroIssues.filter(z => z['line' + s] != null).map(z => ({ line: z['line' + s], msg: z.msg, kind: 'error' }));
-      const warnings = [...d.res.warnings, ...tw, ...zw];
+      const warnings = [...d.res.warnings, ...(two ? d.res2.warnings : []), ...tw, ...zw];
       nWarn += warnings.length;
       d.editor.setDiagnostics({ sync, warnings });
     }
@@ -1049,8 +1060,8 @@ class App {
     const tl = this.timeline; if (!tl) return;
     if (this.isMill()) {
       const st = stateAt(tl.ch.L, this.time); if (!st || !st.pos) return;
-      const e = st.e; const w = this.millWork(st.pos, e.wcs);
-      if (this.isMT()) { const xs = (this.docs.L.res && this.docs.L.res.xScale) || 0.5; return this.status(`sor ${e.line + 1}${e.n != null ? ' N' + e.n : ''} ${e.tool || ''} ${this.wcsLabel(e.wcs)} X${(w.x / xs).toFixed(3)} Y${w.y.toFixed(3)} Z${w.z.toFixed(3)} B${w.b.toFixed(2)} C${w.c.toFixed(2)} · ${e.millMode ? 'marás' : 'esztergálás'}`); }
+      const e = st.e; const w = this.millWork(st.pos, e.wcs, e);
+      if (this.isMT()) { const xs = e.xs || (this.docs.L.res && this.docs.L.res.xScale) || 0.5; return this.status(`sor ${e.line + 1}${e.n != null ? ' N' + e.n : ''} ${e.tool || ''} ${this.wcsLabel(e.wcs)} X${(w.x / xs).toFixed(3)} Y${w.y.toFixed(3)} Z${w.z.toFixed(3)} B${w.b.toFixed(2)} C${w.c.toFixed(2)} · ${e.millMode ? 'marás' : 'esztergálás'}`); }
       return this.status(`sor ${e.line + 1}${e.n != null ? ' N' + e.n : ''} ${e.tool || ''} ${this.wcsLabel(e.wcs)} X${w.x.toFixed(3)} Y${w.y.toFixed(3)} Z${w.z.toFixed(3)} A${w.a.toFixed(2)} C${w.c.toFixed(2)}`);
     }
     const parts = [];
@@ -1110,8 +1121,8 @@ class App {
   }
   // ---------- Maró segédek ----------
   wcsLabel(w) { return typeof w === 'number' ? 'G' + w : 'G54.1P' + w.p; }
-  millWork(m, wcs) {
-    const r = this.docs.L.res; const f = r && r.offOf ? r.offOf(wcs) : {};
+  millWork(m, wcs, e) {
+    const r = e && e.ch === 'R' && this.docs.L.res2 ? this.docs.L.res2 : this.docs.L.res; const f = r && r.offOf ? r.offOf(wcs) : {};
     const o = {}; for (const k of ['x', 'y', 'z', 'a', 'b', 'c']) o[k] = (m[k] || 0) - (f[k] || 0);
     return o;
   }
@@ -1136,18 +1147,19 @@ class App {
     if (tn) L.push(tn.slice(0, 34));
     const MT = this.isMT();
     if (m && MT) {
-      const w = this.millWork(m, e.wcs); const xs = (this.docs.L.res && this.docs.L.res.xScale) || 0.5;
+      const w = this.millWork(m, e.wcs, e); const xs = e.xs || (this.docs.L.res && this.docs.L.res.xScale) || 0.5;
+      if (e.ch === 'R') L[0] = 'ALSÓ REVOLVER · ' + L[0];
       L.push(`${this.wcsLabel(e.wcs)}${e.sub ? ' (ellenorsó)' : ''} X${(w.x / xs).toFixed(3)}${xs !== 1 ? ' (Ø)' : ''} Y${w.y.toFixed(3)} Z${w.z.toFixed(3)}`);
       L.push(`B${w.b.toFixed(2)} C${w.c.toFixed(2)}  ${e.millMode ? 'marás' : 'esztergálás'}${e.polar ? ' · G12.1 polár' : ''}`);
     } else if (m) {
-      const w = this.millWork(m, e.wcs);
+      const w = this.millWork(m, e.wcs, e);
       L.push(`${this.wcsLabel(e.wcs)} X${w.x.toFixed(3)} Y${w.y.toFixed(3)} Z${w.z.toFixed(3)}`);
       if (Math.abs(m.a) > 1e-6 || Math.abs(m.c) > 1e-6 || Math.abs(w.a) > 1e-6 || Math.abs(w.c) > 1e-6) L.push(`A${w.a.toFixed(3)} C${w.c.toFixed(3)}   (gép A${m.a.toFixed(2)} C${m.c.toFixed(2)})`);
     }
     let n = e.S || 0;
     if (MT && !e.millMode && e.S && m) {
       // esztergálás: a munkadarab átmérőjén
-      const D = 2 * Math.abs(this.millWork(m, e.wcs).x);
+      const D = 2 * Math.abs(this.millWork(m, e.wcs, e).x);
       if (e.css) { n = D > 0.5 ? e.S * 1000 / (Math.PI * D) : 0; if (e.maxS > 0) n = Math.min(n, e.maxS); L.push(`G96 Vc ${e.S} m/p → n ${Math.round(n)} 1/p (Ø${D.toFixed(2)})${e.maxS > 0 && n >= e.maxS ? ' – G50 korlát' : ''}`); }
       else L.push(`G97 n ${e.S} 1/p → Vc ${(Math.PI * D * e.S / 1000).toFixed(0)} m/p (Ø${D.toFixed(2)})`);
     } else if (e.S) {
@@ -1161,7 +1173,7 @@ class App {
       const arc = e.segs.find(s => s.type === 'arc' && Math.abs(s.arc.sweep) > Math.PI * 1.5);
       if (arc) L.push(`Kör: pálya Ø${(2 * arc.arc.rad).toFixed(3)} → furat Ø${(2 * arc.arc.rad + ti.dia).toFixed(3)} / csap Ø${Math.max(0, 2 * arc.arc.rad - ti.dia).toFixed(3)}`);
       const tl = tipLength(ti);
-      if (tl > 0.001 && m) { const w = this.millWork(m, e.wcs); L.push(`Csúcs Z${w.z.toFixed(3)} → teljes Ø${ti.dia} Z${(w.z + tl).toFixed(3)} (+${tl.toFixed(3)})`); }
+      if (tl > 0.001 && m) { const w = this.millWork(m, e.wcs, e); L.push(`Csúcs Z${w.z.toFixed(3)} → teljes Ø${ti.dia} Z${(w.z + tl).toFixed(3)} (+${tl.toFixed(3)})`); }
     }
     if (e.alarm) L.push(`RIASZTÁS #3000=${e.alarm.code} ${e.alarm.msg || ''}`);
     if (e.warn) L.push('⚠ ' + e.warn);
@@ -1382,10 +1394,17 @@ class App {
         <div class="xyz"><b>G28</b>${xyz('r1', r1)}</div>
         <div class="xyz"><b>G30 P2</b>${xyz('r2', r2)}</div>
         <h4>Kódok és tengelyek</h4>
-        <label class="row">X átmérőben programozva${ck('mtXd', t.xDiam)}</label>
-        <label class="row">Marómód BE (C tengely) – M<input type="number" name="mtOn" value="${t.millOn}"></label>
-        <label class="row">Esztergamód (marómód KI) – M<input type="number" name="mtOff" value="${t.millOff}"></label>
-        <label class="row">B0 helyzetben a szerszám <select name="mtB0">${opt('x', t.b0, 'X irányú (függőleges, felülről)')}${opt('z', t.b0, 'Z irányú (vízszintes, a főorsó felé)')}</select></label>
+        <label class="row">X átmérőben programozva (G10.9 X1 / X0 a programban átállítja)${ck('mtXd', t.xDiam)}</label>
+        <label class="row">Marómód BE – M (vesszővel)<input type="text" name="mtOn" value="${esc(String(t.millOn))}"></label>
+        <label class="row">Esztergamód – M (vesszővel)<input type="text" name="mtOff" value="${esc(String(t.millOff))}"></label>
+        <label class="row">Főorsó / ellenorsó kiválasztása<span class="xz"><span>M</span><input type="number" name="mtSp1" value="${t.spMain}"><span>M</span><input type="number" name="mtSp2" value="${t.spSub}"></span></label>
+        <label class="row">B0 helyzetben a szerszám <select name="mtB0">${opt('z', t.b0, 'Z irányú (vízszintes, a főorsó felé)')}${opt('x', t.b0, 'X irányú (függőleges, felülről)')}</select></label>
+        <label class="row">W = ellenorsó tengely (nem növekményes Z)${ck('mtW', t.wSub !== false)}</label>
+        <label class="row">Szinkron M-kódok (G109 L1 ↔ L2)<span class="xz"><span>M</span><input type="number" name="mtSyMin" value="${t.syncMin}"><span>– M</span><input type="number" name="mtSyMax" value="${t.syncMax}"></span></label>
+        <h4>G53 nullpont (szerszámcsere-hely) a G54-hez képest</h4>
+        <p class="hint">Ha a program nem adja meg a nullpont-eltolást, a G53 X0 Y0 Z0 ide kerül (munkadarab-koordinátában). Csak a rajzot befolyásolja.</p>
+        <div class="xz"><span>Felső X Ø</span><input type="number" step="0.1" name="mtHx" value="${t.home?.x ?? 500}"><span>Z</span><input type="number" step="0.1" name="mtHz" value="${t.home?.z ?? 400}"></div>
+        <div class="xz" style="margin-top:4px"><span>Alsó X Ø</span><input type="number" step="0.1" name="mtH2x" value="${t.home2?.x ?? 400}"><span>Z</span><input type="number" step="0.1" name="mtH2z" value="${t.home2?.z ?? 600}"></div>
         <label class="row">B forgásirány megfordítása${ck('mtBs', t.bSign === -1)}</label>
         <label class="row">C forgásirány megfordítása${ck('mtCs', t.cSign === -1)}</label>
         <label class="row">G2/G3 felcserélése esztergáláskor (G18)${ck('mtArc', t.arcFlip)}</label>
@@ -1415,7 +1434,10 @@ class App {
       m.ref1 = {}; m.ref2 = {}; for (const a of ['x', 'y', 'z', 'b', 'c']) { m.ref1[a] = num('r1' + a); m.ref2[a] = num('r2' + a); }
       m.ref1.a = 0; m.ref2.a = 0;
       m.mt = {
-        xDiam: !!E.mtXd?.checked, millOn: num('mtOn', 200), millOff: num('mtOff', 202), b0: E.mtB0?.value || 'x',
+        ...(m.mt || {}),
+        xDiam: !!E.mtXd?.checked, millOn: E.mtOn?.value || '200, 300', millOff: E.mtOff?.value || '202, 302', b0: E.mtB0?.value || 'z',
+        spMain: num('mtSp1', 901), spSub: num('mtSp2', 902), wSub: !!E.mtW?.checked, syncMin: num('mtSyMin', 950), syncMax: num('mtSyMax', 999),
+        home: { x: num('mtHx', 500), y: 0, z: num('mtHz', 400) }, home2: { x: num('mtH2x', 400), y: 0, z: num('mtH2z', 600) }, ver: 2,
         bSign: E.mtBs?.checked ? -1 : 1, cSign: E.mtCs?.checked ? -1 : 1, arcFlip: !!E.mtArc?.checked, maxS: num('mtMaxS', 0),
         subWcs: (E.mtSub?.value || '').trim(), subLen: num('mtSubLen', 0), stockD: num('mtSD', 0), stockL: num('mtSL', 0), stockZ: num('mtSZ', 0),
       };
@@ -1542,6 +1564,16 @@ function mergeSettings(def, s) {
   out.sim = { ...def.sim, ...(s.sim || {}) };
   out.colors = { ...(s.colors || {}) };
   out.machines = (s.machines && s.machines.length ? s.machines : def.machines).map(m => (m.type === 'mill' ? (m.kinType === 'millturn' ? { ...defaultMillTurnMachine(m.id), ...m, mt: { ...defaultMillTurnMachine(m.id).mt, ...(m.mt || {}) } } : { ...defaultMillMachine(m.id, m.control), ...m }) : { ...defaultMachine(m.id), ...m }));
+  // 0.4.x esztergamaró beállítások frissítése (valós Integrex program alapján): B0 = Z irányú, M300/M302, G53 nullpont
+  for (const m of out.machines) if (m.kinType === 'millturn' && !(m.mt && m.mt.ver >= 2)) {
+    const t = m.mt || {};
+    if (t.b0 === 'x') t.b0 = 'z';
+    if (String(t.millOn) === '200') t.millOn = '200, 300';
+    if (String(t.millOff) === '202') t.millOff = '202, 302';
+    if (Array.isArray(t.subWcs)) t.subWcs = t.subWcs.join(', ');
+    const r1 = m.ref1 || {}; if (r1.x === 500 && r1.z === 400) { m.ref1 = { x: 0, y: 0, z: 0, a: 0, b: 0, c: 0 }; m.ref2 = { ...m.ref1 }; }
+    m.mt = { ...defaultMillTurnMachine(m.id).mt, ...t, ver: 2 };
+  }
   // a korábbi, típusnévvel elnevezett gyári gépek semleges nevet kapnak (csak ha a felhasználó nem nevezte át)
   const RENAME = { 'Integrex i-200S': 'Esztergamaró', 'Maró Mazak': 'Maró EIA' };
   for (const m of out.machines) {
