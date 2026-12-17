@@ -43,6 +43,9 @@ function createWindow() {
     const r = dialog.showMessageBoxSync(win, { type: 'question', buttons: ['Kilépés mentés nélkül', 'Mégse'], defaultId: 1, cancelId: 1, title: 'Nem mentett változás', message: 'Van nem mentett program. A munkamenet (a nem mentett módosításokkal együtt) megmarad, következő indításkor folytathatod. Kilépsz?' });
     if (r === 0) e.preventDefault();
   });
+  // behúzott fájl / link soha ne cserélje le az ablak tartalmát (a megnyitást a felület intézi)
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type === 'keyDown' && input.key === 'F12') win.webContents.toggleDevTools();
   });

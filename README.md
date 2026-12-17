@@ -6,7 +6,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.4.8** · Készítő: **pbalee**
+Jelenlegi verzió: **0.4.9** · Készítő: **pbalee**
 
 ---
 
@@ -160,7 +160,7 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - **Fülek**: oldalanként több program is nyitva lehet; a szimuláció mindig az aktív fület futtatja. Minden fülnek saját visszavonás-előzménye van.
 - **Gép a programhoz**: minden programhoz megjegyzi, melyik gépé – a fülön és a fejlécben látszik, fülváltáskor a gép is átvált.
 - **Munkamenet**: bezárás után (telefonon visszalépés után is) ugyanott folytatódik – nyitott fülek üzemmódonként, nem mentett módosítások, szimuláció helye.
-- **Fájl behúzása egérrel** (asztali gépen): a kódpanelre húzott program(ok) mindig **új fülön** nyílnak meg azon az oldalon – a megnyitott programba nem kerül bele semmi. Máshová (pl. a szimulációra) húzva kétrevolveres gépnél a képernyő bal / jobb fele dönti el az oldalt. Több fájl egyszerre is behúzható.
+- **Fájl behúzása egérrel** (asztali gépen): a kódpanelre húzott program(ok) mindig **új fülön** nyílnak meg azon az oldalon – a megnyitott programba nem kerül bele semmi. Máshová (pl. a szimulációra) húzva kétrevolveres gépnél a képernyő bal / jobb fele dönti el az oldalt. Több fájl egyszerre is behúzható. Ha ugyanaz a fájl már nyitva van, újratölti (módosított fülnél előbb rákérdez). Mappát nem lehet behúzni, és nyitott párbeszédablak mellett sem; az állapotsor mindig kiírja, mi történt.
 - Megnyitás tallózással (pendrive, memóriakártya is), mentés az eredeti fájlba, mentés másként, mentés a gép könyvtárába. A fájlokat bájthűen kezeli (az ékezetes megjegyzések sem sérülnek).
 
 ### Esztergaszimuláció
