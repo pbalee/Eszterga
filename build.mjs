@@ -8,6 +8,7 @@ writeFileSync('src/samples.gen.js',
   '// automatikusan generált (build.mjs)\nexport const SAMPLES = ' + JSON.stringify({
     L: readFileSync('samples/pelda/bal.nc', 'utf8'),
     R: readFileSync('samples/pelda/jobb.nc', 'utf8'),
+    MT: readFileSync('samples/pelda/esztergamaro.nc', 'utf8'),
   }) + ';\n');
 const copy = () => { copyFileSync('src/index.html', 'www/index.html'); copyFileSync('src/app.css', 'www/app.css'); };
 const opts = {

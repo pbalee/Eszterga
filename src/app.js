@@ -3,7 +3,7 @@ import { interpret } from './cnc/interp.js';
 import { buildTimeline, stateAt, nextBoundary, prevBoundary } from './cnc/timeline.js';
 import { NcEditor } from './ui/editor.js';
 import { SimView, fmt } from './ui/simview.js';
-import { THEMES, THEME_GROUPS, COLOR_LABELS, COLOR_GROUPS, defaultSettings, defaultMachine, defaultMillMachine, applyThemeCss, resolveTheme } from './ui/themes.js';
+import { THEMES, THEME_GROUPS, COLOR_LABELS, COLOR_GROUPS, defaultSettings, defaultMachine, defaultMillMachine, defaultMillTurnMachine, applyThemeCss, resolveTheme } from './ui/themes.js';
 import { interpretMill } from './cnc/mill.js';
 import { MillView, MILL_PRESETS, tipLength } from './ui/millview.js';
 import { MacroGrid } from './ui/macrogrid.js';
@@ -19,7 +19,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.3.8';
+const VERSION = '0.4.0';
 
 class App {
   constructor() {
@@ -208,14 +208,15 @@ class App {
   refFor(side) { const m = this.machine(); return side === 'L' ? m.refL : m.refR; }
 
   // ---------- Üzemmód: eszterga / marás ----------
-  modeOf(m) { return m.type === 'mill' ? 'mill' : 'lathe'; }
+  modeOf(m) { return m.type === 'mill' ? (m.kinType === 'millturn' ? 'mt' : 'mill') : 'lathe'; }
+  isMT() { const m = this.machine(); return m.type === 'mill' && m.kinType === 'millturn'; }
   setMachineMode(mode) {
     const cur = this.machine();
     if (this.modeOf(cur) === mode) return;
     const S = this.settings; S.lastMachine = S.lastMachine || {};
     S.lastMachine[this.modeOf(cur)] = cur.id;
     let next = S.machines.find(x => x.id === S.lastMachine[mode] && this.modeOf(x) === mode) || S.machines.find(x => this.modeOf(x) === mode);
-    if (!next) { next = mode === 'mill' ? defaultMillMachine('Marógép') : defaultMachine('Eszterga'); S.machines.push(next); }
+    if (!next) { next = mode === 'mt' ? defaultMillTurnMachine('Esztergamaró') : mode === 'mill' ? defaultMillMachine('Marógép') : defaultMachine('Eszterga'); S.machines.push(next); }
     this.pause();
     // a megnyitott programok üzemmódonként külön: félretesszük, a másikét visszahozzuk
     for (const sd of SIDES) { const d = this.docs[sd]; if (d) d.state = d.editor.view.state; }
@@ -229,7 +230,7 @@ class App {
     S.machine = next.id;
     this.allViews().forEach(v => { v.fitted = false; });
     this.afterMachineChange();
-    this.status(mode === 'mill' ? `Marás üzemmód – ${next.name}` : `Eszterga üzemmód – ${next.name}`);
+    this.status(mode === 'mt' ? `Esztergamarás üzemmód – ${next.name}` : mode === 'mill' ? `Marás üzemmód – ${next.name}` : `Eszterga üzemmód – ${next.name}`);
   }
   fillMachineSel() {
     const mode = this.modeOf(this.machine());
@@ -544,6 +545,11 @@ class App {
     this.status(`Mentve a könyvtárba: ${m.name}/${this.isMill() ? 'programok' : side === 'L' ? 'bal' : 'jobb'}/${d.name}`);
   }
   loadSample() {
+    if (this.isMT()) {
+      const m = this.machine();
+      if (!(m.mt && m.mt.stockD > 0)) { m.mt = { ...(m.mt || {}), stockD: 80, stockL: 60, stockZ: 0 }; this.saveSettings(); }
+      return this.loadDoc('L', 'O2000 (példa, esztergamaró)', SAMPLES.MT, { type: 'sample', name: 'O2000' });
+    }
     if (this.isMill()) { const lt = this.settings.machines.find(x => x.type !== 'mill'); if (lt) { this.settings.machine = lt.id; this.fillMachineSel(); } }
     const m = this.machine();
     if (m.sides !== 'dual') { m.sides = 'dual'; this.fillMachineSel(); this.applyLayout(); }
@@ -578,6 +584,7 @@ class App {
         control: m.control, rapid: m.rapid, rapidRot: m.rapidRot, toolChange: m.toolChange,
         ref1: m.ref1, ref2: m.ref2, toolLenBase: m.toolLenBase, toolDiaBase: m.toolDiaBase, curToolVar: m.curToolVar,
         kin: m.kin, tools: m.tools || [], vars: m.macrosL || {},
+        kinType: m.kinType || 'mill', mt: m.mt ? { ...m.mt, subWcs: String(m.mt.subWcs || '').split(/[,;\s]+/).filter(Boolean) } : undefined,
         resolveSub: n => subs.get(n) || null,
       });
       return this.rebuildTimeline();
@@ -1043,6 +1050,7 @@ class App {
     if (this.isMill()) {
       const st = stateAt(tl.ch.L, this.time); if (!st || !st.pos) return;
       const e = st.e; const w = this.millWork(st.pos, e.wcs);
+      if (this.isMT()) { const xs = (this.docs.L.res && this.docs.L.res.xScale) || 0.5; return this.status(`sor ${e.line + 1}${e.n != null ? ' N' + e.n : ''} ${e.tool || ''} ${this.wcsLabel(e.wcs)} X${(w.x / xs).toFixed(3)} Y${w.y.toFixed(3)} Z${w.z.toFixed(3)} B${w.b.toFixed(2)} C${w.c.toFixed(2)} · ${e.millMode ? 'marás' : 'esztergálás'}`); }
       return this.status(`sor ${e.line + 1}${e.n != null ? ' N' + e.n : ''} ${e.tool || ''} ${this.wcsLabel(e.wcs)} X${w.x.toFixed(3)} Y${w.y.toFixed(3)} Z${w.z.toFixed(3)} A${w.a.toFixed(2)} C${w.c.toFixed(2)}`);
     }
     const parts = [];
@@ -1103,8 +1111,9 @@ class App {
   // ---------- Maró segédek ----------
   wcsLabel(w) { return typeof w === 'number' ? 'G' + w : 'G54.1P' + w.p; }
   millWork(m, wcs) {
-    const r = this.docs.L.res; const f = r && r.offOf ? r.offOf(wcs) : { x: 0, y: 0, z: 0, a: 0, c: 0 };
-    return { x: m.x - f.x, y: m.y - f.y, z: m.z - f.z, a: m.a - f.a, c: m.c - f.c };
+    const r = this.docs.L.res; const f = r && r.offOf ? r.offOf(wcs) : {};
+    const o = {}; for (const k of ['x', 'y', 'z', 'a', 'b', 'c']) o[k] = (m[k] || 0) - (f[k] || 0);
+    return o;
   }
   // szerszámadatok a táblából: átmérő, látható hossz, csúcs alak
   toolInfo(e) {
@@ -1125,16 +1134,27 @@ class App {
     const tool = (this.machine().tools || []).find(t => e.tool && +t.t === +e.tool.slice(1));
     const tn = (tool && tool.name) || e.toolName;
     if (tn) L.push(tn.slice(0, 34));
-    if (m) {
+    const MT = this.isMT();
+    if (m && MT) {
+      const w = this.millWork(m, e.wcs); const xs = (this.docs.L.res && this.docs.L.res.xScale) || 0.5;
+      L.push(`${this.wcsLabel(e.wcs)}${e.sub ? ' (ellenorsó)' : ''} X${(w.x / xs).toFixed(3)}${xs !== 1 ? ' (Ø)' : ''} Y${w.y.toFixed(3)} Z${w.z.toFixed(3)}`);
+      L.push(`B${w.b.toFixed(2)} C${w.c.toFixed(2)}  ${e.millMode ? 'marás' : 'esztergálás'}${e.polar ? ' · G12.1 polár' : ''}`);
+    } else if (m) {
       const w = this.millWork(m, e.wcs);
       L.push(`${this.wcsLabel(e.wcs)} X${w.x.toFixed(3)} Y${w.y.toFixed(3)} Z${w.z.toFixed(3)}`);
       if (Math.abs(m.a) > 1e-6 || Math.abs(m.c) > 1e-6 || Math.abs(w.a) > 1e-6 || Math.abs(w.c) > 1e-6) L.push(`A${w.a.toFixed(3)} C${w.c.toFixed(3)}   (gép A${m.a.toFixed(2)} C${m.c.toFixed(2)})`);
     }
-    if (e.S) {
+    let n = e.S || 0;
+    if (MT && !e.millMode && e.S && m) {
+      // esztergálás: a munkadarab átmérőjén
+      const D = 2 * Math.abs(this.millWork(m, e.wcs).x);
+      if (e.css) { n = D > 0.5 ? e.S * 1000 / (Math.PI * D) : 0; if (e.maxS > 0) n = Math.min(n, e.maxS); L.push(`G96 Vc ${e.S} m/p → n ${Math.round(n)} 1/p (Ø${D.toFixed(2)})${e.maxS > 0 && n >= e.maxS ? ' – G50 korlát' : ''}`); }
+      else L.push(`G97 n ${e.S} 1/p → Vc ${(Math.PI * D * e.S / 1000).toFixed(0)} m/p (Ø${D.toFixed(2)})`);
+    } else if (e.S) {
       const d = tool && parseFloat(tool.dia);
       L.push(`S${e.S}${d ? `  Vc ${(Math.PI * d * e.S / 1000).toFixed(0)} m/p (Ø${d})` : ''}`);
     }
-    if (e.F) L.push(e.feedMode === 95 ? `F${e.F} mm/ford → ${Math.round(e.F * (e.S || 0))} mm/p` : `F${e.F} mm/p`);
+    if (e.F) L.push(e.feedMode === 95 ? `F${e.F} mm/ford → ${Math.round(e.F * n)} mm/p` : `F${e.F} mm/p`);
     const ti = this.toolInfo(e);
     if (ti) {
       // körinterpolációval készülő furat / csap átmérője (sugárkorrekció nélkül számolva)
@@ -1153,15 +1173,17 @@ class App {
     const a = pts[0].w;
     if (mode === 'zero' || pts.length === 1) {
       const L = [`Pont (${pts[0].label}) · ${fr} koord.`, `X${a[0].toFixed(3)}  Y${a[1].toFixed(3)}  Z${a[2].toFixed(3)}`];
+      if (this.isMT()) L.push(`Átmérő (a forgástengelytől): Ø${(2 * Math.hypot(a[0], a[1])).toFixed(3)}`);
       if (mode === 'zero') { L.push(`Távolság a nullponttól: ${Math.hypot(...a).toFixed(3)}`); L.push(`Sugár (XY): ${Math.hypot(a[0], a[1]).toFixed(3)}  szög: ${(Math.atan2(a[1], a[0]) * 180 / Math.PI).toFixed(2)}°`); }
       else L.push('Jelöld ki a második pontot…');
       return L;
     }
     const b = pts[1].w; const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    if (this.isMT()) return [`Távolság: ${Math.hypot(...d).toFixed(3)} mm`, `ΔX ${d[0].toFixed(3)} (Ø ${(2 * d[0]).toFixed(3)})  ΔY ${d[1].toFixed(3)}  ΔZ ${d[2].toFixed(3)}`, `Átmérők: Ø${(2 * Math.hypot(a[0], a[1])).toFixed(3)} → Ø${(2 * Math.hypot(b[0], b[1])).toFixed(3)}`];
     return [`Távolság: ${Math.hypot(...d).toFixed(3)} mm`, `ΔX ${d[0].toFixed(3)}  ΔY ${d[1].toFixed(3)}  ΔZ ${d[2].toFixed(3)}`, `Vízszintes (XY): ${Math.hypot(d[0], d[1]).toFixed(3)}`];
   }
   reportMillMeasure(pts, mode) { this.status(this.millMeasureLines(pts, mode).join('   ')); }
-  setMillCursor(w, planar) { $('#stCursor').textContent = planar ? `X${w[0].toFixed(2)} Y${w[1].toFixed(2)} Z${w[2].toFixed(2)}` : ''; }
+  setMillCursor(w, planar) { $('#stCursor').textContent = planar ? (this.isMT() ? `X Ø${(2 * w[0]).toFixed(2)} Y${w[1].toFixed(2)} Z${w[2].toFixed(2)}` : `X${w[0].toFixed(2)} Y${w[1].toFixed(2)} Z${w[2].toFixed(2)}`) : ''; }
 
   measureLines(pts, mode) {
     if (!pts.length) return [];
@@ -1234,7 +1256,7 @@ class App {
       <div class="tabpage on" data-page="gep">
         <label class="row">Gép <span style="display:flex;gap:4px"><select name="machine">${S.machines.map(x => opt(x.id, m.id, x.name)).join('')}</select><button type="button" id="mAdd">Új</button><button type="button" id="mDel">Töröl</button></span></label>
         <label class="row">Gép neve (mappanév is)<input type="text" name="mName" value="${esc(m.name)}"></label>
-        <label class="row">Gép típusa <select name="mType">${opt('lathe', m.type || 'lathe', 'Eszterga (1 vagy 2 revolver)')}${opt('mill', m.type || 'lathe', 'Marógép / megmunkálóközpont (5 tengely, A/C)')}</select></label>
+        <label class="row">Gép típusa <select name="mType">${opt('lathe', this.modeOf(m), 'Eszterga (1 vagy 2 revolver)')}${opt('mill', this.modeOf(m), 'Marógép / megmunkálóközpont (5 tengely, A/C)')}${opt('mt', this.modeOf(m), 'Esztergamaró (X Y Z, B fej, C orsó – pl. Integrex)')}</select></label>
         ${m.type === 'mill' ? this.millSettingsHtml(m, opt) : `
         <label class="row">Revolverek <select name="mSides">${opt('dual', m.sides, 'Két revolver (bal + jobb)')}${opt('L', m.sides, 'Egy revolver – bal oldalon')}${opt('R', m.sides, 'Egy revolver – jobb oldalon')}</select></label>
         <h4>Referenciapontok (G28) – munkadarab koordinátában</h4>
@@ -1298,7 +1320,11 @@ class App {
       this.readMachineForm(form, true);
       const nt = form.elements.mType.value;
       if (nt === 'mill' && m.type !== 'mill') { Object.assign(m, { ...defaultMillMachine(m.id), ...m, type: 'mill', sides: 'L', control: m.control || 'fanuc' }); }
+      if (nt === 'mt') { Object.assign(m, { ...defaultMillTurnMachine(m.id), ...m, type: 'mill', sides: 'L', kinType: 'millturn', control: 'mazak' }); m.mt = { ...defaultMillTurnMachine(m.id).mt, ...(m.mt || {}) }; }
+      if (nt === 'mill') m.kinType = 'mill';
       if (nt === 'lathe' && m.type === 'mill') { m.type = 'lathe'; m.sides = 'dual'; }
+      // az üzemmód is a gép típusához igazodik
+      if (this.modeOf(m) !== (this._settingsMode || this.modeOf(m))) { /* */ }
       dlg.close('reopen'); this.openSettings();
     };
     form.elements.machine.onchange = () => {
@@ -1311,7 +1337,8 @@ class App {
       this.readMachineForm(form, true);
       const id = name.trim().replace(/[\\/:*?"<>|]/g, '_');
       if (S.machines.some(x => x.id === id)) return this.alert('Új gép', 'Ilyen nevű gép már van.');
-      S.machines.push(form.elements.mType.value === 'mill' ? defaultMillMachine(id) : defaultMachine(id)); S.machine = id;
+      const t = form.elements.mType.value;
+      S.machines.push(t === 'mt' ? defaultMillTurnMachine(id) : t === 'mill' ? defaultMillMachine(id) : defaultMachine(id)); S.machine = id;
       dlg.close('reopen'); this.fillMachineSel(); this.openSettings();
     };
     dlg.querySelector('#mDel').onclick = async () => {
@@ -1322,6 +1349,7 @@ class App {
     };
   }
   millSettingsHtml(m, opt) {
+    if (m.kinType === 'millturn') return this.mtSettingsHtml(m, opt);
     const r1 = m.ref1 || {}, r2 = m.ref2 || {}, k = m.kin || {};
     const xyz = (pre, r) => ['x', 'y', 'z', 'a', 'c'].map(a => `<span>${a.toUpperCase()}</span><input type="number" step="0.001" name="${pre}${a}" value="${r[a] ?? 0}">`).join('');
     return `
@@ -1343,9 +1371,59 @@ class App {
         <label class="row">Forgó tengely gyorsjárat (fok/perc)<input type="number" name="rapidRot" value="${m.rapidRot ?? 10000}"></label>
         <label class="row">Szerszámcsere ideje (s)<input type="number" step="0.1" name="toolChange" value="${m.toolChange}"></label>`;
   }
+  mtSettingsHtml(m, opt) {
+    const r1 = m.ref1 || {}, r2 = m.ref2 || {}, t = { ...defaultMillTurnMachine(m.id).mt, ...(m.mt || {}) };
+    const xyz = (pre, r) => ['x', 'y', 'z', 'b', 'c'].map(a => `<span>${a === 'x' ? 'X Ø' : a.toUpperCase()}</span><input type="number" step="0.001" name="${pre}${a}" value="${r[a] ?? 0}">`).join('');
+    const ck = (n, v) => `<input type="checkbox" name="${n}" ${v ? 'checked' : ''}>`;
+    return `
+        <p class="hint">Esztergamaró központ: X (átmérőben) Y Z, B – marófej döntés, C – főorsó. EIA/ISO programokhoz (Mazatrol nem).</p>
+        <label class="row">Vezérlés <select name="mControl">${opt('mazak', m.control, 'Mazak EIA')}${opt('fanuc', m.control, 'Fanuc')}</select></label>
+        <h4>Referenciapontok – gépkoordinátában</h4>
+        <div class="xyz"><b>G28</b>${xyz('r1', r1)}</div>
+        <div class="xyz"><b>G30 P2</b>${xyz('r2', r2)}</div>
+        <h4>Kódok és tengelyek</h4>
+        <label class="row">X átmérőben programozva${ck('mtXd', t.xDiam)}</label>
+        <label class="row">Marómód BE (C tengely) – M<input type="number" name="mtOn" value="${t.millOn}"></label>
+        <label class="row">Esztergamód (marómód KI) – M<input type="number" name="mtOff" value="${t.millOff}"></label>
+        <label class="row">B0 helyzetben a szerszám <select name="mtB0">${opt('x', t.b0, 'X irányú (függőleges, felülről)')}${opt('z', t.b0, 'Z irányú (vízszintes, a főorsó felé)')}</select></label>
+        <label class="row">B forgásirány megfordítása${ck('mtBs', t.bSign === -1)}</label>
+        <label class="row">C forgásirány megfordítása${ck('mtCs', t.cSign === -1)}</label>
+        <label class="row">G2/G3 felcserélése esztergáláskor (G18)${ck('mtArc', t.arcFlip)}</label>
+        <label class="row">Fordulatkorlát G50 nélkül (1/perc, 0 = nincs)<input type="number" name="mtMaxS" value="${t.maxS || 0}"></label>
+        <h4>Ellenorsó (2. oldal)</h4>
+        <p class="hint">Melyik koordinátarendszer(ek) tartoznak az ellenorsóhoz (pl. <b>G55</b> vagy <b>G54.1P2</b>, vesszővel). Ezek pályája a munkadarab nézetben tükrözve (Z), a darab hosszával eltolva kerül a helyére.</p>
+        <label class="row">Ellenorsó koordinátarendszerei<input type="text" name="mtSub" value="${esc(Array.isArray(t.subWcs) ? t.subWcs.join(', ') : t.subWcs || '')}" placeholder="pl. G55"></label>
+        <label class="row">Kész darab hossza (mm)<input type="number" step="0.01" name="mtSubLen" value="${t.subLen || 0}"></label>
+        <h4>Nyersdarab a nézetben (0 = nincs)</h4>
+        <div class="xz"><span>Ø</span><input type="number" step="0.1" name="mtSD" value="${t.stockD || 0}"><span>Hossz</span><input type="number" step="0.1" name="mtSL" value="${t.stockL || 0}"></div>
+        <label class="row">Nyersdarab homlok Z (G54)<input type="number" step="0.1" name="mtSZ" value="${t.stockZ || 0}"></label>
+        <h4>Szerszámtábla változói</h4>
+        <label class="row">Hossz: #alap + T<input type="number" name="tLen" value="${m.toolLenBase ?? 60000}"></label>
+        <label class="row">Átmérő: #alap + T<input type="number" name="tDia" value="${m.toolDiaBase ?? 61000}"></label>
+        <label class="row">Aktuális szerszám száma (#, 0 = nincs)<input type="number" name="tCur" value="${m.curToolVar ?? 0}"></label>
+        <h4>Szimuláció</h4>
+        <label class="row">Gyorsjárat (mm/perc)<input type="number" name="rapid" value="${m.rapid}"></label>
+        <label class="row">Forgó tengely gyorsjárat (fok/perc)<input type="number" name="rapidRot" value="${m.rapidRot ?? 20000}"></label>
+        <label class="row">Szerszámcsere ideje (s)<input type="number" step="0.1" name="toolChange" value="${m.toolChange}"></label>`;
+  }
   readMachineForm(form, keepOpen) {
     const m = this.machine(); const E = form.elements;
     m.name = E.mName.value.trim() || m.name;
+    if (m.type === 'mill' && m.kinType === 'millturn') {
+      const num = (n, d = 0) => { const v = parseFloat(E[n]?.value); return isFinite(v) ? v : d; };
+      if (E.mControl) m.control = E.mControl.value;
+      m.ref1 = {}; m.ref2 = {}; for (const a of ['x', 'y', 'z', 'b', 'c']) { m.ref1[a] = num('r1' + a); m.ref2[a] = num('r2' + a); }
+      m.ref1.a = 0; m.ref2.a = 0;
+      m.mt = {
+        xDiam: !!E.mtXd?.checked, millOn: num('mtOn', 200), millOff: num('mtOff', 202), b0: E.mtB0?.value || 'x',
+        bSign: E.mtBs?.checked ? -1 : 1, cSign: E.mtCs?.checked ? -1 : 1, arcFlip: !!E.mtArc?.checked, maxS: num('mtMaxS', 0),
+        subWcs: (E.mtSub?.value || '').trim(), subLen: num('mtSubLen', 0), stockD: num('mtSD', 0), stockL: num('mtSL', 0), stockZ: num('mtSZ', 0),
+      };
+      m.toolLenBase = num('tLen', 60000); m.toolDiaBase = num('tDia', 61000); m.curToolVar = num('tCur', 0);
+      m.rapid = num('rapid', 30000); m.rapidRot = num('rapidRot', 20000); m.toolChange = num('toolChange', 3);
+      m.sides = 'L';
+      return;
+    }
     if (m.type === 'mill') {
       const num = (n, d = 0) => { const v = parseFloat(E[n]?.value); return isFinite(v) ? v : d; };
       if (E.mControl) m.control = E.mControl.value;
@@ -1463,7 +1541,9 @@ function mergeSettings(def, s) {
   out.view = { ...def.view, ...(s.view || {}) };
   out.sim = { ...def.sim, ...(s.sim || {}) };
   out.colors = { ...(s.colors || {}) };
-  out.machines = (s.machines && s.machines.length ? s.machines : def.machines).map(m => (m.type === 'mill' ? { ...defaultMillMachine(m.id, m.control), ...m } : { ...defaultMachine(m.id), ...m }));
+  out.machines = (s.machines && s.machines.length ? s.machines : def.machines).map(m => (m.type === 'mill' ? (m.kinType === 'millturn' ? { ...defaultMillTurnMachine(m.id), ...m, mt: { ...defaultMillTurnMachine(m.id).mt, ...(m.mt || {}) } } : { ...defaultMillMachine(m.id, m.control), ...m }) : { ...defaultMachine(m.id), ...m }));
+  // régebbi beállításfájl: az esztergamaró hozzáadása egyszer
+  if (!s.mtAdded) { for (const m of def.machines) if (m.kinType === 'millturn' && !out.machines.some(x => x.id === m.id)) out.machines.push(m); out.mtAdded = true; }
   // régebbi beállításfájl: a két marógép hozzáadása egyszer
   if (!s.millAdded) { for (const m of def.machines) if (m.type === 'mill' && !out.machines.some(x => x.id === m.id)) out.machines.push(m); out.millAdded = true; }
   return out;

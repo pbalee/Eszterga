@@ -1,12 +1,12 @@
 # Eszterga CNC Editor
 
-CNC program szerkesztő és szerszámpálya-szimulátor **esztergákhoz** (egy vagy két revolver, M5xx szinkron) és **5 tengelyes marógépekhez** (A/C asztal, Fanuc és Mazak EIA). Fanuc jellegű G-kódok, makrók, alprogramok, Excel-szerű makró táblázat.
+CNC program szerkesztő és szerszámpálya-szimulátor **esztergákhoz** (egy vagy két revolver, M5xx szinkron), **5 tengelyes marógépekhez** (A/C asztal, Fanuc és Mazak EIA) és **esztergamaró központokhoz** (X Y Z, B fej, C orsó – pl. Integrex, EIA/ISO). Fanuc jellegű G-kódok, makrók, alprogramok, Excel-szerű makró táblázat.
 
 Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, telepítés nélkül)**, **Arch Linux (pacman csomag / AppImage)**.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.3.8**
+Jelenlegi verzió: **0.4.0**
 
 ---
 
@@ -16,7 +16,7 @@ Jelenlegi verzió: **0.3.8**
 - [Telepítés és futtatás](#telepítés-és-futtatás) – [Windows](#windows) · [Arch Linux](#arch-linux) · [Android](#android)
 - [Első lépések](#első-lépések)
 - [A felület](#a-felület)
-- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
+- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás-integrex) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
 - [Gépek és beállítások](#gépek-és-beállítások)
 - [Adatmappa](#adatmappa)
 - [Billentyűk és mozdulatok](#billentyűk-és-mozdulatok)
@@ -109,7 +109,7 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 
 ## Első lépések
 
-1. **Üzemmód**: az eszköztár bal szélén válassz: **Eszterga | Marás**.
+1. **Üzemmód**: az eszköztár bal szélén válassz: **Eszterga | Marás | Eszt.-marás**.
 2. **Gép**: a Gép mezőbe írd be a gép nevét (vagy válassz a ▾ listából). Új név = új gép a mostani beállításokkal.
 3. **Program megnyitása**: 📂 **Bal** / 📂 **Jobb** (esztergán), 📂 **Megnyitás** (marón), vagy 🗂 **Könyvtár**. Példa: ☰ → **Példa betöltése** (kitalált esztergaprogram).
 4. **Esztergán első futtatáskor** a program kéri a bal és jobb **referenciapontot** (G28) – gépenként egyszer kell megadni.
@@ -183,6 +183,22 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - Koordináta-rendszer a rajzon: **munkadarab** (A/C visszaforgatva – pl. a C-vel osztott osztókör furatai a helyükön), **program** (G54…), **gép**.
 - **Arányos szerszám** a szerszámtábla szerinti átmérővel, kinyúlással és csúcs alakkal; A/C döntésnél a dőlésnek megfelelően.
 - Technológia dobozban: vágósebesség (ha ismert az átmérő), előtolás, **körinterpolációnál a kész furat / csap átmérője**, csúcsos szerszámnál **a csúcs és a teljes átmérő mélysége**.
+
+### Esztergamarás (Integrex)
+
+**Eszt.-marás** üzemmód esztergamaró központokhoz (a gyári beállítás neve *Integrex i-200S*, átnevezhető). EIA/ISO G-kódos programokhoz – a Mazatrol párbeszédes programokat nem értelmezi.
+
+- Tengelyek: **X** (átmérőben), **Y**, **Z**, **B** (marófej döntése), **C** (főorsó). U / V / W növekményes.
+- **Esztergálás** (alapból, M202): G18, G96 állandó vágósebesség a pillanatnyi átmérőn, **G50 S** fordulatkorlát, G97, G98 / G99 (és G94 / G95) előtolás, G2/G3, G28 U0 W0. A technológia dobozban: Vc, fordulat az adott átmérőn, előtolás mm/perc.
+- **Marás** (M200 – C tengely): G17/G18/G19, C osztás (pl. radiális furatok C0/90/180/270), B döntés, M6 szerszámcsere, **G12.1 / G13.1 polárinterpoláció** (X átmérő + C lineáris a homloksíkban, pl. hatlap, lapolás).
+- **T0101** alakú esztergaszerszám-hívás M6 nélkül is szerszámot vált.
+- **Nézet**: a Z vízszintes (jobbra), az X felfelé, mint egy esztergarajzon. *Elölnézet* = Z–X, *Felülről* = Z–Y, *Homlok felől* = X–Y, *3D*. A **munkadarab** nézet a C elforgatást visszaforgatja, így a homlokon és a palástra mart elemek a helyükön látszanak. Nyersdarab-henger megadható (Ø × hossz).
+- **Szerszám**: a szerszámtábla szerinti átmérővel és hosszal, a **B szöggel** megdöntve (B0 = X irányú / függőleges – állítható).
+- **Ellenorsó**: a beállításokban megadott koordinátarendszer(ek) (pl. *G55*) az ellenorsóhoz tartoznak – a munkadarab nézetben ezek pályája tükrözve (Z), a kész darab hosszával eltolva kerül a helyére.
+- Állítható: marómód / esztergamód M-kódja (alap: M200 / M202), B0 iránya, B és C forgásirány, G2/G3 csere, fordulatkorlát.
+- Példa: ☰ → **Példa betöltése** (kitalált O2000: esztergálás, polár hatlap, radiális és homlok furatok).
+
+Még nem szimulált: esztergaciklusok (G70–G76), fúróciklusok (G83–G89), hengerpalást-interpoláció (G7.1), TCP / döntött sík, ST alsó revolver.
 
 ### Makró táblázat
 
@@ -280,7 +296,7 @@ CNC-Editor/
   .rendszer/               (asztali gépen, rejtett) ablak, munkamenet, gyorsítótár
   <eszterga gép>/bal/      programok
   <eszterga gép>/jobb/
-  <marógép>/programok/
+  <marógép vagy esztergamaró>/programok/
 ```
 
 - **Windows**: a program (`.exe`) mappájában jön létre; ha az nem írható, a `Dokumentumok` mappában.
@@ -317,6 +333,7 @@ Nem teljes CAM-szimulátor: anyagleválasztást és ütközésvizsgálatot nem v
 Még nem szimulált (a kódban figyelmeztetéssel jelölve):
 - esztergán a G70–G76 és G90/G92/G94 ciklusok,
 - marón a G73–G89 fúróciklusok és a döntött sík / TCP (G68.2, G43.4),
+- esztergamarón a G70–G76 esztergaciklusok, G83–G89 fúróciklusok, G7.1 hengerpalást-interpoláció és az alsó revolver (ST),
 - a G41/G42 sugárkorrekció (a programozott kontúr látszik).
 
 A marógép munkadarab nézete az A tengely forgáspontját a beállításokból veszi – ha nincs megadva, a döntött (A≠0) műveletek helye csak közelítő; a **Program (G54…)** nézet ilyenkor is hű.
@@ -343,7 +360,7 @@ Felépítés:
 
 ```
 src/cnc/interp.js     eszterga értelmező
-src/cnc/mill.js       maró értelmező (Fanuc / Mazak, A/C kinematika)
+src/cnc/mill.js       maró és esztergamaró értelmező (Fanuc / Mazak, A/C és B/C kinematika, G12.1)
 src/cnc/expr.js       makró kifejezések (Custom Macro B)
 src/cnc/timeline.js   két revolver közös idővonala, szinkron
 src/cnc/macroinfo.js  makró nevek és javasolt értékek a megjegyzésekből
@@ -356,7 +373,7 @@ src/ui/themes.js      témák
 src/platform/         fájlkezelés: böngésző / Electron / Android (SAF)
 electron/             asztali ablak, hordozható adatmappa
 android/              Capacitor Android projekt + CncFsPlugin.java (memóriakártya, pendrive)
-samples/pelda/        kitalált példaprogramok (bal / jobb revolver)
+samples/pelda/        kitalált példaprogramok (bal / jobb revolver, esztergamaró)
 test/run.mjs          önellenőrzés
 ```
 

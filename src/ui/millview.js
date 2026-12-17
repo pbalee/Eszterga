@@ -1,5 +1,6 @@
 // Maró szerszámpálya: 3D ortografikus nézet (felül / elöl / oldal / 3D), forgatás, zoom, mérés
 import { stateAt } from '../cnc/timeline.js';
+import { millSegPoint } from '../cnc/mill.js';
 
 const PRESETS = {
   top: { yaw: 0, pitch: 0, name: 'Felülnézet (XY)' },
@@ -8,6 +9,8 @@ const PRESETS = {
   iso: { yaw: -35, pitch: -62, name: '3D' },
 };
 const D2R = Math.PI / 180;
+// esztergamarón a nézetek neve (Z vízszintes)
+const MT_NAMES = { top: 'Felülről (Z–Y)', front: 'Elölnézet (Z–X, esztergarajz)', side: 'Homlok felől (X–Y)', iso: '3D' };
 const f3 = v => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3);
 
 export class MillView {
@@ -25,8 +28,12 @@ export class MillView {
   pts(s) { return this.frame === 'mach' ? s.pm : this.frame === 'prog' ? s.pw : s.pp; }
   toFrame(m, wcs) {
     const r = this.res; if (!r) return [0, 0, 0];
-    return this.frame === 'mach' ? [m.x, m.y, m.z] : this.frame === 'prog' ? r.toProg(m, wcs) : r.toPart(m);
+    return this.frame === 'mach' ? [m.x, m.y, m.z] : this.frame === 'prog' ? r.toProg(m, wcs) : r.toPart(m, wcs);
   }
+  // esztergamarón a Z vízszintes (jobbra), az X felfelé: a nézet tengelyei (Z, -Y, X)
+  get mt() { const r = this.res; return !!(r && r.kinType === 'millturn') || this.app.machine().kinType === 'millturn'; }
+  vmap(p) { return this.mt ? [p[2], -p[1], p[0]] : p; }
+  vunmap(q) { return this.mt ? [q[2], -q[1], q[0]] : q; }
   setPreset(p) {
     const q = PRESETS[p]; if (!q) return;
     this.preset = p; this.yaw = q.yaw; this.pitch = q.pitch; this.fit();
@@ -42,7 +49,8 @@ export class MillView {
     if (!this.fitted || !this.userMoved) this.fit(); else { this.ox += (w - pw) / 2; this.oy += (h - ph) / 2; this.render(); }
   }
   // forgatás: Rx(pitch)·Rz(yaw)
-  rot(p) {
+  rot(p0) {
+    const p = this.vmap(p0);
     const cy = Math.cos(this.yaw * D2R), sy = Math.sin(this.yaw * D2R), cp = Math.cos(this.pitch * D2R), sp = Math.sin(this.pitch * D2R);
     const x1 = p[0] * cy - p[1] * sy, y1 = p[0] * sy + p[1] * cy, z1 = p[2];
     return [x1, y1 * cp - z1 * sp, y1 * sp + z1 * cp];
@@ -53,7 +61,7 @@ export class MillView {
     const X = (px - this.ox) / this.k, Y = (this.oy - py) / this.k, Z = 0;
     const cy = Math.cos(this.yaw * D2R), sy = Math.sin(this.yaw * D2R), cp = Math.cos(this.pitch * D2R), sp = Math.sin(this.pitch * D2R);
     const y1 = Y * cp + Z * sp, z1 = -Y * sp + Z * cp;
-    return [X * cy + y1 * sy, -X * sy + y1 * cy, z1];
+    return this.vunmap([X * cy + y1 * sy, -X * sy + y1 * cy, z1]);
   }
   fit() {
     if (!this.w) return;
@@ -162,7 +170,7 @@ export class MillView {
       this.measure = [this.snap(px, py, tol)]; this.app.reportMillMeasure(this.measure, 'zero');
     } else {
       const h = this.nearest(px, py, tol);
-      if (h) { this.pick = { i: h.i, w: h.w, m: millPointAt(h.s, (h.mi + h.mu) / (this.pts(h.s).length - 1)) }; this.app.onPathPick('L', h.i, this.pick.m); }
+      if (h) { this.pick = { i: h.i, w: h.w, m: millSegPoint(h.s, (h.mi + h.mu) / (this.pts(h.s).length - 1)) }; this.app.onPathPick('L', h.i, this.pick.m); }
       else { this.pick = null; this.app.onPathPick(null); }
     }
     this.render();
@@ -178,6 +186,7 @@ export class MillView {
     const g = ctx.createLinearGradient(0, 0, 0, this.h); g.addColorStop(0, C.simBg1); g.addColorStop(1, C.simBg2);
     ctx.fillStyle = g; ctx.fillRect(0, 0, this.w, this.h);
     const r = this.res; const tl = this.app.timeline; const T = this.app.time; const view = this.app.settings.view;
+    if (this.mt && this.frame === 'part') this.drawStock(C);
     // tengelykereszt a nullpontban
     if (this.frame !== 'mach') this.drawTriad([0, 0, 0], C, 'G54');
     else if (r) for (const [k, z] of Object.entries(r.zero || {})) this.drawTriad([z.off.x, z.off.y, z.off.z], C, k);
@@ -236,7 +245,8 @@ export class MillView {
       const ti = this.app.toolInfo(e);
       if (ti && ti.dia > 0) this.drawToolBody(m, e.wcs, ti, C);
       else {
-        const up = this.proj(this.toFrame({ ...m, z: m.z + 40 }, e.wcs));
+        const ax = r.toolAxis ? r.toolAxis(m) : { d: [0, 0, 1] };
+        const up = this.proj(this.toFrame({ ...m, x: m.x + 40 * ax.d[0], y: m.y + 40 * ax.d[1], z: m.z + 40 * ax.d[2] }, e.wcs));
         const L = Math.hypot(up[0] - tip[0], up[1] - tip[1]) || 1;
         const ux = (up[0] - tip[0]) / L, uy = (up[1] - tip[1]) / L, len = 34, nx = -uy * 6, ny = ux * 6;
         ctx.save(); ctx.strokeStyle = C.tool; ctx.fillStyle = C.tool; ctx.lineWidth = 2;
@@ -249,8 +259,9 @@ export class MillView {
     this.drawMeasure(C);
     // fejléc
     ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = C.simText; ctx.globalAlpha = .8;
-    const fr = { part: 'munkadarab (A/C visszaforgatva)', mach: 'gép koordináta', prog: 'program koordináta' }[this.frame];
-    ctx.fillText(`${(PRESETS[this.preset] || { name: 'Szabad forgatás' }).name} · ${fr}`, 8, 16); ctx.globalAlpha = 1;
+    const fr = { part: this.mt ? 'munkadarab (C visszaforgatva)' : 'munkadarab (A/C visszaforgatva)', mach: 'gép koordináta', prog: 'program koordináta' }[this.frame];
+    const pn = (this.mt ? MT_NAMES[this.preset] : null) || (PRESETS[this.preset] || { name: 'Szabad forgatás' }).name;
+    ctx.fillText(`${pn} · ${fr}${this.mt ? ' · X sugárban' : ''}`, 8, 16); ctx.globalAlpha = 1;
     // riasztás
     if (r.alarm) {
       const t = `RIASZTÁS #3000=${r.alarm.code}${r.alarm.msg ? ' – ' + r.alarm.msg : ''}${r.alarm.prog ? ' (O' + String(r.alarm.prog).padStart(4, '0') + ')' : ''}`;
@@ -266,11 +277,13 @@ export class MillView {
     const prof = toolProfile(ti);           // [[h, r], …] a csúcstól
     const rings = prof.concat([[L, R]]);
     const N = 40; const pts = []; const ringPts = [];
+    const ax = this.res && this.res.toolAxis ? this.res.toolAxis(m) : { d: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0] };
+    const at = (r, a, h) => { const cu = r * Math.cos(a), sv = r * Math.sin(a); return { ...m, x: m.x + cu * ax.u[0] + sv * ax.v[0] + h * ax.d[0], y: m.y + cu * ax.u[1] + sv * ax.v[1] + h * ax.d[1], z: m.z + cu * ax.u[2] + sv * ax.v[2] + h * ax.d[2] }; };
     for (const [h, r] of rings) {
       const ring = [];
       for (let k = 0; k < N; k++) {
         const a = k / N * Math.PI * 2;
-        const p = this.proj(this.toFrame({ ...m, x: m.x + r * Math.cos(a), y: m.y + r * Math.sin(a), z: m.z + h }, wcs));
+        const p = this.proj(this.toFrame(at(r, a, h), wcs));
         ring.push(p); pts.push(p);
       }
       ringPts.push(ring);
@@ -285,8 +298,27 @@ export class MillView {
     const full = prof.findIndex(([, r]) => r >= R - 1e-9);
     for (const ri of new Set([full >= 0 ? full : 0, rings.length - 1])) { const ring = ringPts[ri]; ctx.beginPath(); ring.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke(); }
     // tengely
-    const a0 = this.proj(this.toFrame(m, wcs)), a1 = this.proj(this.toFrame({ ...m, z: m.z + L * 1.08 }, wcs));
+    const a0 = this.proj(this.toFrame(m, wcs)), a1 = this.proj(this.toFrame(at(0, 0, L * 1.08), wcs));
     ctx.setLineDash([6, 3, 1, 3]); ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.stroke();
+    ctx.restore();
+  }
+  // nyersdarab (esztergamaró): henger a Z tengely mentén, a G54 homloktól a tokmány felé
+  drawStock(C) {
+    const m = this.app.machine(); const D = parseFloat(m.mt && m.mt.stockD), L = parseFloat(m.mt && m.mt.stockL);
+    if (!(D > 0 && L > 0)) return;
+    const ctx = this.ctx, R = D / 2, N = 48;
+    const ring = z => { const P = []; for (let k = 0; k <= N; k++) { const a = k / N * Math.PI * 2; P.push(this.proj([R * Math.cos(a), R * Math.sin(a), z])); } return P; };
+    const z1 = parseFloat(m.mt.stockZ) || 0;
+    const A = ring(z1), B = ring(z1 - L);
+    ctx.save(); ctx.strokeStyle = C.simText; ctx.fillStyle = C.simText; ctx.lineWidth = 1;
+    const hull = convexHull(A.concat(B));
+    ctx.globalAlpha = .07; ctx.beginPath(); hull.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = .35; ctx.setLineDash([4, 4]);
+    for (const P of [A, B]) { ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }
+    ctx.beginPath(); hull.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke();
+    // forgástengely
+    ctx.setLineDash([12, 4, 2, 4]); const c0 = this.proj([0, 0, z1 + Math.max(10, L * 0.15)]), c1 = this.proj([0, 0, z1 - L * 1.1]);
+    ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.stroke();
     ctx.restore();
   }
   drawTriad(o, C, label) {
@@ -328,15 +360,6 @@ export class MillView {
   }
 }
 
-function millPointAt(s, u) {
-  const L = (a, b) => a + (b - a) * u;
-  if (s.type === 'arc') {
-    const A = s.arc; const ang = A.a0 + A.sweep * u;
-    const p = { x: L(s.from.x, s.to.x), y: L(s.from.y, s.to.y), z: L(s.from.z, s.to.z), a: L(s.from.a, s.to.a), c: L(s.from.c, s.to.c) };
-    p[A.u] = A.cu + A.rad * Math.cos(ang); p[A.v] = A.cv + A.rad * Math.sin(ang); p[A.h] = s.from[A.h] + A.dh * u; return p;
-  }
-  return { x: L(s.from.x, s.to.x), y: L(s.from.y, s.to.y), z: L(s.from.z, s.to.z), a: L(s.from.a, s.to.a), c: L(s.from.c, s.to.c) };
-}
 // Szerszám csúcsprofil: [magasság a csúcstól, sugár] pontok a teljes átmérőig
 export function toolProfile(ti) {
   const R = ti.dia / 2; const sh = ti.shape || 'flat'; const p = parseFloat(ti.param);

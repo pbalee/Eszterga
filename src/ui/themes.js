@@ -314,8 +314,9 @@ export function defaultSettings() {
       defaultMachine('Eszterga 2', 'dual'),
       defaultMillMachine('Maró Fanuc', 'fanuc'),
       defaultMillMachine('Maró Mazak', 'mazak'),
+      defaultMillTurnMachine('Integrex i-200S'),
     ],
-    millAdded: true,
+    millAdded: true, mtAdded: true,
     view: { layout: 'split', showFuture: true, showLabels: true, hideSim: false, hideCode: false, linkZoom: false, codeTab: 'L', millFrame: 'part', millPreset: 'iso' },
     sim: { speed: 5, optStop: false },
     recent: [],
@@ -332,6 +333,16 @@ export function defaultMillMachine(id, control = 'fanuc') {
     toolLenBase: mz ? 60000 : 11000, toolDiaBase: mz ? 61000 : 13000, curToolVar: mz ? 3020 : 0,
     kin: { pivotY: 0, pivotZ: 0, aSign: 1, cSign: 1 },
     macrosL: {}, macrosR: {}, macroNames: {}, tools: [], macroProfiles: {},
+  };
+}
+
+// Esztergamaró központ (pl. Integrex): X Y Z, B (marófej döntés), C (főorsó); X átmérőben
+export function defaultMillTurnMachine(id) {
+  return {
+    ...defaultMillMachine(id, 'mazak'), kinType: 'millturn',
+    rapid: 30000, rapidRot: 20000, toolChange: 3,
+    ref1: { x: 500, y: 0, z: 400, a: 0, b: 0, c: 0 }, ref2: { x: 500, y: 0, z: 400, a: 0, b: 0, c: 0 },
+    mt: { xDiam: true, millOn: 200, millOff: 202, b0: 'x', bSign: 1, cSign: 1, subWcs: [], subLen: 0, arcFlip: false, stockD: 0, stockL: 0, stockZ: 0 },
   };
 }
 
