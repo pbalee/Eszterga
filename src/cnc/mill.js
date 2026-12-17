@@ -65,7 +65,7 @@ export function interpretMill(text, opts = {}) {
   if (mazak && !opts.toolLenBase) { o.toolLenBase = 60000; o.toolDiaBase = 61000; o.curToolVar = o.curToolVar || 3020; }
   const parsed = parseProgram(text);
   const progStarts = splitPrograms(parsed);
-  const warnings = []; const seenW = new Set();
+  const warnings = []; const seenW = new Set(); const subsMissing = new Set();
   const warn = (line, msg, kind = 'warn') => { const k = line + '|' + msg; if (seenW.has(k)) return; seenW.add(k); warnings.push({ line, msg, kind }); };
   const trace = [];
   const externals = new Map();
@@ -619,7 +619,7 @@ export function interpretMill(text, opts = {}) {
       warn(p.line, 'G92 koordináta-beállítás nem szimulált', 'warn');
     } else if (g65) {
       const num = Math.round(w.P ?? -1); const sub = findSub(num);
-      if (!sub) { warn(p.line, `G65 P${num}: a makróprogram nem található`, 'warn'); entry.warn = `O${String(num).padStart(4, '0')} hiányzik`; }
+      if (!sub) { subsMissing.add(num); warn(p.line, `G65 P${num}: a makróprogram nem található`, 'warn'); entry.warn = `O${String(num).padStart(4, '0')} hiányzik`; }
       else {
         const loc = new Map(); for (const [a, n] of Object.entries(G65_ARGS)) if (w[a] != null) loc.set(n, w[a]);
         entry.m1 = { ...st.m }; trace.push(entry);
@@ -660,7 +660,7 @@ export function interpretMill(text, opts = {}) {
       let P = Math.round(w.P ?? -1), L = Math.round(w.L ?? 1);
       if (P > 9999) { const rep = Math.floor(P / 10000); P %= 10000; if (rep > 0) L = rep; }
       const sub = findSub(P);
-      if (!sub) { warn(prog === 0 ? p.line : (entry.callLine ?? p.line), `M98 P${P}: az O${String(P).padStart(4, '0')} alprogram nem található – kihagyva`, 'warn'); entry.warn = `O${String(P).padStart(4, '0')} kihagyva`; }
+      if (!sub) { subsMissing.add(P); warn(prog === 0 ? p.line : (entry.callLine ?? p.line), `M98 P${P}: az O${String(P).padStart(4, '0')} alprogram nem található – kihagyva`, 'warn'); entry.warn = `O${String(P).padStart(4, '0')} kihagyva`; }
       else {
         const cl = prog === 0 ? p.line : callStack[0]?.callLine;
         callStack.push({ lines, pc, prog, localDepth: localStack.length, callLine: cl });
@@ -749,7 +749,7 @@ export function interpretMill(text, opts = {}) {
   }
   return {
     kind: 'mill', trace, warnings, totalTime: total, bounds, lineFirst, alarm, zero,
-    initialVars, usedVars: [...usedVars].sort((a, b) => a - b), subsCalled, syncLines: [],
+    initialVars, usedVars: [...usedVars].sort((a, b) => a - b), subsCalled, subsMissing: [...subsMissing], syncLines: [],
     readsEmpty: [...readsEmpty.entries()].map(([n, r]) => ({ n, ...r })).filter(r => !(r.n >= 1 && r.n <= 33)),
     externals: [...externals.keys()], segPoint: millSegPoint, parsed, toPart, toProg, offOf, toolAxis,
     kinType: MT ? 'millturn' : 'mill', xScale: xs, axes: AX, partLen,
