@@ -136,6 +136,13 @@ body:not([data-theme="edgecam"]) .cm-line.ln-sim span { color: inherit; }
   width: 34px; height: 32px; border: 1px solid var(--c-uiBorder); background: var(--c-uiBg); opacity: .88; border-radius: 4px; padding: 0;
 }
 .sim-tools button.on, .seg button.on { background: var(--c-uiAccent); color: var(--on-accent, #fff); border-color: var(--c-uiAccent); }
+.viewpad { position: absolute; right: 46px; bottom: 46px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.viewpad .vp-head { height: 22px; padding: 0 8px; font-size: 11px; border: 1px solid var(--c-uiBorder); background: var(--c-uiBg); border-radius: 4px; opacity: .9; }
+.viewpad .vp-grid { display: grid; grid-template-columns: repeat(4, 62px); gap: 2px; padding: 3px; border-radius: 6px; background: rgba(0,0,0,.18); }
+.viewpad .vp-grid button { height: 24px; font-size: 11px; padding: 0 2px; border: 1px solid var(--c-uiBorder); background: var(--c-uiBg); border-radius: 3px; opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viewpad .vp-grid button.on { background: var(--c-uiAccent); color: var(--on-accent, #fff); border-color: var(--c-uiAccent); opacity: 1; }
+.viewpad.closed .vp-grid { display: none; }
+@media (max-width: 700px) { .viewpad .vp-grid { grid-template-columns: repeat(4, 52px); } .viewpad .vp-grid button { font-size: 10px; } }
 .seg { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
 .sim-bar { display: flex; align-items: center; gap: 4px; padding: 4px 6px; background: var(--c-uiPanel); border-top: 1px solid var(--c-uiBorder); }
 .sim-bar button { min-width: 34px; height: 30px; border: 1px solid var(--c-uiBorder); background: var(--c-uiBg); border-radius: 3px; }

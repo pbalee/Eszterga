@@ -6,7 +6,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.4.5**
+Jelenlegi verzió: **0.4.6**
 
 ---
 
@@ -145,7 +145,7 @@ Kódpanel fejléc gombjai:
 | ⇄ | összehasonlítás egy másik nyitott programmal |
 | ✕ | a fül bezárása |
 
-Marón és esztergamarón egy kódpanel van (a felső fej és az alsó revolver programja egy fájlban, G109 L1 / L2), a szimuláció 3D nézet: felül / elöl / oldal / 3D gombok, és **Munkadarab / Program / Gép** koordináta-választó a lejátszó mellett.
+Marón és esztergamarón egy kódpanel van (a felső fej és az alsó revolver programja egy fájlban, G109 L1 / L2), a szimuláció 3D nézet. Jobb alul a **Nézet** panel gyorsgombjai: **Felül, Alul, Elöl, Hátul, Bal, Jobb** és négy **izometrikus** nézet (↗ ↖ ↘ ↙) – vízszintes esztergamarón **Eszterga** (Z–X esztergarajz), **Homlok**, **Tokmány** felirattal. A „Nézet ▾” gombbal a panel összecsukható. A lejátszó mellett a **Munkadarab / Program / Gép** koordináta-választó.
 
 Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BAL / JOBB** gombbal váltasz a két program között. Fekvő tájolásban egymás mellé kerülnek. A **Kód** / **Szim** gombbal bármelyik elrejthető.
 
@@ -181,7 +181,7 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - G0–G3 (I/J/K, R, teljes kör, csavarvonal), G17/G18/G19, G90/G91, G94/G95, G43 H, G41/G42 (a programozott pálya látszik), G54–G59, G54.1 P, G10 L2 / L20, G28, G30 P2, G53, G4, M6 (Mazak „T4T11M6” is), M98/M99, G65, makrók, M0/M1.
 - **`#3000` riasztás**: a szimuláció megáll, piros sávban a hibaüzenet.
 - Rendszerváltozók: `#4001…` modális adatok, `#5001…` / `#5021…` pozíciók, aktuális szerszám (Mazak `#3020`), szerszámhossz / -átmérő a szerszámtáblából (alap: Fanuc `#11000+T` / `#13000+T`, Mazak `#60000+T` / `#61000+T`, állítható).
-- **3D nézet**: felül / elöl / oldal / 3D, forgatás (↻ gomb, vagy jobb egérgomb, vagy Shift+húzás), zoom, mozgatás.
+- **3D nézet**: gyorsgombok jobb alul (felül, alul, elöl, hátul, bal, jobb, 4 izometrikus), szabad forgatás (↻ gomb, vagy jobb egérgomb, vagy Shift+húzás), zoom, mozgatás.
 - Koordináta-rendszer a rajzon: **munkadarab** (A/C visszaforgatva – pl. a C-vel osztott osztókör furatai a helyükön), **program** (G54…), **gép**.
 - **Arányos szerszám** a szerszámtábla szerinti átmérővel, kinyúlással és csúcs alakkal; A/C döntésnél a dőlésnek megfelelően.
 - Technológia dobozban: vágósebesség (ha ismert az átmérő), előtolás, **körinterpolációnál a kész furat / csap átmérője**, csúcsos szerszámnál **a csúcs és a teljes átmérő mélysége**.
@@ -201,7 +201,7 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - **Fő- és ellenorsó**: **M901 / M902** választja ki (állítható), illetve a beállításokban megadott koordinátarendszer(ek) (pl. G55). Az ellenorsós műveletek a munkadarab nézetben a darab másik végén (tükrözve, a kész darab hosszával eltolva) látszanak. A darab hosszát a főorsón végzett leszúrásból (esztergálás a tengelyig) magától kiszámolja; ha nincs leszúrás, a beállításokban adható meg.
 - **Szerszámhívás**: `T001.01 T021 M6` (szerszám + következő), `T0101`, `T002000` – M6 nélkül is vált.
 - **Mazak programnév** (`<O0071.G>`), egymásba ágyazott megjegyzés (`(KES ( R0.8))`).
-- **Nézet**: vízszintes kivitelnél a Z vízszintes (jobbra), az X felfelé, mint egy esztergarajzon (*Elölnézet* = Z–X, *Felülről* = Z–Y, *Homlok felől* = X–Y, *3D*). **Függőleges kivitelnél** (Z felfelé, X jobbra, Y befelé – forgóasztalos esztergálás-marás, ellenorsó és alsó revolver nélkül) a megszokott maró nézetek. A **munkadarab** nézet a C elforgatást visszaforgatja. Nyersdarab-henger megadható (Ø × hossz).
+- **Nézet**: vízszintes kivitelnél a Z vízszintes (jobbra), az X felfelé, mint egy esztergarajzon (*Eszterga* = Z–X elölről, *Felül* = Z–Y, *Homlok* = X–Y a homlok felől, *Tokmány* = a tokmány felől, *Hátul*, *Alul* és 4 izometrikus). **Függőleges kivitelnél** (Z felfelé, X jobbra, Y befelé – forgóasztalos esztergálás-marás, ellenorsó és alsó revolver nélkül) a megszokott maró nézetek. A **munkadarab** nézet a C elforgatást visszaforgatja. Nyersdarab-henger megadható (Ø × hossz).
 - **Kivitel** a gép beállításaiban: *Vízszintes* vagy *Függőleges* – a programozás ugyanaz, csak a nézet és a gép felépítése más.
 - **G53 nullpont**: ha a program nem adja meg a nullpont-eltolást, a G53 X0 Y0 Z0 (szerszámcsere-hely) helye a G54-hez képest állítható (felső fej és alsó revolver külön) – csak a rajzot befolyásolja.
 - Állítható még: marómód / esztergamód M-kódjai, B és C forgásirány, G2/G3 csere, fordulatkorlát.
