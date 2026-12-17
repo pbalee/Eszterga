@@ -47,7 +47,7 @@ export function interpret(text, opts = {}) {
   const o = { ...DEFAULTS, ...opts };
   const parsed = parseProgram(text);
   const progStarts = splitPrograms(parsed);
-  const warnings = []; // {line, msg, kind}
+  const warnings = []; const subsMissing = new Set(); // {line, msg, kind}
   const seenW = new Set();
   const warn = (line, msg, kind = 'warn') => {
     const k = line + '|' + msg; if (seenW.has(k)) return; seenW.add(k);
@@ -408,7 +408,7 @@ export function interpret(text, opts = {}) {
       // makróhívás argumentumokkal
       const num = Math.round(w.P ?? -1);
       const sub = findSub(num);
-      if (!sub) { warn(p.line, `G65 P${num}: a makróprogram nem található`, 'warn'); entry.warn = `O${String(num).padStart(4, '0')} hiányzik`; }
+      if (!sub) { subsMissing.add(num); warn(p.line, `G65 P${num}: a makróprogram nem található`, 'warn'); entry.warn = `O${String(num).padStart(4, '0')} hiányzik`; }
       else {
         const loc = new Map();
         for (const [a, n] of Object.entries(G65_ARGS)) if (w[a] != null) loc.set(n, w[a]);
@@ -451,6 +451,7 @@ export function interpret(text, opts = {}) {
       if (P > 9999) { const rep = Math.floor(P / 10000); P = P % 10000; if (rep > 0) L = rep; }
       const sub = findSub(P);
       if (!sub) {
+        subsMissing.add(P);
         warn(p.line, `M98 P${P}: az O${String(P).padStart(4, '0')} alprogram nem található – kihagyva`, 'warn');
         entry.warn = `Alprogram O${String(P).padStart(4, '0')} kihagyva`;
       } else {
@@ -498,7 +499,7 @@ export function interpret(text, opts = {}) {
   for (const m of text.matchAll(/#\s*(\d+)/g)) usedVars.add(parseInt(m[1], 10));
   for (const n of assignLog.keys()) usedVars.add(n);
   const subsCalled = [...new Set(trace.filter(e => e.subCall != null).map(e => e.subCall))];
-  return { trace, warnings, totalTime: t, bounds, fullBounds, zero, initialVars, usedVars: [...usedVars].sort((a, b) => a - b), subsCalled, lineFirst, syncLines, parsed, hasRef: !!ref, startPos: ref };
+  return { trace, warnings, totalTime: t, bounds, fullBounds, zero, initialVars, usedVars: [...usedVars].sort((a, b) => a - b), subsCalled, subsMissing: [...subsMissing], lineFirst, syncLines, parsed, hasRef: !!ref, startPos: ref };
 }
 
 function growBounds(b, s) {

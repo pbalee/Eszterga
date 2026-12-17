@@ -20,7 +20,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.5.2';
+const VERSION = '0.5.3';
 
 class App {
   constructor() {
@@ -516,7 +516,7 @@ class App {
         d = this.newDoc(side); this.tabs[side].push(d); this.active[side] = this.tabs[side].length - 1;
       }
     }
-    d.name = name; d.ref = ref; d.loaded = true; d.dirty = false; d.subs = null; d.manualSubs = new Map(); d.manualInfo = new Map(); d.res = null;
+    d.name = name; d.ref = ref; d.loaded = true; d.dirty = false; d.subs = null; d.manualSubs = new Map(); d.manualInfo = new Map(); d.res = null; d.dynCalls = new Set(); d.dynTried = new Set();
     const nRest = await this.restoreSubs(d, side);
     if (nRest) setTimeout(() => this.status(`${name}: ${nRest} megjegyzett alprogram újra betöltve.`), 600);
     d.machineId = this.settings.machine;
@@ -601,7 +601,21 @@ class App {
     clearTimeout(this.recalcTimers[side]);
     this.recalcTimers[side] = setTimeout(() => this.recalc(side, false), 450);
   }
+  // újraszámolás; a futás közben kiderülő alprogram-számokat (pl. M98 P#501) is megkeresi, és még egyszer lefut
   async recalc(side, fresh) {
+    const d = this.docs[side];
+    if (fresh) d.dynTried = new Set();
+    const r = await this.recalcOnce(side, fresh);
+    const miss = [...((d.res && d.res.subsMissing) || []), ...((d.res2 && d.res2.subsMissing) || [])];
+    d.dynTried = d.dynTried || new Set(); d.dynCalls = d.dynCalls || new Set();
+    const nw = miss.filter(n => !d.dynTried.has(n));
+    if (nw.length) {
+      nw.forEach(n => { d.dynTried.add(n); d.dynCalls.add(n); });
+      return this.recalcOnce(side, false);
+    }
+    return r;
+  }
+  async recalcOnce(side, fresh) {
     const d = this.docs[side]; const m = this.machine();
     const text = this.docText(d);
     // alprogramok előtöltése
@@ -856,13 +870,17 @@ class App {
     return s;
   }
   // alprogram-mappák: kétrevolveres gépen oldalanként (BAL / JOBB), egyébként közös
-  subDirsOf(m, side) { return (m.subDirs || []).filter(d => d && d.id && (!side || !d.side || d.side === side)); }
+  subDirsOf(m, side) {
+    // régebben felvett mappa oldal nélkül: a BAL / JOBB nevűt az adott oldalhoz soroljuk
+    const sideOf = d => d.side || (m.sides === 'dual' ? (/(^|[\/\s_-])bal$/i.test(d.label || '') ? 'L' : /(^|[\/\s_-])jobb$/i.test(d.label || '') ? 'R' : null) : null);
+    return (m.subDirs || []).filter(d => d && d.id && (!side || !sideOf(d) || sideOf(d) === side));
+  }
   // keresés a mappákban, az alprogramok által hívottakat is (legfeljebb 6 szint)
   async resolveSubsFor(d, side, text, fresh) {
     const m = this.machine();
     if (fresh || !d.subs) d.subs = new Map();
     const local = this.inFileNums(text);
-    let want = [...this.callNums(text)];
+    let want = [...this.callNums(text), ...(d.dynCalls || [])];
     const seen = new Set();
     for (let depth = 0; depth < 6 && want.length; depth++) {
       want = want.filter(n => !seen.has(n)); want.forEach(n => seen.add(n));
@@ -987,7 +1005,7 @@ class App {
           <li>ugyanebben a fájlban (O… / M99)</li>
           <li>a főprogram mappája${this.platform.kind === 'android' ? ' (ha a CNC-Editor könyvtárból nyitottad meg)' : ''}</li>
           <li>a gép könyvtára (CNC-Editor/${esc(m.id)}/…)</li>
-          ${dirs.map(x => `<li>${esc(x.label)}${x.side ? ` <i>(${x.side === 'R' ? 'jobb' : 'bal'} oldal)</i>` : ''} <button type="button" data-rmdir="${allDirs.indexOf(x)}" title="Eltávolítás">✕</button></li>`).join('')}
+          ${dirs.map(x => `<li>${esc(x.label)}${x.side || m.sides === 'dual' ? ` <i>(${(x.side || (/jobb$/i.test(x.label) ? 'R' : 'L')) === 'R' ? 'jobb' : 'bal'} oldal)</i>` : ''} <button type="button" data-rmdir="${allDirs.indexOf(x)}" title="Eltávolítás">✕</button></li>`).join('')}
         </ol>
         ${trees.length ? `<p class="hint">Engedélyezett tárhely-mappák (Android): ${trees.map((t, i) => `${esc(t.label)} <button type="button" data-rmtree="${i}" title="Eltávolítás">✕</button>`).join(' · ')}</p>` : ''}
         ${this.platform.pickSubFolder ? '<button type="button" id="spAddDir">＋ Alprogram-mappa hozzáadása…</button>' : '<p class="hint">Böngészőben mappát nem lehet megadni – használd a „Több fájl betöltése…” gombot.</p>'}

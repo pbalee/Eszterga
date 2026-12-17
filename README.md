@@ -8,7 +8,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.5.2** · Készítő: **pbalee**
+Jelenlegi verzió: **0.5.3** · Készítő: **pbalee**
 
 ---
 
@@ -216,7 +216,7 @@ Még nem szimulált: G74–G76 / G274–G276 ciklusok, fúróciklusok (G83–G89
 
 A kódpanel **O+** gombja (vagy ☰ → *Alprogramok*) megnyitja az **Alprogramok** panelt:
 
-- **Lista**: minden hívott alprogram (az alprogramokból hívottak is), és hogy honnan jött: ✓ *ugyanebben a fájlban*, ✓ *a főprogram mappája*, ✓ *a gép könyvtára*, ✓ *alprogram-mappa*, ✓ *kézzel* – vagy ✗ *hiányzik* (kihagyva).
+- **Lista**: minden hívott alprogram (az alprogramokból hívottak is, és a változóval hívottak is, pl. `M98 P#501` – ezeket a szimuláció közben derít ki, és újra megkeresi), és hogy honnan jött: ✓ *ugyanebben a fájlban*, ✓ *a főprogram mappája*, ✓ *a gép könyvtára*, ✓ *alprogram-mappa*, ✓ *kézzel* – vagy ✗ *hiányzik* (kihagyva).
 - **Megnyitás**: az alprogram új fülön, szerkeszthetően (mappából / kézzel betöltöttnél az eredeti fájlba menthető). Amíg nyitva van, a főprogram szimulációja a fül – akár még nem mentett – szövegével számol.
 - **Betöltés… / Csere…**: fájl kiválasztása egy adott számhoz. **Több fájl betöltése…** vagy **behúzás a panelre**: több alprogram egyszerre – a fájlban lévő O-szám (`O2000`, `<O2000…>`), ennek híján a fájlnév szerint kerülnek a helyükre.
 - **Keresési sorrend**: 1) ugyanebben a fájlban, 2) a főprogram mappája, 3) a gép könyvtára (`CNC-Editor/<gép>/…`), 4) a gép **alprogram-mappái** – ezeket a panelen adhatod hozzá (＋ Alprogram-mappa hozzáadása…), gépenként megjegyzi. Egy mappán belül így keres: 1) pontos név (`O2000`, `O2000.NC`, `2000.EIA`, `.MIN`, `.TXT`, `.ISO`, `.PRG` …), 2) a fájlnév eleje bármilyen kiterjesztéssel (`O2000.CNC`, `O2000_BAL.NC`, `2000 alprogram.txt`), 3) a fájlok **tartalma**: bármilyen nevű fájl, amelynek az elején `O2000` (vagy `<O2000…>`) áll. Ha valami mégis hiányzik, a panel kiírja, melyik mappákban és hány fájl között keresett.
