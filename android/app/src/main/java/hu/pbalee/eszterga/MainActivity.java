@@ -12,5 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CncFsPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // a rendszer betűnagyítása ne fújja fel a felületet (a méret a programban állítható)
+        try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().getSettings().setTextZoom(100); } catch (Exception e) { /* */ }
     }
 }

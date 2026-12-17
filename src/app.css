@@ -131,7 +131,8 @@ body:not([data-theme="edgecam"]) .cm-line.ln-sim span { color: inherit; }
 .cvwrap + .cvwrap { border-left: 1px solid rgba(255,255,255,.25); }
 .cvwrap.hidden { display: none; }
 .cvwrap canvas { position: absolute; inset: 0; touch-action: none; display: block; }
-.sim-tools { position: absolute; top: 24px; right: 6px; display: flex; flex-direction: column; gap: 4px; z-index: 5; }
+.sim-tools { position: absolute; top: 24px; right: 6px; display: flex; flex-direction: column; gap: 4px; z-index: 5; max-height: calc(100% - 30px); overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.sim-tools::-webkit-scrollbar { display: none; }
 .sim-tools button, .seg button {
   width: 34px; height: 32px; border: 1px solid var(--c-uiBorder); background: var(--c-uiBg); opacity: .88; border-radius: 4px; padding: 0;
 }
@@ -354,3 +355,13 @@ table.sp-tab td.sp-act button, .sp-dirs button, #spAddDir { margin-left: 4px; pa
 
 .sp-diag { border: 1px solid #e5393588; border-radius: 6px; padding: 6px 10px; margin: 6px 0; font-size: 12px; }
 .sp-diag ul { margin: 4px 0 4px 18px; padding: 0; } .sp-diag code { word-break: break-all; }
+
+/* alacsony szimulációs terület (fekvő telefon): két oszlop, kisebb gombok, görgethető */
+@media (max-height: 560px) {
+  .sim-tools { display: grid; grid-template-columns: repeat(2, 30px); gap: 2px; top: 20px; right: 3px; max-height: calc(100% - 24px); }
+  .sim-tools .seg { display: contents; }
+  .sim-tools button, .sim-tools .seg button { width: 30px; height: 26px; font-size: 12px; }
+  .viewpad { right: 70px; bottom: 44px; }
+  .viewpad .vp-grid { grid-template-columns: repeat(4, 48px); }
+  .viewpad .vp-grid button { height: 21px; font-size: 10px; }
+}

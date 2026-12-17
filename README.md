@@ -8,7 +8,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.5.4** · Készítő: **pbalee**
+Jelenlegi verzió: **0.5.5** · Készítő: **pbalee**
 
 ---
 
@@ -294,6 +294,8 @@ A szimuláció jobb oldali gombjai:
 
 Minden szín egyenként is állítható: ⚙ Beállítások → **Színek** (kód háttér, szimuláció háttér, vonalak, betűk).
 
+Méretek: ⚙ Beállítások → **Betűméret a szerkesztőben** (vagy gyorsan: ☰ → A− / A+, Ctrl + / −, csippentés) és **Felület mérete (%)** – telefonon érdemes kisebbre venni. Androidon a rendszer betűnagyítása nem fújja fel a felületet; a méretet itt lehet állítani.
+
 ---
 
 ## Gépek és beállítások
@@ -350,6 +352,8 @@ CNC-Editor/
 | Jobb gomb vagy Shift+húzás | forgatás (3D) |
 | Dupla koppintás a pályán | illesztés |
 | Fájl behúzása az ablakba | megnyitás új fülön (asztali) |
+| Ctrl + / Ctrl − / Ctrl 0 | a szerkesztő betűmérete nagyobb / kisebb / alap (☰ → A− / A+ is) |
+| Két ujjas csippentés a kódban | a szerkesztő betűmérete (telefon, tablet) |
 | F12 | fejlesztői eszközök (asztali) |
 
 ---

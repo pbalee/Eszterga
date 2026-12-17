@@ -20,7 +20,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.5.4';
+const VERSION = '0.5.5';
 
 class App {
   constructor() {
@@ -65,6 +65,7 @@ class App {
     this.fillMachineSel();
     this.applyLayout();
     this.bindDrop();
+    this.bindFontZoom();
     window.addEventListener('beforeunload', e => { this.saveSessionNow(); if (SIDES.some(s => this.tabs[s].some(d => d.dirty))) { e.preventDefault(); e.returnValue = ''; } });
     window.addEventListener('pagehide', () => this.saveSessionNow());
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.saveSessionNow(); });
@@ -430,6 +431,8 @@ class App {
       if (a === 'ref') return this.openRefDialog();
       if (a === 'sample') return this.loadSample();
       if (a === 'about') return this.about();
+      if (a === 'fontDown') return this.setFontSize(-1);
+      if (a === 'fontUp') return this.setFontSize(+1);
     } catch (e) {
       console.error(e); this.alert('Hiba', esc(e.message || String(e)));
     }
@@ -441,6 +444,35 @@ class App {
     const r = await this.platform.openProgram();
     if (!r) return;
     this.loadDoc(side, r.name, r.text, r.ref);
+  }
+  // szerkesztő betűmérete: menü, Ctrl +/−, két ujjas csippentés
+  setFontSize(d, abs) {
+    const S = this.settings; const cur = S.fontSize || 14;
+    const v = Math.min(32, Math.max(7, abs != null ? abs : cur + d));
+    if (v === S.fontSize) return;
+    S.fontSize = v; this.theme = applyThemeCss(S);
+    SIDES.forEach(s => this.docs[s].editor.refresh());
+    this.status(`Betűméret: ${v} px`);
+    clearTimeout(this._fsT); this._fsT = setTimeout(() => this.saveSettings(), 600);
+  }
+  bindFontZoom() {
+    window.addEventListener('keydown', e => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); this.setFontSize(+1); }
+      else if (e.key === '-') { e.preventDefault(); this.setFontSize(-1); }
+      else if (e.key === '0') { e.preventDefault(); this.setFontSize(0, 14); }
+    });
+    for (const s of SIDES) {
+      const el = this.editors[s].view.dom; let d0 = 0, f0 = 14;
+      const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      el.addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); f0 = this.settings.fontSize || 14; } }, { passive: true });
+      el.addEventListener('touchmove', e => {
+        if (e.touches.length !== 2 || !d0) return;
+        e.preventDefault();
+        this.setFontSize(0, Math.round(f0 * dist(e.touches) / d0));
+      }, { passive: false });
+      el.addEventListener('touchend', e => { if (e.touches.length < 2) d0 = 0; });
+    }
   }
   // Fájlok behúzása egérrel: mindig új fülön nyílik (a kódpanelre húzva arra az oldalra)
   bindDrop() {
@@ -1530,7 +1562,9 @@ class App {
         <label class="row">Téma <select name="theme">${Object.entries(THEMES).map(([k, t]) => opt(k, S.theme, t.name)).join('')}</select></label>
         <label class="row">Kódszínezés <select name="lineMode">${opt('', S.lineMode || '', 'A téma szerint')}${opt('motion', S.lineMode || '', 'Teljes sor a mozgás színével')}${opt('token', S.lineMode || '', 'Kódonként (Notepad++)')}</select></label>
         <label class="row">Betűtípus (CSS) <input type="text" name="font" value="${esc(S.font || '')}" placeholder="${esc(THEMES[S.theme]?.font || '')}"></label>
-        <label class="row">Betűméret (px) <input type="number" name="fontSize" min="8" max="32" value="${S.fontSize}"></label>
+        <label class="row">Betűméret a szerkesztőben (px) <input type="number" name="fontSize" min="7" max="32" value="${S.fontSize}"></label>
+        <label class="row">Felület mérete (%) <input type="number" name="uiScale" min="60" max="150" step="5" value="${S.uiScale || 100}"></label>
+        <p class="hint">A szerkesztő betűmérete gyorsan is állítható: ☰ → A− / A+, Ctrl + / Ctrl −, vagy érintőképernyőn két ujjal csippentve a kódban.</p>
         <label class="row">Két revolver nézete <select name="layout">${opt('split', S.view.layout, 'Osztott (bal | jobb külön ablak)')}${opt('common', S.view.layout, 'Közös (tengely középen)')}</select></label>
       </div>
       <div class="tabpage" data-page="szin">
@@ -1561,12 +1595,13 @@ class App {
     const liveLook = () => {
       S.theme = form.elements.theme.value; S.lineMode = form.elements.lineMode.value || null;
       S.font = form.elements.font.value.trim() || null; S.fontSize = parseInt(form.elements.fontSize.value, 10) || 14;
+      S.uiScale = Math.min(150, Math.max(60, parseInt(form.elements.uiScale.value, 10) || 100));
       S.view.layout = form.elements.layout.value;
       this.theme = applyThemeCss(S); this.renderViews();
       const t = resolveTheme(S);
       dlg.querySelectorAll('[data-color]').forEach(inp => { inp.value = toHex(t.colors[inp.dataset.color]); });
     };
-    ['theme', 'lineMode', 'font', 'fontSize', 'layout'].forEach(n => form.elements[n].addEventListener('change', liveLook));
+    ['theme', 'lineMode', 'font', 'fontSize', 'uiScale', 'layout'].forEach(n => form.elements[n] && form.elements[n].addEventListener('change', liveLook));
     dlg.querySelectorAll('[data-color]').forEach(inp => inp.addEventListener('input', () => {
       S.colors[inp.dataset.color] = inp.value; inp.parentElement.classList.add('custom');
       this.theme = applyThemeCss(S); this.renderViews();
