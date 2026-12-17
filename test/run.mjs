@@ -232,3 +232,11 @@ M30
   assert.ok(Math.abs(back[2] + 60) < 1e-6, back.join());
   console.log('OK – esztergamaró: G272 homlok nagyolás, darabhossz a leszúrásból');
 }
+
+// ---------- G71: a gyorsjárat soha nem megy az anyagba ----------
+{
+  const P = `G109 L1\nM202\nG10.9 X1.\nG96 G95 S200 R1 M204\nG54 G18 G90\nG0 X510. Z1.\nG271 U5. R1.\nG271 P20 Q30 U1.5 W0. F0.2\nN20 G0 X457.\nN30 G1 Z-48.4\nG0 X520.\nM30\n`;
+  const e = interpretMill(P, { kinType: 'millturn' }).trace.find(q => q.line === 7);
+  for (const s of e.segs) { const a = s.pp[0], b = s.pp.at(-1); if (s.type === 'rapid' && b[0] < a[0] - 1e-6) assert.ok(Math.abs(a[2] - 1) < 1e-6, 'gyorsjárat az anyagba: ' + a.join() + ' -> ' + b.join()); }
+  console.log('OK – G71 nagyolás: visszahúzás, vissza a kezdő Z-be, gyorsjárat csak anyagon kívül');
+}
