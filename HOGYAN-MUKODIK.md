@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.5.1**-es verzióra.
+Érvényes a **0.5.2**-es verzióra.
 
 ---
 
@@ -144,7 +144,7 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 - **Makró táblázat, szerszámtábla, fx ablak, összehasonlítás**: saját kód. Az összehasonlítás a „leghosszabb közös részsorozat” (LCS) módszerrel párosítja a sorokat, mint a `diff` programok.
 - **Fájlkezelés** (`src/platform/`): ugyanaz a program három „platform-réteggel” fut:
   - **Windows / Linux**: [Electron](https://www.electronjs.org) – a fájlokat közvetlenül olvassa és írja (bájthűen, ISO-8859-1 kódolással, hogy az ékezetes megjegyzések ne sérüljenek);
-  - **Android**: [Capacitor](https://capacitorjs.com) + egy saját Java bővítmény (`CncFsPlugin.java`), ami az Android tárhely-hozzáférési rendszerén (SAF) keresztül éri el a memóriakártyát és a pendrive-ot;
+  - **Android**: [Capacitor](https://capacitorjs.com) + egy saját Java bővítmény (`CncFsPlugin.java`), ami az Android tárhely-hozzáférési rendszerén (SAF) keresztül éri el a memóriakártyát és a pendrive-ot. Egy tallózott fájl mappáját a program úgy találja meg, hogy a fájl azonosítóját (pl. `primary:[Eszt]/2055/BAL/O0001`) egy korábban engedélyezett felsőbb mappához viszonyítja;
   - **böngésző**: a tesztekhez.
 
 ## Miért ilyen kicsi?

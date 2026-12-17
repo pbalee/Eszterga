@@ -8,7 +8,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.5.1** · Készítő: **pbalee**
+Jelenlegi verzió: **0.5.2** · Készítő: **pbalee**
 
 ---
 
@@ -106,7 +106,7 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 
 - Frissítés: töltsd le és telepítsd újra az APK-t – felülírja, a beállítások megmaradnak.
 - Pendrive (USB OTG): a 📂 megnyitásnál a fájlválasztóban a pendrive is megjelenik, és a program az eredeti fájlba is vissza tud menteni.
-- Ha a programot tallózással (pendrive-ról) nyitod meg, az Android csak azt az egy fájlt engedi elérni – az alprogramokhoz adj meg egy **alprogram-mappát** (O+ → ＋ Alprogram-mappa), vagy töltsd be őket az **O+** panelen (több fájl egyszerre is).
+- Ha a programot tallózással nyitod meg, az Android csak azt az egy fájlt engedi elérni. Ha a program alprogramot hív, a program rákérdez egy **mappa-engedélyre** – válassz egyszer egy felsőbb mappát (pl. ahol a gépek könyvtárai vannak), és onnantól a főprogram saját mappájában keresi az alprogramokat (lásd [Alprogramok](#alprogramok)).
 
 ---
 
@@ -221,7 +221,7 @@ A kódpanel **O+** gombja (vagy ☰ → *Alprogramok*) megnyitja az **Alprogramo
 - **Betöltés… / Csere…**: fájl kiválasztása egy adott számhoz. **Több fájl betöltése…** vagy **behúzás a panelre**: több alprogram egyszerre – a fájlban lévő O-szám (`O2000`, `<O2000…>`), ennek híján a fájlnév szerint kerülnek a helyükre.
 - **Keresési sorrend**: 1) ugyanebben a fájlban, 2) a főprogram mappája, 3) a gép könyvtára (`CNC-Editor/<gép>/…`), 4) a gép **alprogram-mappái** – ezeket a panelen adhatod hozzá (＋ Alprogram-mappa hozzáadása…), gépenként megjegyzi. Egy mappán belül így keres: 1) pontos név (`O2000`, `O2000.NC`, `2000.EIA`, `.MIN`, `.TXT`, `.ISO`, `.PRG` …), 2) a fájlnév eleje bármilyen kiterjesztéssel (`O2000.CNC`, `O2000_BAL.NC`, `2000 alprogram.txt`), 3) a fájlok **tartalma**: bármilyen nevű fájl, amelynek az elején `O2000` (vagy `<O2000…>`) áll. Ha valami mégis hiányzik, a panel kiírja, melyik mappákban és hány fájl között keresett.
 - **Megjegyzi**: a kézzel betöltött alprogramokat főprogramonként elmenti – legközelebb a főprogram megnyitásakor magától újra betölti őket (ha a fájl még megvan).
-- **Androidon** a kiválasztott alprogram-mappát a rendszer tartósan engedélyezi, így pendrive-ról tallózott főprogramnál is működik a keresés. Böngészőben mappa nem adható meg, ott a több fájl betöltése használható.
+- **Androidon** a tallózással (📂) megnyitott fájl mappáját a rendszer csak külön engedéllyel adja ki. Ha a program alprogramot hív, a program rákérdez: válassz **egyszer egy felsőbb mappát** (pl. ahol a gépek könyvtárai vannak, vagy akár a belső tárhely gyökerét) – utána minden onnan megnyitott főprogram a **saját mappájában** keresi az alprogramjait (a BAL-ból megnyitott a BAL-ban, a JOBB-ból megnyitott a JOBB-ban). Az engedélyek az O+ panelen láthatók és törölhetők. A kézzel megadott alprogram-mappa kétrevolveres gépen oldalanként (bal / jobb) külön van, hogy az azonos nevű alprogramok ne keveredjenek. Böngészőben mappa nem adható meg, ott a több fájl betöltése használható.
 
 ### Makró táblázat
 
