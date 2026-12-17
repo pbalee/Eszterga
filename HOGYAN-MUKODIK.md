@@ -1,0 +1,176 @@
+# Hogyan működik az Eszterga CNC Editor?
+
+Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
+
+Érvényes a **0.5.0**-s verzióra.
+
+---
+
+## Röviden
+
+A program lényege egy **„virtuális vezérlő”**: ugyanazt csinálja, mint a gép vezérlője – soronként olvassa a programot, számolja a makrókat, nyilvántartja a modális állapotot –, csak a motorok mozgatása helyett **vonalakat rajzol** és **időt számol**.
+
+A CNC-s rész (értelmező, makrószámolás, kinematika, ciklusok, rajzolás) teljesen saját kód, ebben a projektben készült – kb. 1900 sor JavaScript. Kész CNC-értelmezőt vagy szimulációs könyvtárat nem használ.
+
+```
+ NC program (szöveg)
+        │
+        ▼
+ 1. Sorok felbontása ........... parse.js     „G1 X25. F0.2” → G=1, X=25, F=0.2
+        │
+        ▼
+ 2. Kifejezések ................ expr.js      #510=[#501+1]*COS[30]
+        │
+        ▼
+ 3. Virtuális vezérlő .......... interp.js    (eszterga)
+                                 mill.js      (maró, esztergamaró)
+        │   modális állapot, változók, ugrások, alprogramok, ciklusok
+        ▼
+ 4. Mozgás-szakaszok ........... honnan → hová, típus, ív, idő
+        │
+        ▼
+ 5. Idővonal ................... timeline.js  két csatorna, szinkronkódok
+        │
+        ▼
+ 6. Rajzolás ................... simview.js (2D), millview.js (3D)
+```
+
+---
+
+## 1. Sorok felbontása (`src/cnc/parse.js`)
+
+Minden sort **betű–érték párokra** bont:
+
+```
+N100 G1 X25.368 Z-38.392 F0.2 (SIMITAS)
+ →  N=100 · G=1 · X=25.368 · Z=-38.392 · F=0.2 · megjegyzés: „SIMITAS”
+```
+
+- A megjegyzéseket – az egymásba ágyazottakat is, pl. `(KES ( R0.8))` – külön teszi.
+- Felismeri a programszámot: `O1234`, `:1234`, Mazak-módra `<O0071.G>`.
+- Az értékek lehetnek kifejezések is (`X[#500+2.]`) – ezeket a 2. lépés számolja ki, amikor a sor sorra kerül.
+- A makró-utasításokat (`#1=…`, `IF […] GOTO`, `IF […] THEN`, `WHILE […] DO1`, `END1`, `GOTO`) külön utasításként jelöli.
+
+Ez a lépés még nem számol semmit, csak „mondatokra” bontja a programot.
+
+## 2. Makró-kifejezések (`src/cnc/expr.js`)
+
+Egy kis, saját **kifejezés-értelmező** (számológép), ami a Fanuc Custom Macro B szabályai szerint számol:
+
+- műveleti sorrend: először a zárójelek és a függvények, aztán `*` `/` `MOD`, aztán `+` `-`, aztán az összehasonlítások (`EQ` `NE` `GT` `GE` `LT` `LE`), végül a logikai `AND`, majd `OR` `XOR` – így az `IF [#1 GT 5 AND #2 EQ 0]` a várt módon működik;
+- függvények: `SIN COS TAN ATAN ASIN ACOS SQRT ABS ROUND FIX FUP LN EXP BIN BCD`…;
+- változó a változóban: `#[#1+100]`;
+- **üres** változó (`#0`, értékadás nélküli `#`) külön kezelve, ahogy a vezérlőn: számolásban 0-nak számít (üres + 5 = 5), de az `EQ` / `NE` összehasonlításban az üres nem azonos a 0-val – és a program jelzi, ha egy változót érték nélkül olvas.
+
+A kifejezést előbb egy kis fává alakítja (pl. `[#501+1]*COS[30]` → szorzás(összeadás(#501, 1), COS(30))), majd ezt a fát értékeli ki. Ugyanezt a fát használja az **fx** ablak is: onnan tudja megmutatni a részeredményeket belülről kifelé.
+
+## 3. A virtuális vezérlő (`src/cnc/interp.js`, `src/cnc/mill.js`)
+
+Ez a program szíve. Soronként végrehajtja a programot, és pontosan azt tartja nyilván, amit egy valódi vezérlő:
+
+| Mit tart nyilván | Példa |
+|---|---|
+| **Modális állapot** | G0/G1/G2/G3, G90/G91, G17/G18/G19, G54…, G94/G95, G96/G97, F, S, aktív szerszám, G68 forgatás, G12.1 polár mód, marómód / esztergamód, X átmérő vagy sugár (G10.9) |
+| **Változótábla** | lokális `#1–#33` (alprogramonként saját), közös `#100…`, tartós `#500…`, rendszerváltozók (`#4001…` modális adatok, `#5001…` / `#5021…` pozíciók, nullpontok `#5221…`, szerszámtábla `#60000+T`…) |
+| **Pozíció** | a szerszámcsúcs gépkoordinátában (X Y Z, A/B/C) |
+| **Hol tart** | melyik sornál, és alprogram-hívásnál a visszatérési pont (hívási verem) |
+
+### Ugrások és ciklusok
+
+A `GOTO`, a `WHILE` és az `IF` csak azt állítja át, **honnan olvassa a következő sort** – mint a vezérlő:
+
+- `GOTO n`: előre keres a jelenlegi helytől, ha nincs, a program elejétől (Fanuc szerint);
+- `WHILE […] DO1 … END1`: az `END1`-nél visszaugrik a `WHILE`-ra, amíg a feltétel igaz;
+- végtelen ciklus ellen lépésszám-korlát véd (néhány százezer végrehajtott mondat után figyelmeztetéssel megáll).
+
+### Alprogramok
+
+- `M98 P2000` / `G65 P2000 A… B…`: a vezérlő **felírja, hová kell visszatérnie**, és az alprogram első sorára ugrik; `M99`-nél visszatér. `M98 P30002` = háromszor az O0002.
+- `G65` a paramétereket a lokális változókba teszi (A→#1, B→#2, …, X→#24…), és az alprogram saját lokális változókat kap.
+- Az alprogramot a program **előre megkeresi**: ugyanebben a fájlban → a főprogram mappájában → a gép könyvtárában → a megadott alprogram-mappákban → a kézzel betöltöttek között – az alprogramokból hívottakat is.
+
+### Mozgásból szakasz
+
+Minden mozgó mondatból egy vagy több **szakasz** lesz:
+
+- honnan → hová (gépkoordinátában), típus: gyorsjárat, előtolás, ív, referenciapont;
+- ívnél a középpont, a sugár és a szög (az `R` vagy az `I J K` alapján, a munkasíkban);
+- **idő** = út / előtolás. `G95`-nél az előtolás mm/ford × fordulat; `G96`-nál a fordulat az **aktuális átmérőn** számolva (n = Vc·1000 / (π·D)), a `G50` / `G92 S` korláttal; a gyorsjárat és a szerszámcsere ideje a gép beállításaiból.
+
+### Esztergaciklusok (esztergamarón)
+
+A `G71 / G271` (hossz-nagyolás) és `G72 / G272` (homlok-nagyolás) ciklusoknál a program:
+
+1. kiolvassa a P…Q mondatok kontúrját (egyenesek, ívek),
+2. hozzáadja a ráhagyást (U, W),
+3. kiszámolja a fogásokat a megadott mélységgel (U vagy W): a kezdőpontból gyorsjárattal a fogásra, előtolással a kontúrig, 45°-os visszahúzás (R), majd gyorsjárattal vissza a kezdő Z-be (homloknál X-be),
+4. végül a ráhagyással végigmegy a kontúron.
+
+A `G70 / G270` simítás a P…Q kontúrt járja végig. A `G33` menetvágás egyenes, a fordulathoz kötött előtolással.
+
+### Esztergamaró: tengelyek és forgatások
+
+- **X átmérőben** (vagy `G10.9 X0` után sugárban) – belül mindig sugárban számol.
+- **B** a marófej döntése: B0 = vízszintes, a főorsó felé; B90 = függőleges; B180 = az ellenorsó felé. Ebből számolja a szerszám tengelyét (a rajzon a szerszám ennek megfelelően dől).
+- **C** az orsó elfordulása. A **munkadarab nézet** a pályát −C-vel visszaforgatja, így a palástra és a homlokra mart elemek a darabon a helyükön látszanak.
+- **G68 X Y Z I J K R**: koordináta-forgatás tetszőleges tengely körül (Rodrigues-képlettel). Ezért kerül a B90-es palástmarás vagy a B180-as ellenorsós gravírozás a helyére.
+- **G12.1 polárinterpoláció**: a homloksíkban megadott egyenes / ív (X és C mint két lineáris tengely) gépi X sugárra és C szögre bontva.
+- **Fő- és ellenorsó** (M901 / M902): az ellenorsós műveleteket a munkadarab nézet tükrözi (Z), és a darab hosszával eltolja – a hosszt a leszúrásból magától kiszámolja.
+- **Két csatorna**: a `G109 L1` (felső fej) és a `G109 L2` (alsó revolver) rész külön, saját vezérlővel fut; az alsó revolver pályája a forgástengely alatt látszik.
+
+### Marógép (5 tengely, A/C)
+
+A pozíciót **gépkoordinátában** követi, a nullpontok (`G54…`, `G54.1 P…`, `G10 L2 / L20`) a változótáblából jönnek. A munkadarab nézet az A és a C elforgatást a beállított forgásponton át visszaforgatja. A `#3000` riasztás megállítja a programot, és kiírja az üzenetet.
+
+## 4. Figyelmeztetések
+
+Ami nem egyértelmű vagy nem szimulált, azt a program **nem hagyja szó nélkül**: a kódban pirossal / sárgán aláhúzza, és a „⚠ figyelmeztetés” listába teszi. Például: érték nélkül olvasott változó, hiányzó alprogram, R-rel megadott ív, ami nem jön ki, nem szimulált ciklus (G74–G76, G83–G89), eltérő nullpont a két oldal között, szinkronkód pár nélkül.
+
+## 5. Idővonal (`src/cnc/timeline.js`)
+
+Két csatornánál (bal és jobb revolver, vagy felső fej és alsó revolver) mindkettőnek **saját órája** van. A program addig lépteti őket, amíg mindkettő egy **szinkronkódhoz** (esztergán M500–M599, esztergamarón M950–M999) nem ér; ott a gyorsabbik **megvárja** a másikat, és együtt mennek tovább. Így áll elő a közös idő, és ezért látszik a csúszkán, hogy egy adott pillanatban melyik szerszám hol jár.
+
+A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris kereséssel), melyik mondat aktív, és azon a szakaszon belül hol tart a szerszám.
+
+## 6. Rajzolás (`src/ui/simview.js`, `src/ui/millview.js`)
+
+- **Eszterga (2D)**: a bal revolver a bal oldalon (tükrözve), a jobb a jobbon, Z felfelé. Az ívek pontokra bontva, a vonalstílus a mozgás típusa szerint (G0 piros szaggatott, G1 zöld, G28/G53 szürke pontozott).
+- **Marás, esztergamarás (3D)**: a pontokat néhány **forgatási képlet** (balra-jobbra fordítás, döntés, 90°-os elforgatás) a képernyő síkjára vetíti – ennyi az egész „3D-motor”. A nézetgombok csak ezeket a szögeket állítják be. A szerszám teste a szerszámtábla szerinti átmérővel, hosszal és csúcs alakkal rajzolódik: a test körgyűrűinek vetületét a program egy burkoló sokszöggel köti össze.
+- A böngészőmotor beépített 2D rajzolóját (canvas) használja: nincs grafikus kártyás 3D-motor és nincs anyagleválasztás – ezért gyors és ezért kicsi.
+
+## 7. A felület többi része
+
+- **Szerkesztő**: a [CodeMirror 6](https://codemirror.net) szövegszerkesztőre épül (sorszámok, keresés, visszavonás). A G/M kódok színezése, a szinkron- és hibasorok jelölése, a futó sor kiemelése saját kiegészítés.
+- **Makró táblázat, szerszámtábla, fx ablak, összehasonlítás**: saját kód. Az összehasonlítás a „leghosszabb közös részsorozat” (LCS) módszerrel párosítja a sorokat, mint a `diff` programok.
+- **Fájlkezelés** (`src/platform/`): ugyanaz a program három „platform-réteggel” fut:
+  - **Windows / Linux**: [Electron](https://www.electronjs.org) – a fájlokat közvetlenül olvassa és írja (bájthűen, ISO-8859-1 kódolással, hogy az ékezetes megjegyzések ne sérüljenek);
+  - **Android**: [Capacitor](https://capacitorjs.com) + egy saját Java bővítmény (`CncFsPlugin.java`), ami az Android tárhely-hozzáférési rendszerén (SAF) keresztül éri el a memóriakártyát és a pendrive-ot;
+  - **böngésző**: a tesztekhez.
+
+## Miért ilyen kicsi?
+
+A program maga szöveg és matematika: a lefordított kód kb. **570 KB**.
+
+| Csomag | Méret | Mi van benne a program mellett |
+|---|---|---|
+| Android APK | ~5 MB | az Android-keret – a telefon **beépített** böngészőmotorja futtatja |
+| Windows / Linux | ~110–150 MB | egy **teljes Chromium böngészőmotor** (Electron) – a gépen nincs mire támaszkodnia |
+
+## Mit használ készen, és mit nem?
+
+| Saját (ebben a projektben készült) | Kész, nyílt forrású |
+|---|---|
+| sorfelbontó, makró-kifejezés értelmező | **CodeMirror 6** – a szerkesztő mező (MIT) |
+| eszterga és maró / esztergamaró „virtuális vezérlő” | **Electron** – asztali keret (MIT, Chromium: BSD és mások) |
+| esztergaciklusok, G68, polárinterpoláció, kinematika | **Capacitor** – Android keret (MIT) |
+| idővonal, szinkron | **AndroidX DocumentFile** – Android fájlelérés (Apache 2.0) |
+| 2D / 3D rajzolás, mérés, szerszámtest | **esbuild, electron-builder** – csak a fordításhoz (MIT) |
+| makró táblázat, szerszámtábla, összehasonlítás, témák, alprogram-kezelés | |
+
+## Ellenőrzés
+
+A `test/run.mjs` önellenőrzés minden fordítás előtt lefut, és ismert eredményekhez méri a szimulációt: szinkronidők, ívközéppontok, makróciklusok, osztókör, `#3000` riasztás, G96 fordulat és idő, polár hatlap, C osztás, B tengely, G68 forgatás, G71/G72 nagyolás (gyorsjárat soha nem megy az anyagba), ellenorsó, két csatorna szinkronja. Ha bármelyik eltér, a GitHub nem készít új letöltést.
+
+## Korlátok
+
+A szimuláció a **dokumentált** Fanuc / Mazak EIA szabályokat és a valós programokon szerzett tapasztalatot követi, nem a gyári vezérlőszoftvert. Gépi paraméterektől függő apróságokban (pl. egyes ciklusok pontos útja, alapértelmezett módok) eltérhet a valódi géptől. Anyagleválasztást és ütközésvizsgálatot nem végez. A nem szimulált funkciók listája a [README Korlátok](README.md#korlátok) részében.

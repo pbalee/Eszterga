@@ -2,6 +2,8 @@
 
 CNC program szerkesztő és szerszámpálya-szimulátor **esztergákhoz** (egy vagy két revolver, M5xx szinkron), **5 tengelyes marógépekhez** (A/C asztal, Fanuc és Mazak EIA) és **esztergamaró központokhoz** (X Y Z, B fej, C orsó; vízszintes és függőleges kivitel, EIA/ISO). Fanuc jellegű G-kódok, makrók, alprogramok, Excel-szerű makró táblázat.
 
+> Hogyan működik belül (értelmező, makrók, ciklusok, rajzolás)? → **[HOGYAN-MUKODIK.md](HOGYAN-MUKODIK.md)**
+
 Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, telepítés nélkül)**, **Arch Linux (pacman csomag / AppImage)**.
 
 ![ikon](docs/icon.png)
@@ -23,6 +25,7 @@ Jelenlegi verzió: **0.5.0** · Készítő: **pbalee**
 - [Korlátok](#korlátok)
 - [Fejlesztés](#fejlesztés)
 - [Licencek](#licencek)
+- [Hogyan működik? (külön leírás)](HOGYAN-MUKODIK.md)
 
 ---
 
