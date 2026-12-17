@@ -6,7 +6,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.4.7** · Készítő: **pbalee**
+Jelenlegi verzió: **0.4.8** · Készítő: **pbalee**
 
 ---
 
@@ -145,7 +145,7 @@ Kódpanel fejléc gombjai:
 | ⇄ | összehasonlítás egy másik nyitott programmal |
 | ✕ | a fül bezárása |
 
-Marón és esztergamarón egy kódpanel van (a felső fej és az alsó revolver programja egy fájlban, G109 L1 / L2), a szimuláció 3D nézet. Jobb alul a **Nézet** panel gyorsgombjai: **Felül, Alul, Elöl, Hátul, Bal, Jobb** és négy **izometrikus** nézet (↗ ↖ ↘ ↙) – vízszintes esztergamarón **Eszterga** (Z–X esztergarajz), **Homlok**, **Tokmány** felirattal. A „Nézet ▾” gombbal a panel összecsukható. A lejátszó mellett a **Munkadarab / Program / Gép** koordináta-választó.
+Marón és esztergamarón egy kódpanel van (a felső fej és az alsó revolver programja egy fájlban, G109 L1 / L2), a szimuláció 3D nézet. Jobb alul a **Nézet** panel gyorsgombjai: **Eszterga** (esztergarajz: Z vízszintesen jobbra, X felfelé – bármelyik gépen), **Felül, Alul, Elöl, Hátul, Bal, Jobb**, négy **izometrikus** nézet (↗ ↖ ↘ ↙), és **⟲ / ⟳**: a nézet elforgatása 90°-kal a képernyő síkjában. Vízszintes esztergamarón a Jobb / Bal gomb **Homlok** / **Tokmány** felirattal. A „Nézet ▾” gombbal a panel összecsukható. A lejátszó mellett a **Munkadarab / Program / Gép** koordináta-választó.
 
 Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BAL / JOBB** gombbal váltasz a két program között. Fekvő tájolásban egymás mellé kerülnek. A **Kód** / **Szim** gombbal bármelyik elrejthető.
 
@@ -181,7 +181,7 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - G0–G3 (I/J/K, R, teljes kör, csavarvonal), G17/G18/G19, G90/G91, G94/G95, G43 H, G41/G42 (a programozott pálya látszik), G54–G59, G54.1 P, G10 L2 / L20, G28, G30 P2, G53, G4, M6 (Mazak „T4T11M6” is), M98/M99, G65, makrók, M0/M1.
 - **`#3000` riasztás**: a szimuláció megáll, piros sávban a hibaüzenet.
 - Rendszerváltozók: `#4001…` modális adatok, `#5001…` / `#5021…` pozíciók, aktuális szerszám (Mazak `#3020`), szerszámhossz / -átmérő a szerszámtáblából (alap: Fanuc `#11000+T` / `#13000+T`, Mazak `#60000+T` / `#61000+T`, állítható).
-- **3D nézet**: gyorsgombok jobb alul (felül, alul, elöl, hátul, bal, jobb, 4 izometrikus), szabad forgatás (↻ gomb, vagy jobb egérgomb, vagy Shift+húzás), zoom, mozgatás.
+- **3D nézet**: gyorsgombok jobb alul (eszterga, felül, alul, elöl, hátul, bal, jobb, 4 izometrikus, ⟲ / ⟳ 90°-os elforgatás), szabad forgatás (↻ gomb, vagy jobb egérgomb, vagy Shift+húzás), zoom, mozgatás.
 - Koordináta-rendszer a rajzon: **munkadarab** (A/C visszaforgatva – pl. a C-vel osztott osztókör furatai a helyükön), **program** (G54…), **gép**.
 - **Arányos szerszám** a szerszámtábla szerinti átmérővel, kinyúlással és csúcs alakkal; A/C döntésnél a dőlésnek megfelelően.
 - Technológia dobozban: vágósebesség (ha ismert az átmérő), előtolás, **körinterpolációnál a kész furat / csap átmérője**, csúcsos szerszámnál **a csúcs és a teljes átmérő mélysége**.

@@ -13,14 +13,15 @@ const PRESETS = {
   isoFL: { yaw: 35, pitch: -62, name: '3D – balról elölről' },
   isoBR: { yaw: -145, pitch: -62, name: '3D – jobbról hátulról' },
   isoBL: { yaw: 145, pitch: -62, name: '3D – balról hátulról' },
+  lathe: { yaw: 180, pitch: -90, roll: -90, name: 'Esztergarajz (Z vízszintes, X felfelé)' },
 };
 const D2R = Math.PI / 180;
 // esztergamarón a nézetek neve (Z vízszintes)
-const MT_NAMES = { top: 'Felülről (Z–Y)', bottom: 'Alulról', front: 'Esztergarajz (Z–X, elölről)', back: 'Hátulról', side: 'Homlok felől (X–Y)', left: 'Tokmány felől', iso: '3D – homlok felől', isoFL: '3D – tokmány felől', isoBR: '3D – homlok felől, hátulról', isoBL: '3D – tokmány felől, hátulról' };
+const MT_NAMES = { top: 'Felülről (Z–Y)', bottom: 'Alulról', front: 'Esztergarajz (Z–X, elölről)', back: 'Hátulról', side: 'Homlok felől (X–Y)', left: 'Tokmány felől', iso: '3D – homlok felől', isoFL: '3D – tokmány felől', isoBR: '3D – homlok felől, hátulról', isoBL: '3D – tokmány felől, hátulról', lathe: 'Esztergarajz (Z vízszintes, X felfelé)' };
 // gombfeliratok (vízszintes esztergamaró / egyéb)
 export const VIEW_LABELS = {
-  mt: { top: 'Felül', bottom: 'Alul', front: 'Eszterga', back: 'Hátul', side: 'Homlok', left: 'Tokmány', iso: '↗ izo', isoFL: '↖ izo', isoBR: '↘ izo', isoBL: '↙ izo' },
-  std: { top: 'Felül', bottom: 'Alul', front: 'Elöl', back: 'Hátul', side: 'Jobb', left: 'Bal', iso: '↗ izo', isoFL: '↖ izo', isoBR: '↘ izo', isoBL: '↙ izo' },
+  mt: { top: 'Felül', bottom: 'Alul', front: 'Elöl', back: 'Hátul', side: 'Homlok', left: 'Tokmány', iso: '↗', isoFL: '↖', isoBR: '↘', isoBL: '↙', lathe: 'Eszterga' },
+  std: { top: 'Felül', bottom: 'Alul', front: 'Elöl', back: 'Hátul', side: 'Jobb', left: 'Bal', iso: '↗', isoFL: '↖', isoBR: '↘', isoBL: '↙', lathe: 'Eszterga' },
 };
 export { MT_NAMES };
 const f3 = v => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3);
@@ -28,7 +29,7 @@ const f3 = v => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3);
 export class MillView {
   constructor(canvas, app) {
     this.cv = canvas; this.ctx = canvas.getContext('2d'); this.app = app;
-    this.yaw = PRESETS.iso.yaw; this.pitch = PRESETS.iso.pitch; this.preset = 'iso';
+    this.yaw = PRESETS.iso.yaw; this.pitch = PRESETS.iso.pitch; this.preset = 'iso'; this.roll = 0;
     this.k = 1; this.ox = 0; this.oy = 0; this.userMoved = false; this.fitted = false;
     this.pointers = new Map(); this.measure = []; this.pick = null; this.lastTap = 0; this.orbit = false;
     this.needs = false;
@@ -50,7 +51,13 @@ export class MillView {
   vunmap(q) { return this.mtH ? [q[2], -q[1], q[0]] : q; }
   setPreset(p) {
     const q = PRESETS[p]; if (!q) return;
-    this.preset = p; this.yaw = q.yaw; this.pitch = q.pitch; this.fit();
+    this.preset = p; this.yaw = q.yaw; this.pitch = q.pitch; this.roll = q.roll || 0;
+    // vízszintes esztergamarón a Z már vízszintes: az esztergarajz az elölnézet
+    if (p === 'lathe' && this.mtH) { this.yaw = 0; this.pitch = -90; this.roll = 0; }
+    this.fit();
+  }
+  // a nézet elforgatása a képernyő síkjában (90°-onként)
+  rollBy(d) { this.roll = (((this.roll || 0) + d) % 360 + 360) % 360; if (this.roll > 180) this.roll -= 360; this.fit();
   }
   resize() {
     const p = this.cv.parentElement; if (!p || !p.clientWidth) return;
@@ -67,12 +74,16 @@ export class MillView {
     const p = this.vmap(p0);
     const cy = Math.cos(this.yaw * D2R), sy = Math.sin(this.yaw * D2R), cp = Math.cos(this.pitch * D2R), sp = Math.sin(this.pitch * D2R);
     const x1 = p[0] * cy - p[1] * sy, y1 = p[0] * sy + p[1] * cy, z1 = p[2];
-    return [x1, y1 * cp - z1 * sp, y1 * sp + z1 * cp];
+    const X = x1, Y = y1 * cp - z1 * sp, Z = y1 * sp + z1 * cp;
+    if (!this.roll) return [X, Y, Z];
+    const cr = Math.cos(this.roll * D2R), sr = Math.sin(this.roll * D2R);
+    return [X * cr - Y * sr, X * sr + Y * cr, Z];
   }
   proj(p) { const r = this.rot(p); return [this.ox + r[0] * this.k, this.oy - r[1] * this.k, r[2]]; }
   // képernyőpont -> világ (a nézet síkjában, a nullponton át)
   unproj(px, py) {
-    const X = (px - this.ox) / this.k, Y = (this.oy - py) / this.k, Z = 0;
+    let X = (px - this.ox) / this.k, Y = (this.oy - py) / this.k; const Z = 0;
+    if (this.roll) { const cr = Math.cos(-this.roll * D2R), sr = Math.sin(-this.roll * D2R); [X, Y] = [X * cr - Y * sr, X * sr + Y * cr]; }
     const cy = Math.cos(this.yaw * D2R), sy = Math.sin(this.yaw * D2R), cp = Math.cos(this.pitch * D2R), sp = Math.sin(this.pitch * D2R);
     const y1 = Y * cp + Z * sp, z1 = -Y * sp + Z * cp;
     return this.vunmap([X * cy + y1 * sy, -X * sy + y1 * cy, z1]);
@@ -281,7 +292,9 @@ export class MillView {
     ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = C.simText; ctx.globalAlpha = .8;
     const fr = { part: this.mt ? 'munkadarab (C visszaforgatva)' : 'munkadarab (A/C visszaforgatva)', mach: 'gép koordináta', prog: 'program koordináta' }[this.frame];
     const pn = (this.mtH ? MT_NAMES[this.preset] : null) || (PRESETS[this.preset] || { name: 'Szabad forgatás' }).name;
-    ctx.fillText(`${pn} · ${fr}${this.mt ? ' · X sugárban' : ''}`, 8, 16); ctx.globalAlpha = 1;
+    const base = this.preset === 'lathe' ? (this.mtH ? 0 : -90) : ((PRESETS[this.preset] || {}).roll || 0);
+    let dr = (((this.roll || 0) - base) % 360 + 540) % 360 - 180;
+    ctx.fillText(`${pn}${dr ? ` · elforgatva ${dr > 0 ? '⟲' : '⟳'}${Math.abs(dr)}°` : ''} · ${fr}${this.mt ? ' · X sugárban' : ''}`, 8, 16); ctx.globalAlpha = 1;
     // riasztás
     if (r.alarm) {
       const t = `RIASZTÁS #3000=${r.alarm.code}${r.alarm.msg ? ' – ' + r.alarm.msg : ''}${r.alarm.prog ? ' (O' + String(r.alarm.prog).padStart(4, '0') + ')' : ''}`;
