@@ -100,3 +100,35 @@ assert.ok(M1.trace.some(e => e.segs.some(s => s.type === 'arc' && s.full)));
 const M2 = interpretMill(MP, { control: 'mazak', tools: [{ t: 5, len: 50, dia: 10 }] });
 assert.equal(M2.alarm.code, 55);
 console.log('OK – maró: osztókör, teljes kör, G10, szerszámtábla, #3000 riasztás');
+
+// ---------- esztergamaró (Integrex jellegű) ----------
+const MTP = readFileSync(new URL('../samples/pelda/esztergamaro.nc', import.meta.url), 'latin1');
+const MT1 = interpretMill(MTP, { kinType: 'millturn', control: 'mazak', ref1: { x: 500, y: 0, z: 400, a: 0, b: 0, c: 0 } });
+assert.equal(MT1.warnings.length, 0, JSON.stringify(MT1.warnings));
+assert.equal(MT1.kinType, 'millturn');
+// esztergálás: X átmérőben -> belül sugár; G96 220 m/p Ø80-on ≈ 875 1/p, F0.12 mm/ford
+const turn = MT1.trace.find(e => e.line === 26);
+assert.ok(Math.abs(turn.segs[0].to.x - 40) < 1e-9 && Math.abs(turn.segs[0].to.z + 40) < 1e-9);
+assert.ok(Math.abs(turn.dur - 13 / (0.12 * 220000 / (Math.PI * 80)) * 60) < 0.05);
+// polárinterpoláció: szabályos hatlap (csúcsok 20 mm sugáron)
+const hexPts = MT1.trace.filter(e => e.segs.some(s => s.polar && s.type === 'feed' && Math.abs(s.to.z - s.from.z) < 1e-9)).map(e => e.segs[0].pp.at(-1));
+assert.equal(hexPts.length, 7);   // rááll + 6 oldal
+hexPts.forEach(q => assert.ok(Math.abs(Math.hypot(q[0], q[1]) - 20) < 1e-3));
+// a polár egyenes a munkadarab nézetben valóban egyenes (középpontja a húr közepén)
+const ps = MT1.trace.find(e => e.segs.some(s => s.polar && s.type === 'feed' && Math.abs(s.to.z - s.from.z) < 1e-9)).segs[0].pp;
+const midP = ps[Math.floor(ps.length / 2)], A0 = ps[0], A1 = ps.at(-1);
+assert.ok(Math.abs((A1[0] - A0[0]) * (midP[1] - A0[1]) - (A1[1] - A0[1]) * (midP[0] - A0[0])) < 1e-6);
+// radiális furatok C0/90/180/270 -> 4 irány, Ø60-ig (sugár 30)
+const dr = MT1.trace.filter(e => e.tool === 'T3' && e.motion === 1 && e.F === 150).map(e => e.segs[0].pp.at(-1));
+assert.equal(dr.length, 4);
+assert.equal(new Set(dr.map(q => Math.round(Math.atan2(q[1], q[0]) * 180 / Math.PI))).size, 4);
+dr.forEach(q => assert.ok(Math.abs(Math.hypot(q[0], q[1]) - 30) < 1e-6));
+// szerszámtengely: B0 = X irányú, B90 = Z irányú
+assert.deepEqual(MT1.toolAxis({ b: 0 }).d.map(v => Math.round(v)), [1, 0, 0]);
+assert.deepEqual(MT1.toolAxis({ b: 90 }).d.map(v => Math.round(v)), [0, 0, 1]);
+// ellenorsó: G55 tükrözve, a darab hosszával eltolva
+const SUBP = `%\nO1\nG55G18G90\nM202\nG96S100M3\nG99\nG0X50.Z2.\nG1Z-10.F0.2\nM30\n%\n`;
+const MT2 = interpretMill(SUBP, { kinType: 'millturn', mt: { subWcs: ['G55'], subLen: 60 } });
+const sp = MT2.trace.find(e => e.motion === 1).segs[0].pp.at(-1);
+assert.ok(Math.abs(sp[2] - (-50)) < 1e-9 && Math.abs(sp[0] - 25) < 1e-9);
+console.log('OK – esztergamaró: G96, polárinterpoláció, C osztás, B tengely, ellenorsó');

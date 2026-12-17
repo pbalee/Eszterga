@@ -1,5 +1,7 @@
-// Maró értelmező: Fanuc (pl. 31i) és Mazak EIA vezérlésű 5 tengelyes (A/C) gépekhez
-// Tengelyek: X Y Z (mm), A C (fok). Belül gépkoordinátában követjük a szerszámcsúcsot.
+// Maró értelmező: Fanuc (pl. 31i) és Mazak EIA vezérlésű 5 tengelyes (A/C) gépekhez,
+// valamint esztergamaró központokhoz (pl. Integrex: X Y Z, B fej, C orsó; X átmérőben).
+// Tengelyek: X Y Z (mm), A B C (fok). Belül gépkoordinátában követjük a szerszámcsúcsot
+// (esztergamarón az X belül sugár).
 import { parseProgram } from './parse.js';
 import { evalExpr } from './expr.js';
 
@@ -15,10 +17,13 @@ export const MILL_DEFAULTS = {
   maxSteps: 300000,
   // kinematika a munkadarab nézethez
   kin: { pivotY: 0, pivotZ: 0, aSign: 1, cSign: 1 },   // A forgáspont eltolása a G54 nullponttól (gép Y, Z)
+  // esztergamaró (kinType: 'millturn')
+  kinType: 'mill',
+  mt: { xDiam: true, millOn: 200, millOff: 202, b0: 'x', bSign: 1, cSign: 1, subWcs: [], subLen: 0, maxS: 0 },
 };
 
-const AX = ['x', 'y', 'z', 'a', 'c'];
-const AXU = { X: 'x', Y: 'y', Z: 'z', A: 'a', C: 'c' };
+const AX5 = { mill: ['x', 'y', 'z', 'a', 'c'], millturn: ['x', 'y', 'z', 'b', 'c'] };
+const ZERO = () => ({ x: 0, y: 0, z: 0, a: 0, b: 0, c: 0 });
 const G65_ARGS = { A: 1, B: 2, C: 3, I: 4, J: 5, K: 6, D: 7, E: 8, F: 9, H: 11, M: 13, Q: 17, R: 18, S: 19, T: 20, U: 21, V: 22, W: 23, X: 24, Y: 25, Z: 26 };
 const RAD = Math.PI / 180;
 
@@ -37,7 +42,15 @@ export function wcsBase(wcs) {
 export function wcsName(w) { return typeof w === 'number' ? 'G' + w : 'G54.1 P' + w.p; }
 
 export function interpretMill(text, opts = {}) {
-  const o = { ...MILL_DEFAULTS, ...opts, kin: { ...MILL_DEFAULTS.kin, ...(opts.kin || {}) } };
+  const o = { ...MILL_DEFAULTS, ...opts, kin: { ...MILL_DEFAULTS.kin, ...(opts.kin || {}) }, mt: { ...MILL_DEFAULTS.mt, ...(opts.mt || {}) } };
+  const MT = o.kinType === 'millturn';
+  const AX = AX5[MT ? 'millturn' : 'mill'];
+  const AXU = MT ? { X: 'x', Y: 'y', Z: 'z', B: 'b', C: 'c' } : { X: 'x', Y: 'y', Z: 'z', A: 'a', C: 'c' };
+  const INC = MT ? { U: 'x', V: 'y', W: 'z' } : {};          // esztergán: U V W növekményes
+  const xs = MT && o.mt.xDiam ? 0.5 : 1;                       // X (átmérő) -> belső sugár
+  const sc = (k, v) => (k === 'x' ? v * xs : v);
+  const subWcs = new Set((o.mt.subWcs || []).map(w => String(w).toUpperCase().replace(/\s+/g, '')));
+  const isSub = w => MT && subWcs.has(wcsName(w).replace(/\s+/g, ''));
   const mazak = o.control === 'mazak';
   if (mazak && !opts.toolLenBase) { o.toolLenBase = 60000; o.toolDiaBase = 61000; o.curToolVar = o.curToolVar || 3020; }
   const parsed = parseProgram(text);
@@ -52,13 +65,14 @@ export function interpretMill(text, opts = {}) {
 
   // ----- állapot -----
   const st = {
-    m: { x: 0, y: 0, z: 0, a: 0, c: 0 },   // gépkoordináta (szerszámcsúcs)
-    motion: 0, abs: true, plane: 17, feedMode: 94, F: 0, S: 0, spindle: 0,
+    m: ZERO(),   // gépkoordináta (szerszámcsúcs)
+    motion: 0, abs: true, plane: MT ? 18 : 17, feedMode: MT ? 95 : 94, F: 0, S: 0, spindle: 0,
+    css: false, maxS: o.mt.maxS || 0, millMode: false, polar: false,
     wcs: 54, toolActive: 0, toolNext: 0, H: 0, D: 0, lenComp: false, cutComp: 40,
     toolName: null, op: null,
   };
   // indulás: referenciaponton
-  Object.assign(st.m, o.ref1);
+  Object.assign(st.m, o.ref1); if (MT) st.m.x = (o.ref1.x || 0) * xs;
 
   // ----- változók -----
   const common = new Map(); const localStack = [new Map()];
@@ -69,9 +83,9 @@ export function interpretMill(text, opts = {}) {
       if (n === 0) return null;
       if (n >= 1 && n <= 33) { const v = localStack[localStack.length - 1].get(n); return v === undefined ? null : v; }
       if (n >= 4001 && n <= 4130) { const v = modal()[n]; return v === undefined ? null : v; }
-      if (n >= 5001 && n <= 5005) { const w = toWork(st.m); return w[AX[n - 5001]]; }
-      if (n >= 5021 && n <= 5025) return st.m[AX[n - 5021]];
-      if (n >= 5041 && n <= 5045) { const w = toWork(st.m); return w[AX[n - 5041]]; }
+      if (n >= 5001 && n <= 5005) { const w = toWork(st.m); const k = AX[n - 5001]; return k === 'x' ? w.x / xs : w[k]; }
+      if (n >= 5021 && n <= 5025) { const k = AX[n - 5021]; return k === 'x' ? st.m.x / xs : st.m[k]; }
+      if (n >= 5041 && n <= 5045) { const w = toWork(st.m); const k = AX[n - 5041]; return k === 'x' ? w.x / xs : w[k]; }
       if (o.curToolVar && n === o.curToolVar) return st.toolActive;
       if (n === 3000) return null;
       const v = common.get(n);
@@ -104,27 +118,37 @@ export function interpretMill(text, opts = {}) {
   const offOf = (wcs) => {
     const b = wcsBase(wcs);
     const g = k => { const v = common.get(b + k); return v == null ? 0 : v; };
-    return { x: g(0), y: g(1), z: g(2), a: g(3), c: g(4) };
+    const r = ZERO(); AX.forEach((k, i) => { r[k] = sc(k, g(i)); });
+    return r;
   };
-  const toWork = (m, wcs = st.wcs) => { const f = offOf(wcs); return { x: m.x - f.x, y: m.y - f.y, z: m.z - f.z, a: m.a - f.a, c: m.c - f.c }; };
-  const toMach = (w, wcs = st.wcs) => { const f = offOf(wcs); return { x: w.x + f.x, y: w.y + f.y, z: w.z + f.z, a: w.a + f.a, c: w.c + f.c }; };
+  const toWork = (m, wcs = st.wcs) => { const f = offOf(wcs); const r = {}; for (const k in m) r[k] = m[k] - (f[k] || 0); return r; };
+  const toMach = (w, wcs = st.wcs) => { const f = offOf(wcs); const r = {}; for (const k in w) r[k] = w[k] + (f[k] || 0); return r; };
   const noteAssign = (n, v, p, e) => {
     if (e) { (e.assigns || (e.assigns = [])).push({ n, v }); e.raw = p.raw; }
     assignLog.set(n, { v, line: p.line, prog: curProg, raw: p.raw });
   };
 
   // ----- mozgás -----
-  const rpm = () => st.S || 0;
-  const feedRate = () => st.feedMode === 95 ? st.F * rpm() : st.F;  // mm/perc
+  // fordulat: G96 (állandó vágósebesség) esztergáláskor az aktuális átmérőn, G50 S korláttal
+  const rpmAt = (m) => {
+    if (!(MT && st.css && !st.millMode)) return st.S || 0;
+    const D = Math.max(0.5, 2 * Math.abs(toWork(m).x));
+    let n = st.S * 1000 / (Math.PI * D);
+    if (st.maxS > 0) n = Math.min(n, st.maxS);
+    return n;
+  };
+  const rpm = () => rpmAt(st.m);
+  const feedRate = (m = st.m) => st.feedMode === 95 ? st.F * rpmAt(m) : st.F;  // mm/perc
   const lin = (from, to) => Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
-  const rot = (from, to) => Math.max(Math.abs(to.a - from.a), Math.abs(to.c - from.c));
+  const rot = (from, to) => Math.max(Math.abs((to.a || 0) - (from.a || 0)), Math.abs((to.b || 0) - (from.b || 0)), Math.abs(to.c - from.c));
   const mkSeg = (e, type, from, to, extra = {}) => {
     const L = extra.len ?? lin(from, to); const R = rot(from, to);
     if (L < 1e-9 && R < 1e-9 && !extra.full) return;
     let dur;
     if (type === 'rapid' || type === 'ref') dur = Math.max(L / o.rapid, R / o.rapidRot) * 60;
     else {
-      const f = feedRate();
+      const mid = {}; for (const k in from) mid[k] = (from[k] + to[k]) / 2;
+      const f = feedRate(mid);
       if (f <= 0) { e.warn = e.warn || 'Nincs előtolás (F) vagy fordulat (S)'; dur = 0; }
       else dur = (L > 1e-9 ? L : R) / f * 60;
     }
@@ -133,12 +157,9 @@ export function interpretMill(text, opts = {}) {
     st.m = { ...to };
   };
   // ív a munkasíkban (gépkoordinátában; a nullpont-eltolás tiszta eltolás)
-  const mkArc = (e, from, to, cw, R, I, J, K, p) => {
-    const pl = st.plane === 18 ? ['z', 'x', 'y'] : st.plane === 19 ? ['y', 'z', 'x'] : ['x', 'y', 'z'];
-    const [u, v, h] = pl;
-    const off = { x: I || 0, y: J || 0, z: K || 0 };
+  // ív középpontja és szöge a (u, v) síkban
+  const arcGeom = (e, su, sv, eu, evv, cw, R, ou, ov, p) => {
     let cu, cv, rad;
-    const su = from[u], sv = from[v], eu = to[u], evv = to[v];
     const full = Math.hypot(eu - su, evv - sv) < 1e-6;
     if (R != null && !full) {
       const dx = eu - su, dy = evv - sv, c = Math.hypot(dx, dy);
@@ -150,8 +171,8 @@ export function interpretMill(text, opts = {}) {
       let side = cw ? -1 : 1; if (R < 0) side = -side;
       cu = mx + side * hh * -uy; cv = my + side * hh * ux;
     } else {
-      if (R != null && full) { warn(p.line, 'Teljes kör R-rel nem értelmezhető', 'error'); return; }
-      cu = su + off[u]; cv = sv + off[v];
+      if (R != null && full) { warn(p.line, 'Teljes kör R-rel nem értelmezhető', 'error'); return null; }
+      cu = su + ou; cv = sv + ov;
       rad = Math.hypot(su - cu, sv - cv);
       const r2 = Math.hypot(eu - cu, evv - cv);
       if (!full && Math.abs(rad - r2) > 0.02) e.warn = `Ív: végpont sugara eltér (${rad.toFixed(3)} / ${r2.toFixed(3)})`;
@@ -160,9 +181,51 @@ export function interpretMill(text, opts = {}) {
     let sweep = Math.atan2(evv - cv, eu - cu) - a0;
     if (cw) { while (sweep >= -1e-9) sweep -= 2 * Math.PI; if (full) sweep = -2 * Math.PI; }
     else { while (sweep <= 1e-9) sweep += 2 * Math.PI; if (full) sweep = 2 * Math.PI; }
+    return { cu, cv, rad, a0, sweep, full };
+  };
+  const mkArc = (e, from, to, cw, R, I, J, K, p) => {
+    const pl = st.plane === 18 ? ['z', 'x', 'y'] : st.plane === 19 ? ['y', 'z', 'x'] : ['x', 'y', 'z'];
+    const [u, v, h] = pl;
+    const off = { x: I || 0, y: J || 0, z: K || 0 };
+    // esztergán (G18, X felfelé, Z jobbra) a G2 az óramutató járásával megegyező
+    if (MT && st.plane === 18 && o.mt.arcFlip) cw = !cw;
+    const g = arcGeom(e, from[u], from[v], to[u], to[v], cw, R, off[u], off[v], p);
+    if (!g) return;
+    const { cu, cv, rad, a0, sweep, full } = g;
     const dh = to[h] - from[h];
     const len = Math.hypot(Math.abs(sweep) * rad, dh);
     mkSeg(e, 'arc', from, to, { len, arc: { u, v, h, cu, cv, rad, a0, sweep, dh }, full });
+  };
+
+  // ----- polárkoordináta-interpoláció (G12.1): X (átmérő) és C (lineáris, mm) a homloksíkban -----
+  // A munkadarab-nézet a gép pontját -C-vel forgatja vissza: (r, 0) -> (r·cos c, -r·sin c).
+  const cS = () => (o.mt.cSign || 1);
+  const toCart = (m) => { const wk = toWork(m); const c = wk.c * RAD * cS(); return [wk.x * Math.cos(c), -wk.x * Math.sin(c)]; };
+  const polarMove = (e, w, p) => {
+    const [x0, y0] = toCart(st.m);
+    let x1 = x0, y1 = y0;
+    if (w.X != null) x1 = st.abs ? w.X * xs : x0 + w.X * xs;
+    if (w.U != null) x1 = x0 + w.U * xs;
+    if (w.C != null) y1 = st.abs ? w.C : y0 + w.C;
+    if (w.H != null) y1 = y0 + w.H;
+    const cur = toWork(st.m); const tw = { ...cur };
+    if (w.Z != null) tw.z = st.abs ? w.Z : cur.z + w.Z;
+    if (w.W != null) tw.z = cur.z + w.W;
+    if (w.Y != null) tw.y = st.abs ? w.Y : cur.y + w.Y;
+    if (w.B != null) tw.b = st.abs ? w.B : cur.b + w.B;
+    const r = Math.hypot(x1, y1);
+    let c = r > 1e-9 ? Math.atan2(-y1, x1) / RAD / cS() : cur.c;
+    while (c - cur.c > 180) c -= 360; while (c - cur.c < -180) c += 360;
+    tw.x = r; tw.c = c;
+    const to = toMach(tw);
+    const f = toWork(st.m);
+    const pol = { offX: st.m.x - f.x, offC: st.m.c - f.c, f: [x0, y0], t: [x1, y1], cs: cS() };
+    if (st.motion === 2 || st.motion === 3) {
+      const g = arcGeom(e, x0, y0, x1, y1, st.motion === 2, w.R ?? null, (w.I || 0) * 1, w.J || 0, p);
+      if (!g) return;
+      pol.arc = g;
+      mkSeg(e, 'arc', st.m, to, { len: Math.hypot(Math.abs(g.sweep) * g.rad, to.z - st.m.z), polar: pol, full: g.full });
+    } else mkSeg(e, st.motion === 0 ? 'rapid' : 'feed', st.m, to, { len: Math.hypot(x1 - x0, y1 - y0, to.z - st.m.z), polar: pol });
   };
 
   // ----- program-végrehajtás -----
@@ -195,6 +258,7 @@ export function interpretMill(text, opts = {}) {
     callLine: callStack.length ? callStack[0].callLine : null, subProg: prog || null,
     tool: st.toolActive ? 'T' + st.toolActive : null, toolName: st.toolName, op: st.op,
     F: st.F, S: st.S, feedMode: st.feedMode, motion: st.motion, wcs: st.wcs, abs: st.abs, plane: st.plane,
+    css: st.css, millMode: st.millMode, maxS: st.maxS, polar: st.polar,
     m0: { ...st.m }, m1: null, warn: null, ...extra,
   });
   // GOTO: előre keres a jelenlegi helytől, majd a program elejétől (Fanuc szerint)
@@ -269,8 +333,28 @@ export function interpretMill(text, opts = {}) {
     if (bad) continue;
     const entry = pushEntry(p, { kind: 'block', gcodes: gs, mcodes: ms, wv: { ...w, ...(ts.length ? { T: ts[0] } : {}) } });
 
-    let g28 = false, g30 = false, g53 = false, g4 = false, g10 = false, g65 = false, g92 = false, wcsChange = null, g91once = null;
+    let g28 = false, g30 = false, g53 = false, g4 = false, g10 = false, g65 = false, g92 = false, wcsChange = null, g91once = null, g50 = false;
     for (const g of gs) {
+      if (MT) {
+        let done = true;
+        switch (g) {
+          case 96: st.css = true; break;
+          case 97: st.css = false; break;
+          case 50: g50 = true; break;
+          case 98: st.feedMode = 94; break;
+          case 99: st.feedMode = 95; break;
+          case 12.1: case 112: st.polar = true; st.plane = 17; break;
+          case 13.1: case 113: st.polar = false; break;
+          case 7.1: case 107: warn(p.line, `G${g} hengerpalást-interpoláció még nem szimulált`, 'warn'); break;
+          case 70: case 71: case 72: case 73: case 74: case 75: case 76:
+            warn(p.line, `G${g} esztergaciklus még nem szimulált`, 'warn'); entry.warn = `G${g} ciklus nem szimulált`; break;
+          case 83: case 84: case 85: case 86: case 87: case 88: case 89:
+            warn(p.line, `G${g} fúróciklus még nem szimulált`, 'warn'); entry.warn = `G${g} ciklus nem szimulált`; break;
+          case 80: case 40.1: case 41.1: case 42.1: case 109: case 110: case 111: case 122: case 123: break;
+          default: done = false;
+        }
+        if (done) continue;
+      }
       switch (g) {
         case 0: case 1: case 2: case 3: st.motion = g; break;
         case 4: g4 = true; break;
@@ -301,6 +385,8 @@ export function interpretMill(text, opts = {}) {
     }
     if (wcsChange != null) st.wcs = wcsChange;
     if (w.F != null && !g65) st.F = w.F;
+    if (g50 && w.S != null) { st.maxS = w.S; delete w.S; }
+    if (g50 && ['X', 'Z', 'U', 'W'].some(a => w[a] != null)) { warn(p.line, 'G50 koordináta-beállítás nem szimulált', 'warn'); ['X', 'Z', 'U', 'W'].forEach(a => delete w[a]); }
     if (w.S != null && !g65 && !g4) st.S = w.S;
     if (w.H != null && !g65 && !g10) st.H = Math.round(w.H);
     if (w.D != null && !g65 && !g10) st.D = Math.round(w.D);
@@ -317,21 +403,28 @@ export function interpretMill(text, opts = {}) {
       if (o.curToolVar) { /* #3020 a vars.get-ben */ }
     }
     for (const m of ms) {
+      if (MT && m === o.mt.millOn) st.millMode = true;
+      if (MT && m === o.mt.millOff) { st.millMode = false; st.polar = false; st.m = { ...st.m, c: 0 }; }
       if (m === 3 || m === 4) st.spindle = m; if (m === 5) st.spindle = 0;
       if (m === 30 || m === 2) ended = true;
     }
     if (ms.includes(0)) entry.stop = 0; else if (ms.includes(1)) entry.stop = 1;
-    Object.assign(entry, { tool: st.toolActive ? 'T' + st.toolActive : null, toolName: st.toolName, F: st.F, S: st.S, feedMode: st.feedMode, motion: st.motion, wcs: st.wcs, abs: st.abs, plane: st.plane, H: st.H, D: st.D });
+    Object.assign(entry, { tool: st.toolActive ? 'T' + st.toolActive : null, toolName: st.toolName, F: st.F, S: st.S, feedMode: st.feedMode, motion: st.motion, wcs: st.wcs, abs: st.abs, plane: st.plane, H: st.H, D: st.D, css: st.css, millMode: st.millMode, maxS: st.maxS, polar: st.polar, sub: isSub(st.wcs) });
     if (p.comment && !m6) entry.note = p.comment;
 
-    const hasAxis = ['X', 'Y', 'Z', 'A', 'C'].some(a => w[a] != null);
+    // esztergamarón: T0101 alakú szerszám (M6 nélkül is cserél), U V W növekményes
+    if (MT && ts.length && !m6 && !g65) {
+      const t = ts[0]; const tn = t >= 100 ? Math.floor(t / 100) : t;
+      if (tn && tn !== st.toolActive) { st.toolActive = tn; st.toolName = toolNames.get(tn) || p.comment || lastCommentBefore(lines, curPc - 1) || null; entry.tool = 'T' + tn; entry.toolName = st.toolName; }
+    }
+    const hasAxis = [...Object.keys(AXU), ...Object.keys(INC)].some(a => w[a] != null);
     if (g10) {
       const L = Math.round(w.L ?? 2), P = Math.round(w.P ?? 0);
       let base = null;
       if (L === 2 && P >= 0 && P <= 6) base = 5201 + 20 * P;
       else if (L === 20 && P >= 1) base = 7001 + 20 * (P - 1);
       if (base == null) warn(p.line, `G10 L${L} nem szimulált (szerszámkorrekció?)`, 'warn');
-      else ['X', 'Y', 'Z', 'A', 'C'].forEach((a, k) => {
+      else AX.map(k => k.toUpperCase()).forEach((a, k) => {
         if (w[a] == null) return;
         const nv = st.abs ? w[a] : ((common.get(base + k) || 0) + w[a]);
         vars.set(base + k, nv); noteAssign(base + k, nv, p, entry);
@@ -344,14 +437,16 @@ export function interpretMill(text, opts = {}) {
       const mid = { ...st.m }; const fin = { ...st.m };
       for (const [A, k] of Object.entries(AXU)) {
         if (w[A] == null) continue;
-        if (st.abs) { const wk = toWork(st.m); wk[k] = w[A]; mid[k] = toMach(wk)[k]; }
-        else mid[k] = st.m[k] + w[A];
-        fin[k] = ref[k];
+        if (st.abs) { const wk = toWork(st.m); wk[k] = sc(k, w[A]); mid[k] = toMach(wk)[k]; }
+        else mid[k] = st.m[k] + sc(k, w[A]);
+        fin[k] = sc(k, ref[k] || 0);
       }
+      for (const [A, k] of Object.entries(INC)) { if (w[A] == null) continue; mid[k] = st.m[k] + sc(k, w[A]); fin[k] = sc(k, ref[k] || 0); }
       mkSeg(entry, 'ref', st.m, mid); mkSeg(entry, 'ref', st.m, fin);
     } else if (g53) {
       const tgt = { ...st.m };
-      for (const [A, k] of Object.entries(AXU)) if (w[A] != null) tgt[k] = st.abs ? w[A] : st.m[k] + w[A];
+      for (const [A, k] of Object.entries(AXU)) if (w[A] != null) tgt[k] = st.abs ? sc(k, w[A]) : st.m[k] + sc(k, w[A]);
+      for (const [A, k] of Object.entries(INC)) if (w[A] != null) tgt[k] = st.m[k] + sc(k, w[A]);
       mkSeg(entry, 'ref', st.m, tgt);
     } else if (g92) {
       warn(p.line, 'G92 koordináta-beállítás nem szimulált', 'warn');
@@ -368,8 +463,11 @@ export function interpretMill(text, opts = {}) {
     } else if (hasAxis) {
       // cél munkadarab-koordinátában
       const cur = toWork(st.m);
+      if (MT && st.polar) { polarMove(entry, w, p); }
+      else {
       const tw = { ...cur };
-      for (const [A, k] of Object.entries(AXU)) if (w[A] != null) tw[k] = st.abs ? w[A] : cur[k] + w[A];
+      for (const [A, k] of Object.entries(AXU)) if (w[A] != null) tw[k] = st.abs ? sc(k, w[A]) : cur[k] + sc(k, w[A]);
+      for (const [A, k] of Object.entries(INC)) if (w[A] != null) tw[k] = cur[k] + sc(k, w[A]);
       const to = toMach(tw);
       if (st.motion === 0) mkSeg(entry, 'rapid', st.m, to);
       else if (st.motion === 1) mkSeg(entry, 'feed', st.m, to);
@@ -377,6 +475,7 @@ export function interpretMill(text, opts = {}) {
         let cw = st.motion === 2;
         if (w.R == null && w.I == null && w.J == null && w.K == null) warn(p.line, 'Ív R vagy I/J/K nélkül', 'error');
         else mkArc(entry, st.m, to, cw, w.R ?? null, w.I, w.J, w.K, p);
+      }
       }
     } else if ((st.motion === 2 || st.motion === 3) && (w.I != null || w.J != null || w.K != null)) {
       // teljes kör csak I/J/K-val (pl. "G3J-2.69")
@@ -412,7 +511,7 @@ export function interpretMill(text, opts = {}) {
   // a munkadarab nézet a G54-hez rögzített: az A forgáspont a G54 nullpont + (pivotY, pivotZ)
   const off54 = offOf(54);
   const pivot = { x: off54.x, y: off54.y + (kin.pivotY || 0), z: off54.z + (kin.pivotZ || 0) };
-  const toPart = (m) => {
+  const toPartMill = (m) => {
     const a = (m.a - off54.a) * RAD * (kin.aSign || 1), c = (m.c - off54.c) * RAD * (kin.cSign || 1);
     // vissza A körül (X tengely), a forgásponthoz képest
     let x = m.x - pivot.x, y = m.y - pivot.y, z = m.z - pivot.z;
@@ -424,10 +523,26 @@ export function interpretMill(text, opts = {}) {
     const cc = Math.cos(-c), sc = Math.sin(-c);
     return [x * cc - y * sc, x * sc + y * cc, z];
   };
-  const toProg = (m, wcs) => {
-    const b = wcsBase(wcs);
-    const f = k => { const v = common.get(b + k); return v == null ? 0 : v; };
-    return [m.x - f(0), m.y - f(1), m.z - f(2)];
+  // esztergamaró: a munkadarab a főorsó G54 nullpontjához rögzítve, C körül visszaforgatva;
+  // az ellenorsó koordinátarendszerei tükrözve (Z), a darab hosszával eltolva
+  const toPartMT = (m, wcs) => {
+    const sub = wcs != null && isSub(wcs);
+    const f = sub ? offOf(wcs) : off54;
+    const x = m.x - f.x, y = m.y - f.y, z = m.z - f.z;
+    const c = (m.c - f.c) * RAD * cS() * (sub ? -1 : 1);
+    const cc = Math.cos(-c), sn = Math.sin(-c);
+    // gép (x radiális, y) -> munkadarab: visszaforgatás C-vel
+    const px = x * cc - y * sn, py = x * sn + y * cc;
+    return sub ? [px, -py, -(o.mt.subLen || 0) - z] : [px, py, z];
+  };
+  const toPart = MT ? toPartMT : toPartMill;
+  const toProg = (m, wcs) => { const f = offOf(wcs); return [m.x - f.x, m.y - f.y, m.z - f.z]; };
+  // szerszámtengely (gépkoordinátában): a szerszám teste a csúcstól ebbe az irányba nyúlik
+  const toolAxis = (m) => {
+    if (!MT) return { d: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0] };
+    const b = (m.b || 0) * (o.mt.bSign || 1);
+    const be = (o.mt.b0 === 'z' ? b : 90 - b) * RAD;
+    return { d: [Math.sin(be), 0, Math.cos(be)], u: [Math.cos(be), 0, -Math.sin(be)], v: [0, 1, 0] };
   };
   let bounds = { part: null, mach: null, prog: null };
   const grow = (key, q) => {
@@ -436,11 +551,11 @@ export function interpretMill(text, opts = {}) {
     else { b.x0 = Math.min(b.x0, q[0]); b.x1 = Math.max(b.x1, q[0]); b.y0 = Math.min(b.y0, q[1]); b.y1 = Math.max(b.y1, q[1]); b.z0 = Math.min(b.z0, q[2]); b.z1 = Math.max(b.z1, q[2]); }
   };
   for (const e of trace) for (const s of e.segs) {
-    const n = s.type === 'arc' ? Math.max(8, Math.min(96, Math.ceil(Math.abs(s.arc.sweep) / (Math.PI / 24)))) : (rot(s.from, s.to) > 1e-6 ? Math.max(2, Math.ceil(rot(s.from, s.to) / 3)) : 1);
+    const n = s.polar ? Math.max(12, Math.min(240, Math.ceil((s.polar.arc ? Math.abs(s.polar.arc.sweep) * s.polar.arc.rad : s.len) / 2))) : s.type === 'arc' ? Math.max(8, Math.min(96, Math.ceil(Math.abs(s.arc.sweep) / (Math.PI / 24)))) : (rot(s.from, s.to) > 1e-6 ? Math.max(2, Math.ceil(rot(s.from, s.to) / 3)) : 1);
     const pts = [];
     for (let k = 0; k <= n; k++) pts.push(millSegPoint(s, k / n));
     s.pm = pts.map(m => [m.x, m.y, m.z]);
-    s.pp = pts.map(toPart);
+    s.pp = pts.map(q => toPart(q, s.wcs));
     s.pw = pts.map(m => toProg(m, s.wcs));
     const cut = s.type === 'feed' || s.type === 'arc';
     for (let k = 0; k <= n; k++) { if (cut) { grow('part', s.pp[k]); grow('mach', s.pm[k]); grow('prog', s.pw[k]); } }
@@ -464,19 +579,32 @@ export function interpretMill(text, opts = {}) {
     kind: 'mill', trace, warnings, totalTime: total, bounds, lineFirst, alarm, zero,
     initialVars, usedVars: [...usedVars].sort((a, b) => a - b), subsCalled, syncLines: [],
     readsEmpty: [...readsEmpty.entries()].map(([n, r]) => ({ n, ...r })).filter(r => !(r.n >= 1 && r.n <= 33)),
-    externals: [...externals.keys()], segPoint: millSegPoint, parsed, toPart, toProg, offOf,
+    externals: [...externals.keys()], segPoint: millSegPoint, parsed, toPart, toProg, offOf, toolAxis,
+    kinType: MT ? 'millturn' : 'mill', xScale: xs, axes: AX,
   };
 }
 
 // Pont a szegmensen (gépkoordináta)
 export function millSegPoint(s, u) {
   const L = (a, b) => a + (b - a) * u;
+  if (s.polar) {
+    // polárinterpoláció: a homloksíkban egyenes / ív, a gép X (sugár) és C szerint mozog
+    const P = s.polar; let cx, cy;
+    if (P.arc) { const a = P.arc.a0 + P.arc.sweep * u; cx = P.arc.cu + P.arc.rad * Math.cos(a); cy = P.arc.cv + P.arc.rad * Math.sin(a); }
+    else { cx = L(P.f[0], P.t[0]); cy = L(P.f[1], P.t[1]); }
+    const r = Math.hypot(cx, cy);
+    const lc = L(s.from.c, s.to.c) - P.offC;
+    let c = r > 1e-9 ? Math.atan2(-cy, cx) * 180 / Math.PI / P.cs : lc;
+    while (c - lc > 180) c -= 360; while (c - lc < -180) c += 360;
+    return { x: r + P.offX, y: L(s.from.y, s.to.y), z: L(s.from.z, s.to.z), a: L(s.from.a || 0, s.to.a || 0), b: L(s.from.b || 0, s.to.b || 0), c: c + P.offC };
+  }
   if (s.type === 'arc') {
     const A = s.arc; const ang = A.a0 + A.sweep * u;
-    const p = { x: L(s.from.x, s.to.x), y: L(s.from.y, s.to.y), z: L(s.from.z, s.to.z), a: L(s.from.a, s.to.a), c: L(s.from.c, s.to.c) };
+    const p = lerpAll(s, u);
     p[A.u] = A.cu + A.rad * Math.cos(ang); p[A.v] = A.cv + A.rad * Math.sin(ang);
     p[A.h] = s.from[A.h] + A.dh * u;
     return p;
   }
-  return { x: L(s.from.x, s.to.x), y: L(s.from.y, s.to.y), z: L(s.from.z, s.to.z), a: L(s.from.a, s.to.a), c: L(s.from.c, s.to.c) };
+  return lerpAll(s, u);
 }
+function lerpAll(s, u) { const r = {}; for (const k in s.from) r[k] = s.from[k] + ((s.to[k] ?? s.from[k]) - s.from[k]) * u; return r; }
