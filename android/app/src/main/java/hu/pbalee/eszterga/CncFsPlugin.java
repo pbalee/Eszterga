@@ -199,6 +199,10 @@ public class CncFsPlugin extends Plugin {
     public void pickFolder(PluginCall call) {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         i.addFlags(RW | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        String initial = call.getString("initial");
+        if (initial != null && !initial.isEmpty() && android.os.Build.VERSION.SDK_INT >= 26) {
+            try { i.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, Uri.parse(initial)); } catch (Exception e) { /* */ }
+        }
         startActivityForResult(call, i, "pickFolderResult");
     }
 

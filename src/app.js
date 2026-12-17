@@ -20,7 +20,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.5.1';
+const VERSION = '0.5.2';
 
 class App {
   constructor() {
@@ -855,7 +855,8 @@ class App {
     for (const mm of String(text || '').matchAll(/^[ \t]*%?[ \t]*(?:<\s*O?0*(\d+)[^>]*>|[O:]0*(\d+))/gim)) s.add(parseInt(mm[1] ?? mm[2], 10));
     return s;
   }
-  subDirsOf(m) { return (m.subDirs || []).filter(d => d && d.id); }
+  // alprogram-mappák: kétrevolveres gépen oldalanként (BAL / JOBB), egyébként közös
+  subDirsOf(m, side) { return (m.subDirs || []).filter(d => d && d.id && (!side || !d.side || d.side === side)); }
   // keresés a mappákban, az alprogramok által hívottakat is (legfeljebb 6 szint)
   async resolveSubsFor(d, side, text, fresh) {
     const m = this.machine();
@@ -867,7 +868,10 @@ class App {
       want = want.filter(n => !seen.has(n)); want.forEach(n => seen.add(n));
       const need = want.filter(n => !local.has(n) && !(d.manualSubs && d.manualSubs.has(n)) && !d.subs.has(n));
       if (need.length && this.platform.resolveSubs) {
-        const got = await this.platform.resolveSubs(d.ref, need, { machine: m.id, side: this.libSide(side), dirs: this.subDirsOf(m) }).catch(() => new Map());
+        const got = await this.platform.resolveSubs(d.ref, need, { machine: m.id, side: this.libSide(side), dirs: this.subDirsOf(m, side), trees: this.settings.accessTrees || [] }).catch(() => new Map());
+        if (this.platform.kind === 'android' && (this.platform.lastSearch || []).some(x => x.noAccess) && need.some(n => !got.has(n)) && !this._askedTree) {
+          this._askedTree = true; setTimeout(() => this.askTreeAccess(side), 400);
+        }
         for (const [n, v] of got) d.subs.set(n, typeof v === 'string' ? { text: v, label: 'a főprogram mappája' } : v);
       }
       const next = [];
@@ -875,6 +879,25 @@ class App {
       want = next;
     }
     d.subCalls = seen;
+  }
+  // Android: tallózott programnál a mappához külön engedély kell – egyszer, egy felsőbb mappára
+  async askTreeAccess(side) {
+    const d = this.docs[side];
+    const miss = [...(d.subCalls || [])].filter(n => !d.manualSubs.has(n) && !(d.subs && d.subs.has(n)) && !this.inFileNums(this.docText(d)).has(n));
+    if (!miss.length) return;
+    const ok = await this.confirm('Alprogramok – mappa-engedély',
+      `A(z) <b>${esc(d.name || 'program')}</b> alprogramokat hív (${miss.map(n => 'O' + String(n).padStart(4, '0')).join(', ')}), de a tallózással megnyitott fájl mappáját az Android csak külön engedéllyel adja ki.<br><br>Válassz egy <b>felsőbb mappát</b> (pl. azt, amelyikben a gépek könyvtárai vannak) – ezt <b>egyszer</b> kell megadni, utána minden onnan megnyitott programnál a saját mappájában (BAL / JOBB) keresi az alprogramokat.`);
+    if (ok) await this.addAccessTree(side);
+  }
+  async addAccessTree(side) {
+    const d = this.docs[side];
+    const x = this.platform.grantTree ? await this.platform.grantTree(d.ref && d.ref.uri) : null;
+    if (!x) return false;
+    const S = this.settings; S.accessTrees = (S.accessTrees || []).filter(t => t.id !== x.id).concat([x]); this.saveSettings();
+    for (const sd of this.activeSides()) { this.docs[sd].subs = null; await this.recalc(sd, true); }
+    const miss = [...(d.subCalls || [])].filter(n => !d.manualSubs.has(n) && !(d.subs && d.subs.has(n)) && !this.inFileNums(this.docText(d)).has(n));
+    this.status(miss.length ? `Engedély megadva (${x.label}), de még hiányzik: ${miss.map(n => 'O' + String(n).padStart(4, '0')).join(', ')} – a főprogram ezen a mappán belül van?` : `Engedély megadva (${x.label}) – az alprogramok megvannak.`);
+    return true;
   }
   // fülhöz tartozó kézi alprogramok megjegyzése (főprogramonként, a beállításokban)
   subMemKey(d) { const r = d.ref; return r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path)) || (d.name ? 'név:' + d.name : null); }
@@ -945,8 +968,11 @@ class App {
           <button type="button" data-load="${n}" title="Fájl kiválasztása ehhez a számhoz">${man || fnd ? 'Csere…' : 'Betöltés…'}</button>
           ${man ? `<button type="button" data-del="${n}" title="Kézi betöltés törlése">✕</button>` : ''}</td></tr>`;
       };
-      const dirs = this.subDirsOf(m);
+      const dirs = this.subDirsOf(m, side); const allDirs = this.subDirsOf(m);
+      const noAcc = this.platform.kind === 'android' && (this.platform.lastSearch || []).some(x => x.noAccess);
+      const trees = this.settings.accessTrees || [];
       dlg.querySelector('#spBody').innerHTML = `
+        ${noAcc ? `<div class="sp-diag"><b>A főprogram mappája nem elérhető</b> – tallózással nyitottad meg, ehhez az Android külön engedélyt kér.<br><button type="button" id="spGrant">📂 Mappa-engedély megadása…</button><p class="hint">Válassz egy felsőbb mappát (pl. ahol a gépek könyvtárai vannak). Egyszer kell, utána minden innen megnyitott program a saját mappájában (BAL / JOBB) keresi az alprogramjait.</p></div>` : ''}`+`
         ${called.length || extra.length ? `<table class="sp-tab">${called.map(n => row(n, true)).join('')}${extra.map(n => row(n, false)).join('')}</table>` : '<p class="hint">A program nem hív alprogramot (M98 P… / G65 P…).</p>'}
         <div class="sp-drop" id="spDrop">Ide húzhatod az alprogram-fájlokat (többet is) – a fájlban lévő O-szám szerint kerülnek a helyükre.</div>
         ${(() => {
@@ -961,8 +987,9 @@ class App {
           <li>ugyanebben a fájlban (O… / M99)</li>
           <li>a főprogram mappája${this.platform.kind === 'android' ? ' (ha a CNC-Editor könyvtárból nyitottad meg)' : ''}</li>
           <li>a gép könyvtára (CNC-Editor/${esc(m.id)}/…)</li>
-          ${dirs.map((x, i) => `<li>${esc(x.label)} <button type="button" data-rmdir="${i}" title="Eltávolítás">✕</button></li>`).join('')}
+          ${dirs.map(x => `<li>${esc(x.label)}${x.side ? ` <i>(${x.side === 'R' ? 'jobb' : 'bal'} oldal)</i>` : ''} <button type="button" data-rmdir="${allDirs.indexOf(x)}" title="Eltávolítás">✕</button></li>`).join('')}
         </ol>
+        ${trees.length ? `<p class="hint">Engedélyezett tárhely-mappák (Android): ${trees.map((t, i) => `${esc(t.label)} <button type="button" data-rmtree="${i}" title="Eltávolítás">✕</button>`).join(' · ')}</p>` : ''}
         ${this.platform.pickSubFolder ? '<button type="button" id="spAddDir">＋ Alprogram-mappa hozzáadása…</button>' : '<p class="hint">Böngészőben mappát nem lehet megadni – használd a „Több fájl betöltése…” gombot.</p>'}
         <p class="hint">A kézzel betöltött alprogramokat főprogramonként megjegyzi: legközelebb a főprogram megnyitásakor magától újra betölti őket (ha a fájl még megvan).</p>`;
       const B = dlg.querySelector('#spBody');
@@ -974,10 +1001,14 @@ class App {
       });
       B.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const n = +b.dataset.del; d.manualSubs.delete(n); d.manualInfo.delete(n); this.rememberSubs(d); await this.recalc(side, true); render(); });
       B.querySelectorAll('[data-rmdir]').forEach(b => b.onclick = async () => { m.subDirs = this.subDirsOf(m).filter((_, i) => i !== +b.dataset.rmdir); this.saveSettings(); d.subs = null; await this.recalc(side, true); render(); });
+      const gr = B.querySelector('#spGrant');
+      if (gr) gr.onclick = async () => { if (await this.addAccessTree(side)) render(); };
+      B.querySelectorAll('[data-rmtree]').forEach(b => b.onclick = async () => { this.settings.accessTrees = (this.settings.accessTrees || []).filter((_, i) => i !== +b.dataset.rmtree); this.saveSettings(); d.subs = null; await this.recalc(side, true); render(); });
       const add = B.querySelector('#spAddDir');
       if (add) add.onclick = async () => {
-        const x = await this.platform.pickSubFolder(); if (!x) return;
-        m.subDirs = this.subDirsOf(m).filter(q => q.id !== x.id).concat([x]); this.saveSettings();
+        const x = await this.platform.pickSubFolder(d.ref && d.ref.uri); if (!x) return;
+        if (m.sides === 'dual') x.side = side;
+        m.subDirs = this.subDirsOf(m).filter(q => !(q.id === x.id && q.side === x.side)).concat([x]); this.saveSettings();
         await this.recalc(side, true); render();
       };
       const dz = B.querySelector('#spDrop');

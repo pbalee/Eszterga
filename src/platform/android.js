@@ -77,10 +77,32 @@ export class AndroidPlatform {
     return { type: 'tree', tree: this.tree, path, dir: this.libPath(machine, side), name };
   }
   // alprogramok: 1) a főprogram mappája (ha a könyvtárból nyílt), 2) a gép könyvtára, 3) a kiválasztott alprogram-mappák
+  // tallózással megnyitott fájl (content://…/document/primary:Mappa/Al/O0001) mappája egy engedélyezett fán belül
+  folderInTree(uri, trees) {
+    const m = /\/document\/([^/?#]+)/.exec(uri || ''); if (!m) return null;
+    const docId = decodeURIComponent(m[1]);
+    const host = (/^content:\/\/([^/]+)/.exec(uri) || [])[1];
+    for (const t of trees) {
+      const tm = /^content:\/\/([^/]+)\/tree\/([^/?#]+)/.exec(t || ''); if (!tm || tm[1] !== host) continue;
+      const treeId = decodeURIComponent(tm[2]);
+      let rel = null;
+      if (docId.startsWith(treeId + '/')) rel = docId.slice(treeId.length + 1);
+      else if (treeId.endsWith(':') && docId.startsWith(treeId)) rel = docId.slice(treeId.length);
+      if (rel == null) continue;
+      const i = rel.lastIndexOf('/');
+      return { tree: t, dir: i >= 0 ? rel.slice(0, i) : '' };
+    }
+    return null;
+  }
   async resolveSubs(ref, nums, opt = {}) {
     const out = new Map(); let rest = [...nums]; this.lastSearch = [];
     const dirs = [];
     if (ref && ref.type === 'tree') dirs.push({ tree: ref.tree, dir: ref.dir, label: 'a főprogram mappája' });
+    if (ref && ref.type === 'uri') {
+      const f = this.folderInTree(ref.uri, [...(opt.trees || []).map(t => t.id), this.tree].filter(Boolean));
+      if (f) dirs.push({ ...f, label: 'a főprogram mappája' });
+      else this.lastSearch.push({ label: 'a főprogram mappája', dir: 'nincs engedély a mappához', files: 0, noAccess: true });
+    }
     if (this.tree && opt.machine) dirs.push({ tree: this.tree, dir: this.libPath(opt.machine, opt.side || 'P'), label: 'a gép könyvtára' });
     for (const d of opt.dirs || []) if (d && d.id) dirs.push({ tree: d.id, dir: '', label: d.label || 'alprogram-mappa' });
     const seen = new Set();
@@ -105,7 +127,9 @@ export class AndroidPlatform {
     }
     return out;
   }
-  async pickSubFolder() { const r = await this.fs.pickFolder(); return r && r.uri ? { id: r.uri, label: r.name || 'alprogram-mappa' } : null; }
+  async pickSubFolder(initial) { const r = await this.fs.pickFolder(initial ? { initial } : {}); return r && r.uri ? { id: r.uri, label: r.name || 'alprogram-mappa' } : null; }
+  // tárhely-engedély egy felsőbb mappára: utána a tallózott programok mappája is elérhető
+  async grantTree(initial) { return this.pickSubFolder(initial); }
   async openPrograms() {
     const r = await this.fs.pickFiles();
     return ((r && r.files) || []).map(f => ({ name: f.name, text: f.text, ref: { type: 'uri', uri: f.uri, name: f.name } }));
