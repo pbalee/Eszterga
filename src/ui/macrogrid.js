@@ -80,7 +80,7 @@ export class MacroGrid {
   info() {
     const d = this.app.docs[this.side];
     const texts = [this.app.docText(d)];
-    for (const t of (d.subs || new Map()).values()) texts.push(t);
+    for (const t of (d.subs || new Map()).values()) texts.push(typeof t === 'string' ? t : (t && t.text) || '');
     for (const t of (d.manualSubs || new Map()).values()) texts.push(t);
     return macroInfo(texts);
   }

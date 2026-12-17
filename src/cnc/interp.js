@@ -1,7 +1,7 @@
 // Fanuc jellegű esztergaprogram értelmező (G kódrendszer A)
 // Koordináták belül: r = sugár (X/2), z. A kijelzés mindig átmérőben.
 import { parseProgram } from './parse.js';
-import { evalExpr } from './expr.js';
+import { evalExpr, exprToString } from './expr.js';
 
 export const DEFAULTS = {
   rapid: 20000,          // gyorsjárat mm/perc
@@ -447,7 +447,13 @@ export function interpret(text, opts = {}) {
     trace.push(entry);
 
     if (m98) {
+      const pw = p.words.find(x => x.a === 'P');
+      const pTxt = pw ? exprToString(pw.e) : '';
       let P = Math.round(w.P ?? -1), L = Math.round(w.L ?? 1);
+      if (w.P == null) {
+        warn(p.line, pw ? `M98 P${pTxt}: a változó üres – nincs alprogramszám (kihagyva)` : 'M98 P nélkül – kihagyva', 'warn');
+        entry.warn = 'M98: üres alprogramszám';
+      } else {
       if (P > 9999) { const rep = Math.floor(P / 10000); P = P % 10000; if (rep > 0) L = rep; }
       const sub = findSub(P);
       if (!sub) {
@@ -461,6 +467,7 @@ export function interpret(text, opts = {}) {
         for (let k = 1; k < Math.min(L, 999); k++) callStack.push({ lines: sub.lines, pc: sub.pc, prog: sub.prog, localDepth: vars.localStack.length, callLine: cl });
         entry.subCall = P;
         lines = sub.lines; pc = sub.pc; prog = sub.prog;
+      }
       }
     } else if (m99) {
       if (callStack.length) {
