@@ -6,7 +6,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.4.4**
+Jelenlegi verzió: **0.4.5**
 
 ---
 
@@ -111,8 +111,8 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 
 1. **Üzemmód**: az eszköztár bal szélén válassz: **Eszterga | Marás | Eszt.-marás**.
 2. **Gép**: a Gép mezőbe írd be a gép nevét (vagy válassz a ▾ listából). Új név = új gép a mostani beállításokkal.
-3. **Program megnyitása**: 📂 **Bal** / 📂 **Jobb** (esztergán), 📂 **Megnyitás** (marón), vagy 🗂 **Könyvtár**. Példa: ☰ → **Példa betöltése** (kitalált esztergaprogram).
-4. **Esztergán első futtatáskor** a program kéri a bal és jobb **referenciapontot** (G28) – gépenként egyszer kell megadni.
+3. **Program megnyitása**: 📂 **Bal** / 📂 **Jobb** (esztergán), 📂 **Megnyitás** (marón és esztergamarón), 🗂 **Könyvtár**, vagy asztali gépen egyszerűen **húzd be a fájlt** az ablakba (új fülön nyílik). Példa: ☰ → **Példa betöltése** (kitalált program – esztergán kétrevolveres, esztergamarón B/C tengelyes).
+4. **Esztergán első futtatáskor** a program kéri a bal és jobb **referenciapontot** (G28) – gépenként egyszer kell megadni. Esztergamarón a ⚙ Beállításokban érdemes megadni a **kivitelt** (vízszintes / függőleges) és a **nyersdarabot** (Ø × hossz).
 5. **Lejátszás**: ▶ (F5), léptetés ◀▏ ▕▶ (F10), csúszka, sebesség.
 6. **Makrók**: a **#** gombbal nyílik a makró táblázat – a futás előtt itt add meg a programnak szükséges értékeket (a piros sorok hiányoznak).
 
@@ -122,7 +122,7 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 
 ```
 ┌ Eszköztár ─────────────────────────────────────────────────────────────────────┐
-│ ☰ [Eszterga|Marás] Gép [név ▾] [Két revolver] 📂Bal 📂Jobb 🗂     Kód Szim 🎨 ⚙ │
+│ ☰ [Eszterga|Marás|Eszt.-marás] Gép [név ▾] [Két revolver] 📂 🗂   Kód Szim 🎨 ⚙ │
 ├ Bal kód ─────────────────┬ Szimuláció ──────────────────────┬ Jobb kód ──────────┤
 │ név [gép] 📂💾⤓ fx # O+ ⇄ ✕ │ pálya, szerszám, doboz     ℹ 📏 ⌖ │ (ugyanaz)          │
 │ fülek: O1000 | O1000 ＋   │                            ⤢ ＋ － │                    │
@@ -144,6 +144,8 @@ Kódpanel fejléc gombjai:
 | O+ | alprogram kézi betöltése |
 | ⇄ | összehasonlítás egy másik nyitott programmal |
 | ✕ | a fül bezárása |
+
+Marón és esztergamarón egy kódpanel van (a felső fej és az alsó revolver programja egy fájlban, G109 L1 / L2), a szimuláció 3D nézet: felül / elöl / oldal / 3D gombok, és **Munkadarab / Program / Gép** koordináta-választó a lejátszó mellett.
 
 Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BAL / JOBB** gombbal váltasz a két program között. Fekvő tájolásban egymás mellé kerülnek. A **Kód** / **Szim** gombbal bármelyik elrejthető.
 
@@ -221,7 +223,7 @@ Még nem szimulált: G74–G76 / G274–G276 ciklusok, fúróciklusok (G83–G89
 - Keresés, csoportok (használt / hiányzó / helyi / közös / tartós / rendszer), rendezés, Enter / ↑↓ léptetés.
 - **Beillesztés Excelből** (szám · érték · név cellák), mentés / betöltés **CSV**-be, **profilok** (pl. alkatrészenként).
 
-### Szerszámtábla (marógép)
+### Szerszámtábla (marógép, esztergamaró)
 
 A makró táblázat **Szerszámtábla** fülén: **T · név · hossz · átmérő · csúcs alak · R / szög · kinyúlás**. A programban használt szerszámokat magától felveszi.
 
@@ -250,8 +252,8 @@ Nem frissül folyamatosan: más sorra kattintva magától, lépés után a ⟳ g
 
 A szimuláció jobb oldali gombjai:
 - **ℹ Info**: pályaszakasz érintése → technológia az adott pontban, a kódban a sor kijelölve.
-- **📏 Mérés**: két pont távolsága, ΔX Ø / ΔZ (marón ΔX ΔY ΔZ), szög. A végpontokra és a **munkadarab nullpontjára** ugrik.
-- **⌖ Nullponthoz**: egy pont koordinátája a G54 nullponthoz képest (marón sugár és szög is).
+- **📏 Mérés**: két pont távolsága, ΔX Ø / ΔZ (marón ΔX ΔY ΔZ, esztergamarón az átmérőkkel is), szög. A végpontokra és a **munkadarab nullpontjára** ugrik.
+- **⌖ Nullponthoz**: egy pont koordinátája a G54 nullponthoz képest (marón sugár és szög, esztergamarón az átmérő is).
 - **Esc** kilép a mérésből, vissza info módba.
 
 ### Összehasonlítás
@@ -284,12 +286,16 @@ Minden szín egyenként is állítható: ⚙ Beállítások → **Színek** (kó
 
 ⚙ Beállítások → **Gép**:
 
-| | Eszterga | Marógép |
-|---|---|---|
-| Típus | egy vagy két revolver (bal / jobb) | Fanuc vagy Mazak EIA vezérlés |
-| Referenciapont | bal / jobb G28 (munkadarab-koordinátában, X átmérőben) | G28 és G30 P2 (gépkoordinátában) |
-| Szimuláció | gyorsjárat, szerszámcsere ideje, szinkron M-kód tartomány, G2/G3 irány oldalanként | gyorsjárat, forgó tengely gyorsjárat, szerszámcsere ideje |
-| Egyéb | – | A tengely forgáspontja és A/C forgásirány (munkadarab nézethez), szerszámtábla változói |
+| | Eszterga | Marógép | Esztergamaró |
+|---|---|---|---|
+| Típus | egy vagy két revolver (bal / jobb) | Fanuc vagy Mazak EIA vezérlés | vízszintes vagy függőleges kivitel; Mazak EIA vagy Fanuc |
+| Referenciapont | bal / jobb G28 (munkadarab-koordinátában, X átmérőben) | G28 és G30 P2 (gépkoordinátában) | G28 és G30 P2; G53 nullpont (szerszámcsere-hely) a G54-hez képest – felső fej és alsó revolver |
+| Kódok | szinkron M-kód tartomány | – | marómód / esztergamód M-kódjai (alap: M200, M300 / M202, M302), fő- / ellenorsó (M901 / M902), szinkron (M950–M999), W = ellenorsó tengely |
+| Tengelyek | G2/G3 irány oldalanként | A tengely forgáspontja, A/C forgásirány | X átmérő / sugár, B0 iránya, B és C forgásirány, G2/G3 csere |
+| Darab | – | – | nyersdarab (Ø × hossz, homlok Z), ellenorsó koordinátarendszerei, kész darab hossza (0 = a leszúrásból) |
+| Szimuláció | gyorsjárat, szerszámcsere ideje | gyorsjárat, forgó tengely gyorsjárat, szerszámcsere ideje, szerszámtábla változói | ugyanaz, mint a marógépnél, + fordulatkorlát |
+
+Gyári gépek: *Eszterga 1*, *Eszterga 2*, *Maró Fanuc*, *Maró EIA*, *Esztergamaró*, *Függőleges esztergamaró* – mind átnevezhető, a beállításaik szabadon módosíthatók.
 
 Új gép: a Gép mezőbe írt új névvel (átveszi a mostani gép beállításait), vagy a Beállításokban az **Új** gombbal. Törlés: Beállítások → **Töröl** (a programfájlok megmaradnak).
 
@@ -329,6 +335,7 @@ CNC-Editor/
 | Húzás | mozgatás (marón ↻ módban: forgatás) |
 | Jobb gomb vagy Shift+húzás | forgatás (3D) |
 | Dupla koppintás a pályán | illesztés |
+| Fájl behúzása az ablakba | megnyitás új fülön (asztali) |
 | F12 | fejlesztői eszközök (asztali) |
 
 ---
@@ -340,8 +347,10 @@ Nem teljes CAM-szimulátor: anyagleválasztást és ütközésvizsgálatot nem v
 Még nem szimulált (a kódban figyelmeztetéssel jelölve):
 - esztergán a G70–G76 és G90/G92/G94 ciklusok,
 - marón a G73–G89 fúróciklusok és a döntött sík / TCP (G68.2, G43.4),
-- esztergamarón a G74–G76 ciklusok, G83–G89 fúróciklusok, G7.1 hengerpalást-interpoláció (a G71/G271 nagyolás egyszerűsítve, fogásonként),
+- esztergamarón a G74–G76 ciklusok, G83–G89 fúróciklusok, G7.1 hengerpalást-interpoláció, TCP; a G71/G72 (G271/G272) nagyolás egyszerűsítve, fogásonként; a darabátadás (az ellenorsó W mozgása) csak időt ad,
 - a G41/G42 sugárkorrekció (a programozott kontúr látszik).
+
+Esztergamarón a G53 mozgások (szerszámcsere-hely) helye a beállításokban megadott G53 nullponttól függ – ha a program nem adja meg a nullpont-eltolást, ezek a szürke pontozott vonalak csak tájékoztató jellegűek; a megmunkálás helye ettől független.
 
 A marógép munkadarab nézete az A tengely forgáspontját a beállításokból veszi – ha nincs megadva, a döntött (A≠0) műveletek helye csak közelítő; a **Program (G54…)** nézet ilyenkor is hű.
 
