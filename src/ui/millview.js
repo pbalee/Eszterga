@@ -4,13 +4,25 @@ import { millSegPoint } from '../cnc/mill.js';
 
 const PRESETS = {
   top: { yaw: 0, pitch: 0, name: 'Felülnézet (XY)' },
+  bottom: { yaw: 0, pitch: -180, name: 'Alulnézet' },
   front: { yaw: 0, pitch: -90, name: 'Elölnézet (XZ)' },
-  side: { yaw: -90, pitch: -90, name: 'Oldalnézet (YZ)' },
-  iso: { yaw: -35, pitch: -62, name: '3D' },
+  back: { yaw: 180, pitch: -90, name: 'Hátulnézet' },
+  side: { yaw: -90, pitch: -90, name: 'Jobb oldalnézet (YZ)' },
+  left: { yaw: 90, pitch: -90, name: 'Bal oldalnézet' },
+  iso: { yaw: -35, pitch: -62, name: '3D – jobbról elölről' },
+  isoFL: { yaw: 35, pitch: -62, name: '3D – balról elölről' },
+  isoBR: { yaw: -145, pitch: -62, name: '3D – jobbról hátulról' },
+  isoBL: { yaw: 145, pitch: -62, name: '3D – balról hátulról' },
 };
 const D2R = Math.PI / 180;
 // esztergamarón a nézetek neve (Z vízszintes)
-const MT_NAMES = { top: 'Felülről (Z–Y)', front: 'Elölnézet (Z–X, esztergarajz)', side: 'Homlok felől (X–Y)', iso: '3D' };
+const MT_NAMES = { top: 'Felülről (Z–Y)', bottom: 'Alulról', front: 'Esztergarajz (Z–X, elölről)', back: 'Hátulról', side: 'Homlok felől (X–Y)', left: 'Tokmány felől', iso: '3D – homlok felől', isoFL: '3D – tokmány felől', isoBR: '3D – homlok felől, hátulról', isoBL: '3D – tokmány felől, hátulról' };
+// gombfeliratok (vízszintes esztergamaró / egyéb)
+export const VIEW_LABELS = {
+  mt: { top: 'Felül', bottom: 'Alul', front: 'Eszterga', back: 'Hátul', side: 'Homlok', left: 'Tokmány', iso: '↗ izo', isoFL: '↖ izo', isoBR: '↘ izo', isoBL: '↙ izo' },
+  std: { top: 'Felül', bottom: 'Alul', front: 'Elöl', back: 'Hátul', side: 'Jobb', left: 'Bal', iso: '↗ izo', isoFL: '↖ izo', isoBR: '↘ izo', isoBL: '↙ izo' },
+};
+export { MT_NAMES };
 const f3 = v => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3);
 
 export class MillView {
@@ -33,7 +45,7 @@ export class MillView {
   // esztergamarón a Z vízszintes (jobbra), az X felfelé: a nézet tengelyei (Z, -Y, X)
   get mt() { const r = this.res; return !!(r && r.kinType === 'millturn') || this.app.machine().kinType === 'millturn'; }
   // vízszintes esztergamarón a Z jobbra mutat; függőlegesen (Z felfelé) marad a megszokott maró nézet
-  get mtH() { const m = this.app.machine(); return this.mt && !(m.mt && m.mt.orient === 'v'); }
+  get mtH() { const m = this.app.machine(); return m.kinType === 'millturn' && !(m.mt && m.mt.orient === 'v'); }
   vmap(p) { return this.mtH ? [p[2], -p[1], p[0]] : p; }
   vunmap(q) { return this.mtH ? [q[2], -q[1], q[0]] : q; }
   setPreset(p) {

@@ -5,7 +5,7 @@ import { NcEditor } from './ui/editor.js';
 import { SimView, fmt } from './ui/simview.js';
 import { THEMES, THEME_GROUPS, COLOR_LABELS, COLOR_GROUPS, defaultSettings, defaultMachine, defaultMillMachine, defaultMillTurnMachine, applyThemeCss, resolveTheme } from './ui/themes.js';
 import { interpretMill } from './cnc/mill.js';
-import { MillView, MILL_PRESETS, tipLength } from './ui/millview.js';
+import { MillView, MILL_PRESETS, tipLength, VIEW_LABELS, MT_NAMES } from './ui/millview.js';
 import { MacroGrid } from './ui/macrogrid.js';
 import { createPlatform } from './platform/index.js';
 import { SAMPLES } from './samples.gen.js';
@@ -19,7 +19,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.4.5';
+const VERSION = '0.4.6';
 
 class App {
   constructor() {
@@ -305,7 +305,13 @@ class App {
   visibleViews() { if (this.isMill()) return [this.mview]; return $('#wrapB').classList.contains('hidden') ? [this.views[0]] : this.views; }
   updateMillPresetUi() {
     const v = this.settings.view;
-    document.querySelectorAll('#millPreset button').forEach(b => b.classList.toggle('on', this.mview && b.dataset.p === this.mview.preset));
+    const mm = this.machine(); const mtH = mm.kinType === 'millturn' && !(mm.mt && mm.mt.orient === 'v');
+    document.querySelectorAll('#millPreset button[data-p]').forEach(b => {
+      b.classList.toggle('on', this.mview && b.dataset.p === this.mview.preset);
+      b.textContent = VIEW_LABELS[mtH ? 'mt' : 'std'][b.dataset.p] || b.textContent;
+      b.title = (mtH ? MT_NAMES[b.dataset.p] : MILL_PRESETS[b.dataset.p]?.name) || '';
+    });
+    $('#millPreset').classList.toggle('closed', !!v.viewPadClosed);
     const fs = $('#millFrame'); if (fs) fs.value = v.millFrame || 'part';
     const ob = $('#btnOrbit'); if (ob && this.mview) ob.classList.toggle('on', !!this.mview.orbit);
   }
@@ -338,7 +344,8 @@ class App {
     $('#btnToggleCode').onclick = () => { const v = this.settings.view; v.hideCode = !v.hideCode; if (v.hideCode) v.hideSim = false; this.applyLayout(); this.saveSettings(); };
     document.querySelectorAll('.tabsw button').forEach(b => b.onclick = () => { this.settings.view.codeTab = b.dataset.tab; this.applyLayout(); });
     document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => this.setMode(b.dataset.mode));
-    document.querySelectorAll('#millPreset button').forEach(b => b.onclick = () => { this.mview.setPreset(b.dataset.p); this.updateMillPresetUi(); });
+    document.querySelectorAll('#millPreset button[data-p]').forEach(b => b.onclick = () => { this.mview.setPreset(b.dataset.p); this.updateMillPresetUi(); });
+    $('#vpToggle').onclick = () => { this.settings.view.viewPadClosed = !this.settings.view.viewPadClosed; this.updateMillPresetUi(); this.saveSettings(); };
     $('#millFrame').onchange = e => { this.settings.view.millFrame = e.target.value; this.mview.clearOverlays(); this.mview.fit(); this.saveSettings(); };
     $('#btnOrbit').onclick = () => { this.mview.orbit = !this.mview.orbit; this.updateMillPresetUi(); this.status(this.mview.orbit ? 'Forgatás: húzással forgatod a nézetet (Shift+húzás: mozgatás).' : 'Mozgatás: húzással mozgatod a nézetet (jobb gomb vagy Shift+húzás: forgatás).'); };
     $('#btnFit').onclick = () => this.visibleViews().forEach(v => v.fit());

@@ -97,15 +97,18 @@
       <button id="btnZoomIn" title="Nagyítás">＋</button>
       <button id="btnZoomOut" title="Kicsinyítés">－</button>
       <button id="btnLayout" class="lathe-only" title="Osztott / közös nézet">◫</button>
-      <div class="seg mill-only" id="millPreset">
-        <button data-p="top" title="Felülnézet (XY)">⊤</button>
-        <button data-p="front" title="Elölnézet (XZ)">⊏</button>
-        <button data-p="side" title="Oldalnézet (YZ)">⊐</button>
-        <button data-p="iso" title="3D nézet">⬚</button>
-      </div>
       <button id="btnOrbit" class="mill-only" title="Húzás: forgatás / mozgatás">↻</button>
       <button id="btnFuture" class="on" title="Hátralévő pálya halványan">◌</button>
       <button id="btnLabels" class="on" title="Feliratok, technológia doboz">🏷</button>
+    </div>
+    <div class="viewpad mill-only" id="millPreset">
+      <button type="button" class="vp-head" id="vpToggle" title="Nézetek mutatása / elrejtése">Nézet ▾</button>
+      <div class="vp-grid">
+        <span></span><button data-p="top">Felül</button><span></span><span></span>
+        <button data-p="left">Bal</button><button data-p="front">Elöl</button><button data-p="side">Jobb</button><button data-p="back">Hátul</button>
+        <span></span><button data-p="bottom">Alul</button><span></span><span></span>
+        <button data-p="isoFL">↖ izo</button><button data-p="iso">↗ izo</button><button data-p="isoBL">↙ izo</button><button data-p="isoBR">↘ izo</button>
+      </div>
     </div>
     <div class="sim-bar">
       <button id="btnStart" title="Elejére">⏮</button>
