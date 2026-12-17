@@ -339,3 +339,15 @@ table.mg td input:disabled { opacity: .35; }
 .cmpview .cmp-ed[data-s=b] .cm-line.cmp-ins { background: rgba(76, 175, 80, .22); }
 .cmpview .cmp-mark { background: rgba(255, 152, 0, .55); border-radius: 2px; }
 .cmpview .cmp-spacer { background: repeating-linear-gradient(135deg, rgba(128,128,128,.14) 0 6px, transparent 6px 12px); }
+
+/* ---------- Alprogramok panel ---------- */
+table.sp-tab { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+table.sp-tab td { padding: 4px 6px; border-bottom: 1px solid var(--c-uiBorder); vertical-align: middle; }
+table.sp-tab tr.ok td:nth-child(2) { color: #43a047; }
+table.sp-tab tr.bad td:nth-child(2) { color: #e53935; font-weight: 600; }
+table.sp-tab td.sp-act { text-align: right; white-space: nowrap; }
+table.sp-tab td.sp-act button, .sp-dirs button, #spAddDir { margin-left: 4px; padding: 2px 8px; border: 1px solid var(--c-uiBorder); background: var(--c-uiBg); border-radius: 3px; }
+.sp-drop { border: 2px dashed var(--c-uiBorder); border-radius: 6px; padding: 12px; text-align: center; opacity: .8; margin: 6px 0 10px; }
+.sp-drop.over { border-color: var(--c-uiAccent); background: rgba(128,128,128,.12); opacity: 1; }
+.sp-dirs { margin: 4px 0 8px 18px; padding: 0; }
+.sp-dirs li { margin: 2px 0; word-break: break-all; }

@@ -8,6 +8,7 @@ import { interpretMill } from './cnc/mill.js';
 import { MillView, MILL_PRESETS, tipLength, VIEW_LABELS, MT_NAMES } from './ui/millview.js';
 import { MacroGrid } from './ui/macrogrid.js';
 import { createPlatform } from './platform/index.js';
+import { progNumOf } from './platform/common.js';
 import { SAMPLES } from './samples.gen.js';
 import { diffLines, inlineDiff } from './ui/diff.js';
 import { CompareView } from './ui/cmpview.js';
@@ -19,7 +20,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.4.10';
+const VERSION = '0.5.0';
 
 class App {
   constructor() {
@@ -75,7 +76,7 @@ class App {
 
   // ---------- Dokumentumok / fülek ----------
   newDoc(side) {
-    return { id: UID++, side, name: null, ref: null, loaded: false, dirty: false, res: null, editor: this.editors[side], subs: null, manualSubs: new Map(), state: null };
+    return { id: UID++, side, name: null, ref: null, loaded: false, dirty: false, res: null, editor: this.editors[side], subs: null, manualSubs: new Map(), manualInfo: new Map(), state: null };
   }
   docText(d) {
     if (d === this.docs[d.side]) return d.editor.getText();
@@ -127,7 +128,7 @@ class App {
       (tabs[s] || []).forEach((d, i) => {
         if (!d.loaded && !d.dirty) return;
         if (i === active[s]) act = list.length;
-        list.push({ name: d.name, ref: this.serRef(d.ref), text: this.docText(d), dirty: !!d.dirty, subs: [...(d.manualSubs || new Map())], machine: d.machineId || null });
+        list.push({ name: d.name, ref: this.serRef(d.ref), text: this.docText(d), dirty: !!d.dirty, subs: [...(d.manualSubs || new Map())], subInfo: [...(d.manualInfo || new Map())].map(([n, i]) => [n, { name: i.name, ref: this.serRef(i.ref) }]), machine: d.machineId || null });
       });
       out[s] = { active: act, tabs: list };
     }
@@ -151,7 +152,7 @@ class App {
       if (sdd && sdd.tabs) for (const t of sdd.tabs) {
         const d = this.newDoc(s);
         d.name = t.name; d.ref = t.ref; d.loaded = true; d.dirty = !!t.dirty; d.machineId = t.machine || null;
-        d.manualSubs = new Map(t.subs || []);
+        d.manualSubs = new Map(t.subs || []); d.manualInfo = new Map(t.subInfo || []);
         let text = t.text || '';
         // nem módosított fájl: friss tartalom a lemezről, ha elérhető
         if (!d.dirty && d.ref && ['path', 'uri', 'tree'].includes(d.ref.type) && this.platform.readRef) {
@@ -420,7 +421,7 @@ class App {
       if (a === 'toLibL' || a === 'toLibR') return this.saveToLibrary(side);
       if (a === 'evalL' || a === 'evalR') return this.showEval(this.activeSides().includes(side) ? side : this.activeSides()[0]);
       if (a === 'macroL' || a === 'macroR') return this.openMacroPanel(this.activeSides().includes(side) ? side : this.activeSides()[0]);
-      if (a === 'subL' || a === 'subR') return this.loadSubprogram(side);
+      if (a === 'subL' || a === 'subR') return this.openSubPanel(side);
       if (a === 'closeL' || a === 'closeR') return this.closeProgram(side);
       if (a === 'cmpL' || a === 'cmpR') return this.compare(side);
       if (a === 'jumpL' || a === 'jumpR') return this.jumpToLine(side, this.docs[side].editor.currentLine());
@@ -515,7 +516,9 @@ class App {
         d = this.newDoc(side); this.tabs[side].push(d); this.active[side] = this.tabs[side].length - 1;
       }
     }
-    d.name = name; d.ref = ref; d.loaded = true; d.dirty = false; d.subs = null; d.manualSubs = new Map(); d.res = null;
+    d.name = name; d.ref = ref; d.loaded = true; d.dirty = false; d.subs = null; d.manualSubs = new Map(); d.manualInfo = new Map(); d.res = null;
+    const nRest = await this.restoreSubs(d, side);
+    if (nRest) setTimeout(() => this.status(`${name}: ${nRest} megjegyzett alprogram újra betöltve.`), 600);
     d.machineId = this.settings.machine;
     d.state = d.editor.makeState(text.replace(/\r\n/g, '\n'));
     d.editor.setState(d.state);
@@ -602,14 +605,11 @@ class App {
     const d = this.docs[side]; const m = this.machine();
     const text = this.docText(d);
     // alprogramok előtöltése
-    const nums = new Set();
-    for (const mm of text.toUpperCase().matchAll(/(?:M98|G65)\s*P\s*0*(\d+)/g)) {
-      let n = parseInt(mm[1], 10); if (n > 9999) n = n % 10000; nums.add(n);
-    }
-    if (nums.size && this.platform.resolveSubs && (!d.subs || fresh || [...nums].some(n => !d.subs.has(n)))) {
-      d.subs = await this.platform.resolveSubs(d.ref, [...nums]).catch(() => new Map());
-    }
-    const subs = new Map([...(d.subs || new Map()), ...(d.manualSubs || new Map())]);
+    await this.resolveSubsFor(d, side, text, fresh);
+    // ha az alprogram fájlja nyitva van egy fülön, a fül (esetleg módosított) szövege számít
+    const refKey = r => r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path)) || null;
+    const live = (ref, t) => { const k = refKey(ref); if (!k) return t; for (const sd of SIDES) for (const x of this.tabs[sd]) if (x !== d && refKey(x.ref) === k) return this.docText(x); return t; };
+    const subs = new Map([...[...(d.subs || new Map())].map(([n, v]) => [n, live(v.ref, v.text)]), ...[...(d.manualSubs || new Map())].map(([n, t]) => [n, live((d.manualInfo.get(n) || {}).ref, t)])]);
     if (m.type === 'mill') {
       const mopt = {
         control: m.control, rapid: m.rapid, rapidRot: m.rapidRot, toolChange: m.toolChange,
@@ -840,6 +840,164 @@ class App {
     await this.switchTab(o.s, idx);
     this.settings.view.codeTab = o.s; this.applyLayout();
     this.editors[o.s].setPickLine(line, true);
+  }
+
+  // ---------- Alprogramok ----------
+  // hívott programszámok egy szövegben (M98 P…, G65 P…; M98 P30004 = 3× O0004)
+  callNums(text) {
+    const nums = new Set();
+    for (const mm of String(text || '').toUpperCase().replace(/\([^)]*\)/g, '').matchAll(/(?:M98|G65)\s*P\s*0*(\d+)/g)) { let n = parseInt(mm[1], 10); if (n > 9999) n = n % 10000; nums.add(n); }
+    return nums;
+  }
+  // az adott szövegben O-számmal szereplő programok (ugyanabban a fájlban)
+  inFileNums(text) {
+    const s = new Set();
+    for (const mm of String(text || '').matchAll(/^[ \t]*%?[ \t]*(?:<\s*O?0*(\d+)[^>]*>|[O:]0*(\d+))/gim)) s.add(parseInt(mm[1] ?? mm[2], 10));
+    return s;
+  }
+  subDirsOf(m) { return (m.subDirs || []).filter(d => d && d.id); }
+  // keresés a mappákban, az alprogramok által hívottakat is (legfeljebb 6 szint)
+  async resolveSubsFor(d, side, text, fresh) {
+    const m = this.machine();
+    if (fresh || !d.subs) d.subs = new Map();
+    const local = this.inFileNums(text);
+    let want = [...this.callNums(text)];
+    const seen = new Set();
+    for (let depth = 0; depth < 6 && want.length; depth++) {
+      want = want.filter(n => !seen.has(n)); want.forEach(n => seen.add(n));
+      const need = want.filter(n => !local.has(n) && !(d.manualSubs && d.manualSubs.has(n)) && !d.subs.has(n));
+      if (need.length && this.platform.resolveSubs) {
+        const got = await this.platform.resolveSubs(d.ref, need, { machine: m.id, side: this.libSide(side), dirs: this.subDirsOf(m) }).catch(() => new Map());
+        for (const [n, v] of got) d.subs.set(n, typeof v === 'string' ? { text: v, label: 'a főprogram mappája' } : v);
+      }
+      const next = [];
+      for (const n of want) { const t = (d.manualSubs && d.manualSubs.get(n)) || (d.subs.get(n) || {}).text; if (t) for (const k of this.callNums(t)) next.push(k); }
+      want = next;
+    }
+    d.subCalls = seen;
+  }
+  // fülhöz tartozó kézi alprogramok megjegyzése (főprogramonként, a beállításokban)
+  subMemKey(d) { const r = d.ref; return r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path)) || (d.name ? 'név:' + d.name : null); }
+  rememberSubs(d) {
+    const k = this.subMemKey(d); if (!k) return;
+    const S = this.settings; S.subMemory = S.subMemory || {};
+    const list = [...(d.manualInfo || new Map())].map(([n, i]) => ({ n, name: i.name, ref: i.ref && i.ref.type !== 'blob' && i.ref.type !== 'fsa' ? i.ref : null })).filter(x => x.ref);
+    if (list.length) S.subMemory[k] = { t: Date.now(), list }; else delete S.subMemory[k];
+    const keys = Object.keys(S.subMemory); if (keys.length > 300) keys.sort((a, b) => S.subMemory[a].t - S.subMemory[b].t).slice(0, keys.length - 300).forEach(x => delete S.subMemory[x]);
+    this.saveSettings();
+  }
+  async restoreSubs(d, side) {
+    const k = this.subMemKey(d); const mem = k && this.settings.subMemory && this.settings.subMemory[k];
+    if (!mem || !this.platform.readRef) return 0;
+    let n = 0;
+    for (const x of mem.list) {
+      if (d.manualSubs.has(x.n)) continue;
+      try { const t = await this.platform.readRef(x.ref); d.manualSubs.set(x.n, t); d.manualInfo.set(x.n, { name: x.name, ref: x.ref, remembered: true }); n++; } catch { /* a fájl már nincs meg */ }
+    }
+    return n;
+  }
+  // kézzel betöltött fájlok hozzárendelése az O-szám szerint
+  async addSubFiles(side, files, forceNum) {
+    const d = this.docs[side]; const done = []; const skipped = [];
+    const called = d.subCalls || this.callNums(this.docText(d));
+    for (const f of files) {
+      let n = forceNum != null ? forceNum : progNumOf(f.text, f.name);
+      if (n == null || !isFinite(n)) {
+        const ans = await this.prompt('Alprogram száma', `${esc(f.name)}: melyik programszámként fusson?`, '');
+        n = parseInt(String(ans ?? '').replace(/\D/g, ''), 10);
+        if (!isFinite(n)) { skipped.push(f.name); continue; }
+      }
+      d.manualSubs.set(n, f.text); d.manualInfo.set(n, { name: f.name, ref: f.ref || null });
+      done.push('O' + String(n).padStart(4, '0') + (called.has(n) ? '' : ' (nem hívott)'));
+    }
+    this.rememberSubs(d);
+    await this.recalc(side, false);
+    this.saveSessionSoon();
+    if (done.length) this.status(`${SIDE_HU[side]}: alprogram betöltve – ${done.join(', ')}${skipped.length ? ' · kihagyva: ' + skipped.join(', ') : ''}`);
+    return done.length;
+  }
+  // Alprogramok panel
+  async openSubPanel(side) {
+    if (!this.activeSides().includes(side)) side = this.activeSides()[0];
+    const d = this.docs[side];
+    if (!d.loaded) return this.alert('Alprogramok', 'Előbb nyisd meg a főprogramot.');
+    await this.resolveSubsFor(d, side, this.docText(d), false);
+    const m = this.machine();
+    const pn = n => 'O' + String(n).padStart(4, '0');
+    const dlg = this.dialog({ title: `Alprogramok – ${d.name || 'program'}`, body: '<div id="spBody"></div>', buttons: [['Több fájl betöltése…', 'more'], ['Bezár', null, true]] });
+    dlg.classList.add('wide');
+    const more = dlg.querySelector('button[value=more]');
+    more.addEventListener('click', async e => { e.preventDefault(); const fs = this.platform.openPrograms ? await this.platform.openPrograms() : []; if (fs.length) { await this.addSubFiles(side, fs); render(); } });
+    const render = () => {
+      const text = this.docText(d); const local = this.inFileNums(text);
+      const called = [...(d.subCalls || new Set())].sort((a, b) => a - b);
+      const extra = [...d.manualSubs.keys()].filter(n => !called.includes(n)).sort((a, b) => a - b);
+      const row = (n, isCalled) => {
+        const man = d.manualSubs.has(n), inf = d.manualInfo.get(n) || {}, fnd = d.subs && d.subs.get(n);
+        let st, cls;
+        if (man) { st = `✓ kézzel: ${esc(inf.name || 'betöltve')}${inf.remembered ? ' (megjegyzett)' : ''}`; cls = 'ok'; }
+        else if (local.has(n)) { st = '✓ ugyanebben a fájlban'; cls = 'ok'; }
+        else if (fnd) { st = `✓ ${esc(fnd.label || 'mappából')}: ${esc(fnd.name || '')}`; cls = 'ok'; }
+        else { st = '✗ hiányzik – kihagyva'; cls = 'bad'; }
+        if (!isCalled) st += ' · a program nem hívja';
+        return `<tr class="${cls}"><td><b>${pn(n)}</b></td><td>${st}</td><td class="sp-act">
+          ${man || fnd || local.has(n) ? `<button type="button" data-open="${n}" title="Megnyitás új fülön szerkesztésre">Megnyitás</button>` : ''}
+          <button type="button" data-load="${n}" title="Fájl kiválasztása ehhez a számhoz">${man || fnd ? 'Csere…' : 'Betöltés…'}</button>
+          ${man ? `<button type="button" data-del="${n}" title="Kézi betöltés törlése">✕</button>` : ''}</td></tr>`;
+      };
+      const dirs = this.subDirsOf(m);
+      dlg.querySelector('#spBody').innerHTML = `
+        ${called.length || extra.length ? `<table class="sp-tab">${called.map(n => row(n, true)).join('')}${extra.map(n => row(n, false)).join('')}</table>` : '<p class="hint">A program nem hív alprogramot (M98 P… / G65 P…).</p>'}
+        <div class="sp-drop" id="spDrop">Ide húzhatod az alprogram-fájlokat (többet is) – a fájlban lévő O-szám szerint kerülnek a helyükre.</div>
+        <h4>Keresési sorrend (${esc(m.name)})</h4>
+        <ol class="sp-dirs">
+          <li>ugyanebben a fájlban (O… / M99)</li>
+          <li>a főprogram mappája${this.platform.kind === 'android' ? ' (ha a CNC-Editor könyvtárból nyitottad meg)' : ''}</li>
+          <li>a gép könyvtára (CNC-Editor/${esc(m.id)}/…)</li>
+          ${dirs.map((x, i) => `<li>${esc(x.label)} <button type="button" data-rmdir="${i}" title="Eltávolítás">✕</button></li>`).join('')}
+        </ol>
+        ${this.platform.pickSubFolder ? '<button type="button" id="spAddDir">＋ Alprogram-mappa hozzáadása…</button>' : '<p class="hint">Böngészőben mappát nem lehet megadni – használd a „Több fájl betöltése…” gombot.</p>'}
+        <p class="hint">A kézzel betöltött alprogramokat főprogramonként megjegyzi: legközelebb a főprogram megnyitásakor magától újra betölti őket (ha a fájl még megvan).</p>`;
+      const B = dlg.querySelector('#spBody');
+      B.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const n = +b.dataset.open; dlg.close(); this.openSubForEdit(side, n); });
+      B.querySelectorAll('[data-load]').forEach(b => b.onclick = async () => {
+        const n = +b.dataset.load;
+        const fs = this.platform.openPrograms ? await this.platform.openPrograms() : [];
+        if (fs.length) { await this.addSubFiles(side, [fs[0]], n); render(); }
+      });
+      B.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const n = +b.dataset.del; d.manualSubs.delete(n); d.manualInfo.delete(n); this.rememberSubs(d); await this.recalc(side, true); render(); });
+      B.querySelectorAll('[data-rmdir]').forEach(b => b.onclick = async () => { m.subDirs = this.subDirsOf(m).filter((_, i) => i !== +b.dataset.rmdir); this.saveSettings(); d.subs = null; await this.recalc(side, true); render(); });
+      const add = B.querySelector('#spAddDir');
+      if (add) add.onclick = async () => {
+        const x = await this.platform.pickSubFolder(); if (!x) return;
+        m.subDirs = this.subDirsOf(m).filter(q => q.id !== x.id).concat([x]); this.saveSettings();
+        await this.recalc(side, true); render();
+      };
+      const dz = B.querySelector('#spDrop');
+      dz.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+      dz.addEventListener('drop', async e => {
+        e.preventDefault(); e.stopPropagation(); dz.classList.remove('over');
+        const nat = window.cncNative; const fs = [];
+        for (const f of e.dataTransfer.files) {
+          const p = nat && nat.pathForFile ? nat.pathForFile(f) : '';
+          const t = p ? await nat.readFile(p) : new TextDecoder('latin1').decode(await f.arrayBuffer());
+          fs.push({ name: f.name, text: t, ref: p ? { type: 'path', path: p } : { type: 'blob', name: f.name } });
+        }
+        if (fs.length) { await this.addSubFiles(side, fs); render(); }
+      });
+    };
+    render();
+  }
+  // alprogram megnyitása szerkesztésre (új fülön; ha fájlból jött, oda menthető)
+  async openSubForEdit(side, n) {
+    const d = this.docs[side]; const pn = 'O' + String(n).padStart(4, '0');
+    const inf = d.manualInfo.get(n), fnd = d.subs && d.subs.get(n);
+    if (d.manualSubs.has(n)) return this.loadDoc(side, (inf && inf.name) || pn, d.manualSubs.get(n), inf && inf.ref && inf.ref.type !== 'blob' ? inf.ref : { type: 'blob', name: pn });
+    if (fnd) return this.loadDoc(side, fnd.name || pn, fnd.text, fnd.ref || { type: 'blob', name: pn });
+    // ugyanabban a fájlban: ugrás a sorára
+    const idx = this.docText(d).split('\n').findIndex(l => this.inFileNums(l).has(n));
+    if (idx >= 0) { this.settings.view.codeTab = side; this.applyLayout(); this.editors[side].setPickLine(idx, true); }
   }
 
   // ---------- Alprogram kézi betöltése ----------
