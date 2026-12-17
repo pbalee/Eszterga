@@ -20,7 +20,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.5.5';
+const VERSION = '0.5.6';
 
 class App {
   constructor() {
@@ -66,6 +66,15 @@ class App {
     this.applyLayout();
     this.bindDrop();
     this.bindFontZoom();
+    this.fitSimTools();
+    if (window.ResizeObserver) new ResizeObserver(() => this.fitSimTools()).observe($('#simArea'));
+    window.addEventListener('resize', () => this.fitSimTools());
+    // mobilon a billentyűzet ne takarja el a szerkesztett mezőt (makró táblázat, párbeszédablakok)
+    document.addEventListener('focusin', e => {
+      const el = e.target; if (!el.matches || !el.matches('input, textarea, select')) return;
+      if (!el.closest('.macro-panel, dialog, .ev-panel')) return;
+      setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch { /* */ } }, 350);
+    });
     window.addEventListener('beforeunload', e => { this.saveSessionNow(); if (SIDES.some(s => this.tabs[s].some(d => d.dirty))) { e.preventDefault(); e.returnValue = ''; } });
     window.addEventListener('pagehide', () => this.saveSessionNow());
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.saveSessionNow(); });
@@ -303,6 +312,7 @@ class App {
     if (!mill) { if (split) { this.views[0].setSides(['L']); this.views[1].setSides(['R']); } else this.views[0].setSides(sides); }
     this.rebuildTimeline();
     requestAnimationFrame(() => { if (mill) this.mview.resize(); else this.views.forEach(w => w.resize()); });
+    requestAnimationFrame(() => this.fitSimTools && this.fitSimTools());
   }
   visibleViews() { if (this.isMill()) return [this.mview]; return $('#wrapB').classList.contains('hidden') ? [this.views[0]] : this.views; }
   updateMillPresetUi() {
@@ -444,6 +454,20 @@ class App {
     const r = await this.platform.openProgram();
     if (!r) return;
     this.loadDoc(side, r.name, r.text, r.ref);
+  }
+  // a szimuláció jobb oldali eszköztára mindig férjen el: annyi oszlop, amennyi kell, kisebb gombok
+  fitSimTools() {
+    const t = document.querySelector('.sim-tools'), a = $('#simArea'); if (!t || !a) return;
+    const avail = Math.max(60, a.clientHeight - (t.offsetTop || 24) - 4);
+    const btns = [...t.querySelectorAll('button')].filter(b => b.getClientRects().length > 0);
+    const n = btns.length || 1;
+    let size = 32, cols = 1;
+    for (const s of [32, 28, 24]) { size = s; cols = Math.ceil(n * (s + 3) / avail); if (cols <= 2) break; }
+    cols = Math.max(1, Math.min(4, cols));
+    t.style.maxHeight = avail + 'px';
+    t.style.setProperty('--tb', size + 'px');
+    t.classList.toggle('grid', cols > 1);
+    t.style.gridTemplateColumns = cols > 1 ? `repeat(${cols}, ${size + 2}px)` : '';
   }
   // szerkesztő betűmérete: menü, Ctrl +/−, két ujjas csippentés
   setFontSize(d, abs) {
@@ -716,11 +740,11 @@ class App {
     else this.views.forEach(v => { if (!v.fitted) v.fit(); });
     this.refreshPlayback(false);
     this.renderMacroPanel(true);
-    // nullpont eltérés: egyszer felugró figyelmeztetés, amíg meg nem változik
+    // nullpont eltérés: nem ugrik fel ablak (pl. típusváltásnál az egyik oldal átírása után még eltér) –
+    // pár másodperc múlva, ha még mindig fennáll, csak az állapotsorban jelez; a részletek a ⚠ listában
     const sig = this.zeroIssues.map(z => z.msg).join('|');
-    if (sig && sig !== this.zeroSig) {
-      this.alert('⚠ Nullpont eltérés a két oldal között', `<p>A bal és a jobb program munkadarab-nullpontja nem azonos:</p><ul>${this.zeroIssues.map(z => `<li>${esc(z.msg)}</li>`).join('')}</ul><p class="hint">Az érintett sorok pirosan jelölve. A szimuláció a programozott értékekkel fut.</p>`);
-    }
+    clearTimeout(this._zeroT);
+    if (sig && sig !== this.zeroSig) this._zeroT = setTimeout(() => { if (this.zeroIssues.length) this.status(`⚠ Nullpont eltérés a két oldal között – ${this.zeroIssues[0].msg}`); }, 4000);
     this.zeroSig = sig;
   }
 
