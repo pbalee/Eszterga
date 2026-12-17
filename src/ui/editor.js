@@ -72,7 +72,8 @@ function syntaxPlugin(getSync) {
 }
 const refreshFx = StateEffect.define();
 
-const hasFiles = ev => !!ev.dataTransfer && [...(ev.dataTransfer.types || [])].includes('Files');
+// fájl behúzása: 'Files', vagy egyes fájlkezelőknél csak file:// hivatkozás (text/uri-list)
+const hasFiles = ev => { const t = ev.dataTransfer ? [...(ev.dataTransfer.types || [])] : []; return t.includes('Files') || t.includes('text/uri-list') || t.includes('application/x-moz-file'); };
 
 export class NcEditor {
   constructor(parent, { onChange, onCursorLine, onJumpLine, getSync, onDropFiles }) {
@@ -120,7 +121,7 @@ export class NcEditor {
     parent.addEventListener('drop', ev => {
       if (!hasFiles(ev)) return;
       ev.preventDefault(); ev.stopPropagation();
-      self.onDropFiles && self.onDropFiles([...ev.dataTransfer.files]);
+      self.onDropFiles && self.onDropFiles([...ev.dataTransfer.files], ev.dataTransfer.getData('text/uri-list') || '');
     }, true);
   }
   // Fülenként külön állapot (szöveg + visszavonás-előzmény)

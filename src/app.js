@@ -19,7 +19,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.4.8';
+const VERSION = '0.4.9';
 
 class App {
   constructor() {
@@ -50,7 +50,7 @@ class App {
         onChange: () => this.onEdit(s),
         onCursorLine: (ln) => this.onCursorLine(s, ln),
         onJumpLine: (ln) => this.jumpToLine(s, ln),
-        onDropFiles: (files) => this.openDropped(s, files),
+        onDropFiles: (files, uris) => this.openDropped(s, files, uris),
         getSync: () => { const m = this.machine(); return { min: m.syncMin, max: m.syncMax }; },
       });
       this.tabs[s] = [this.newDoc(s)];
@@ -443,23 +443,41 @@ class App {
   }
   // Fájlok behúzása egérrel: mindig új fülön nyílik (a kódpanelre húzva arra az oldalra)
   bindDrop() {
-    const isFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+    const isFiles = e => { const t = e.dataTransfer ? [...(e.dataTransfer.types || [])] : []; return t.includes('Files') || t.includes('text/uri-list') || t.includes('application/x-moz-file'); };
+    // a böngésző / Electron alapból megnyitná a fájlt az ablakban: ezt mindig letiltjuk
     window.addEventListener('dragover', e => { if (isFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
     window.addEventListener('drop', e => {
-      if (!isFiles(e)) return;
+      const inEditor = e.target.closest && e.target.closest('.cm-editor');
+      if (!isFiles(e)) { if (!inEditor) e.preventDefault(); return; }
       e.preventDefault();
+      if (document.querySelector('dialog[open]')) return this.status('Zárd be a nyitott ablakot, utána húzd be újra a fájlt.');
       const pane = e.target.closest && e.target.closest('.pane.code');
       let side = pane && pane.dataset.side;
       if (!side) {
         const act = this.activeSides();
         side = act.length > 1 ? (e.clientX < window.innerWidth / 2 ? 'L' : 'R') : act[0];
       }
-      this.openDropped(side, [...e.dataTransfer.files]);
+      this.openDropped(side, [...e.dataTransfer.files], e.dataTransfer.getData('text/uri-list') || '');
     });
   }
-  async openDropped(side, files) {
+  async openDropped(side, files, uris = '') {
     if (!this.activeSides().includes(side)) side = this.activeSides()[0];
-    let n = 0;
+    let n = 0; const names = [];
+    const nat = window.cncNative;
+    // csak hivatkozás jött (pl. egyes Linux fájlkezelők): file:// -> elérési út
+    if (!files.length && uris && nat) {
+      for (const u of uris.split(/\r?\n/).map(x => x.trim()).filter(x => x && !x.startsWith('#'))) {
+        if (!/^file:/i.test(u)) continue;
+        let p = decodeURIComponent(u.replace(/^file:\/\/(localhost)?/i, ''));
+        if (/^\/[A-Za-z]:\//.test(p)) p = p.slice(1);           // Windows: /C:/… -> C:/…
+        try { const text = await nat.readFile(p); const nm = p.split(/[\\/]/).pop(); await this.loadDoc(side, nm, text, { type: 'path', path: p }); n++; names.push(nm); }
+        catch (err) { this.status(`${p}: nem sikerült megnyitni (${err.message || err}).`); }
+      }
+      if (n) this.status(n > 1 ? `${n} program megnyitva új fülön.` : `Megnyitva: ${names[0]}`);
+      else if (!files.length) this.status('A behúzott elem nem fájl – nem nyitható meg.');
+      return;
+    }
+    if (!files.length) return this.status('A behúzott elem nem fájl – nem nyitható meg.');
     for (const f of files) {
       try {
         if (f.size > 20e6) { this.status(`${f.name}: túl nagy fájl (${Math.round(f.size / 1e6)} MB) – kihagyva.`); continue; }
@@ -468,10 +486,12 @@ class App {
         let text, ref;
         if (p) { text = await nat.readFile(p); ref = { type: 'path', path: p }; }
         else { text = new TextDecoder('latin1').decode(await f.arrayBuffer()); ref = { type: 'blob', name: f.name }; }
-        await this.loadDoc(side, f.name, text, ref); n++;
-      } catch (err) { console.error(err); this.status(`${f.name}: nem sikerült megnyitni (${err.message || err}).`); }
+        if (!f.size && !text) { this.status(`${f.name}: üres fájl vagy mappa – kihagyva.`); continue; }
+        await this.loadDoc(side, f.name, text, ref); n++; names.push(f.name);
+      } catch (err) { console.error(err); this.status(`${f.name}: nem sikerült megnyitni (${err.message || err}). Mappát nem lehet behúzni, csak fájlt.`); }
     }
-    if (n > 1) this.status(`${n} program megnyitva új fülön.`);
+    if (n > 1) this.status(`${n} program megnyitva új fülön.`); else if (n === 1 && !this._lastLoadMsg) this.status(`Megnyitva: ${names[0]}`);
+    this._lastLoadMsg = null;
   }
   // Megnyitás új fülön (az üres fület újrahasznosítja; ugyanaz a fájl már nyitva: oda vált)
   async loadDoc(side, name, text, ref) {
@@ -481,7 +501,10 @@ class App {
     let d;
     if (same >= 0 && this.tabs[side][same].dirty) {
       await this.switchTab(side, same);
-      return this.status('Ez a fájl már nyitva van (módosítva) – átváltottam rá.');
+      if (!(await this.confirm('A fájl már nyitva van', `A(z) ${esc(name)} már nyitva van, és módosítottad. Betöltöd újra a lemezről (a módosítás elvész)?`))) {
+        this._lastLoadMsg = true;
+        return this.status('Ez a fájl már nyitva van (módosítva) – átváltottam rá, a módosítás megmaradt.');
+      }
     }
     if (same >= 0) { await this.switchTab(side, same); d = this.docs[side]; }
     else {
