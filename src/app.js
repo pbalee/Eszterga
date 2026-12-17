@@ -19,7 +19,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.4.2';
+const VERSION = '0.4.3';
 
 class App {
   constructor() {
@@ -1390,6 +1390,7 @@ class App {
     return `
         <p class="hint">Esztergamaró központ: X (átmérőben) Y Z, B – marófej döntés, C – főorsó. EIA/ISO programokhoz (Mazatrol nem).</p>
         <label class="row">Vezérlés <select name="mControl">${opt('mazak', m.control, 'Mazak EIA')}${opt('fanuc', m.control, 'Fanuc')}</select></label>
+        <label class="row">Kivitel <select name="mtOr">${opt('h', t.orient || 'h', 'Vízszintes (Z vízszintes; fő-/ellenorsó, alsó revolver)')}${opt('v', t.orient || 'h', 'Függőleges (Z felfelé, X jobbra, Y befelé; forgóasztal)')}</select></label>
         <h4>Referenciapontok – gépkoordinátában</h4>
         <div class="xyz"><b>G28</b>${xyz('r1', r1)}</div>
         <div class="xyz"><b>G30 P2</b>${xyz('r2', r2)}</div>
@@ -1437,6 +1438,7 @@ class App {
         ...(m.mt || {}),
         xDiam: !!E.mtXd?.checked, millOn: E.mtOn?.value || '200, 300', millOff: E.mtOff?.value || '202, 302', b0: E.mtB0?.value || 'z',
         spMain: num('mtSp1', 901), spSub: num('mtSp2', 902), wSub: !!E.mtW?.checked, syncMin: num('mtSyMin', 950), syncMax: num('mtSyMax', 999),
+        orient: E.mtOr?.value || 'h',
         home: { x: num('mtHx', 500), y: 0, z: num('mtHz', 400) }, home2: { x: num('mtH2x', 400), y: 0, z: num('mtH2z', 600) }, ver: 2,
         bSign: E.mtBs?.checked ? -1 : 1, cSign: E.mtCs?.checked ? -1 : 1, arcFlip: !!E.mtArc?.checked, maxS: num('mtMaxS', 0),
         subWcs: (E.mtSub?.value || '').trim(), subLen: num('mtSubLen', 0), stockD: num('mtSD', 0), stockL: num('mtSL', 0), stockZ: num('mtSZ', 0),
@@ -1564,7 +1566,7 @@ function mergeSettings(def, s) {
   out.sim = { ...def.sim, ...(s.sim || {}) };
   out.colors = { ...(s.colors || {}) };
   out.machines = (s.machines && s.machines.length ? s.machines : def.machines).map(m => (m.type === 'mill' ? (m.kinType === 'millturn' ? { ...defaultMillTurnMachine(m.id), ...m, mt: { ...defaultMillTurnMachine(m.id).mt, ...(m.mt || {}) } } : { ...defaultMillMachine(m.id, m.control), ...m }) : { ...defaultMachine(m.id), ...m }));
-  // 0.4.x esztergamaró beállítások frissítése (valós Integrex program alapján): B0 = Z irányú, M300/M302, G53 nullpont
+  // 0.4.x esztergamaró beállítások frissítése (valós program alapján): B0 = Z irányú, M300/M302, G53 nullpont
   for (const m of out.machines) if (m.kinType === 'millturn' && !(m.mt && m.mt.ver >= 2)) {
     const t = m.mt || {};
     if (t.b0 === 'x') t.b0 = 'z';
@@ -1575,7 +1577,7 @@ function mergeSettings(def, s) {
     m.mt = { ...defaultMillTurnMachine(m.id).mt, ...t, ver: 2 };
   }
   // a korábbi, típusnévvel elnevezett gyári gépek semleges nevet kapnak (csak ha a felhasználó nem nevezte át)
-  const RENAME = { 'Integrex i-200S': 'Esztergamaró', 'Maró Mazak': 'Maró EIA' };
+  const RENAME = { 'Maró Mazak': 'Maró EIA' };
   for (const m of out.machines) {
     const nn = RENAME[m.id];
     if (!nn || m.name !== m.id || out.machines.some(x => x.id === nn)) continue;
@@ -1583,6 +1585,8 @@ function mergeSettings(def, s) {
     if (out.machine === Object.keys(RENAME).find(k => RENAME[k] === nn)) out.machine = nn;
     for (const k in (out.lastMachine || {})) if (RENAME[out.lastMachine[k]] === nn) out.lastMachine[k] = nn;
   }
+  // régebbi beállításfájl: a függőleges esztergamaró hozzáadása egyszer
+  if (!s.mtvAdded) { for (const m of def.machines) if (m.kinType === 'millturn' && m.mt.orient === 'v' && !out.machines.some(x => x.id === m.id)) out.machines.push(m); out.mtvAdded = true; }
   // régebbi beállításfájl: az esztergamaró hozzáadása egyszer
   if (!s.mtAdded) { for (const m of def.machines) if (m.kinType === 'millturn' && !out.machines.some(x => x.id === m.id)) out.machines.push(m); out.mtAdded = true; }
   // régebbi beállításfájl: a két marógép hozzáadása egyszer

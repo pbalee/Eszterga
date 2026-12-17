@@ -1,12 +1,12 @@
 # Eszterga CNC Editor
 
-CNC program szerkesztő és szerszámpálya-szimulátor **esztergákhoz** (egy vagy két revolver, M5xx szinkron), **5 tengelyes marógépekhez** (A/C asztal, Fanuc és Mazak EIA) és **esztergamaró központokhoz** (X Y Z, B fej, C orsó – pl. Integrex, EIA/ISO). Fanuc jellegű G-kódok, makrók, alprogramok, Excel-szerű makró táblázat.
+CNC program szerkesztő és szerszámpálya-szimulátor **esztergákhoz** (egy vagy két revolver, M5xx szinkron), **5 tengelyes marógépekhez** (A/C asztal, Fanuc és Mazak EIA) és **esztergamaró központokhoz** (X Y Z, B fej, C orsó; vízszintes és függőleges kivitel, EIA/ISO). Fanuc jellegű G-kódok, makrók, alprogramok, Excel-szerű makró táblázat.
 
 Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, telepítés nélkül)**, **Arch Linux (pacman csomag / AppImage)**.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.4.2**
+Jelenlegi verzió: **0.4.3**
 
 ---
 
@@ -186,7 +186,7 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 
 ### Esztergamarás
 
-**Eszt.-marás** üzemmód esztergamaró központokhoz – B tengelyes marófejjel, C tengelyes fő- és ellenorsóval, alsó revolverrel, pl. Integrex-szerű gépekhez (a gyári gép neve *Esztergamaró*, átnevezhető). EIA/ISO G-kódos programokhoz – a Mazatrol párbeszédes programokat nem értelmezi.
+**Eszt.-marás** üzemmód esztergamaró központokhoz – B tengelyes marófejjel, C tengelyes fő- és ellenorsóval, alsó revolverrel (vízszintes kivitel), illetve függőleges kivitelben forgóasztallal (a gyári gépek neve *Esztergamaró* és *Függőleges esztergamaró*, átnevezhetők). EIA/ISO G-kódos programokhoz – a Mazatrol párbeszédes programokat nem értelmezi.
 
 - Tengelyek: **X**, **Y**, **Z**, **B** (marófej döntése: B0 = vízszintes, a főorsó felé; B90 = függőleges; B180 = az ellenorsó felé), **C** (orsó). U / V növekményes, **W** = ellenorsó tengely (beállítható).
 - **X átmérőben vagy sugárban**: alapból átmérő, a programban **G10.9 X1 / X0** váltja (marásnál gyakran sugár).
@@ -199,7 +199,8 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - **Fő- és ellenorsó**: **M901 / M902** választja ki (állítható), illetve a beállításokban megadott koordinátarendszer(ek) (pl. G55). Az ellenorsós műveletek a munkadarab nézetben a darab másik végén (tükrözve, a kész darab hosszával eltolva) látszanak.
 - **Szerszámhívás**: `T001.01 T021 M6` (szerszám + következő), `T0101`, `T002000` – M6 nélkül is vált.
 - **Mazak programnév** (`<O0071.G>`), egymásba ágyazott megjegyzés (`(KES ( R0.8))`).
-- **Nézet**: a Z vízszintes (jobbra), az X felfelé, mint egy esztergarajzon. *Elölnézet* = Z–X, *Felülről* = Z–Y, *Homlok felől* = X–Y, *3D*. A **munkadarab** nézet a C elforgatást visszaforgatja. Nyersdarab-henger megadható (Ø × hossz).
+- **Nézet**: vízszintes kivitelnél a Z vízszintes (jobbra), az X felfelé, mint egy esztergarajzon (*Elölnézet* = Z–X, *Felülről* = Z–Y, *Homlok felől* = X–Y, *3D*). **Függőleges kivitelnél** (Z felfelé, X jobbra, Y befelé – forgóasztalos esztergálás-marás, ellenorsó és alsó revolver nélkül) a megszokott maró nézetek. A **munkadarab** nézet a C elforgatást visszaforgatja. Nyersdarab-henger megadható (Ø × hossz).
+- **Kivitel** a gép beállításaiban: *Vízszintes* vagy *Függőleges* – a programozás ugyanaz, csak a nézet és a gép felépítése más.
 - **G53 nullpont**: ha a program nem adja meg a nullpont-eltolást, a G53 X0 Y0 Z0 (szerszámcsere-hely) helye a G54-hez képest állítható (felső fej és alsó revolver külön) – csak a rajzot befolyásolja.
 - Állítható még: marómód / esztergamód M-kódjai, B és C forgásirány, G2/G3 csere, fordulatkorlát.
 - Példa: ☰ → **Példa betöltése** (kitalált O2000: esztergálás, polár hatlap, radiális és homlok furatok).
@@ -397,4 +398,4 @@ A program saját kódja ebben a repóban van. Felhasznált nyílt forrású kön
 | AndroidX DocumentFile | fájlkezelés Androidon | Apache 2.0 |
 | esbuild, electron-builder | csak a fordításhoz | MIT |
 
-A témák egy része ismert, szabad színpaletták (Dracula, Nord, Solarized, Gruvbox, Catppuccin, Tokyo Night, One Dark) alapján készült. A vezérlőgyártók nevét viselő témák csak hangulatukban idézik a vezérlőket. A leírásban és a programban említett gép- és vezérlőnevek (pl. Fanuc, Mazak, Mazatrol, Integrex, Siemens, Heidenhain, Okuma, Haas) csak azt jelzik, milyen programformátumhoz készült a szimuláció; a nevek a jogtulajdonosok védjegyei, a program független, nincs kapcsolata velük, és nem tartalmaz tőlük származó anyagot.
+A témák egy része ismert, szabad színpaletták (Dracula, Nord, Solarized, Gruvbox, Catppuccin, Tokyo Night, One Dark) alapján készült. A vezérlőgyártók nevét viselő témák csak hangulatukban idézik a vezérlőket. A leírásban és a programban említett gép- és vezérlőnevek (pl. Fanuc, Mazak, Mazatrol, Siemens, Heidenhain, Okuma, Haas) csak azt jelzik, milyen programformátumhoz készült a szimuláció; a nevek a jogtulajdonosok védjegyei, a program független, nincs kapcsolata velük, és nem tartalmaz tőlük származó anyagot.
