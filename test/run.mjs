@@ -107,8 +107,8 @@ const MT1 = interpretMill(MTP, { kinType: 'millturn', control: 'mazak', ref1: { 
 assert.equal(MT1.warnings.length, 0, JSON.stringify(MT1.warnings));
 assert.equal(MT1.kinType, 'millturn');
 // esztergálás: X átmérőben -> belül sugár; G96 220 m/p Ø80-on ≈ 875 1/p, F0.12 mm/ford
-const turn = MT1.trace.find(e => e.line === 26);
-assert.ok(Math.abs(turn.segs[0].to.x - 40) < 1e-9 && Math.abs(turn.segs[0].to.z + 40) < 1e-9);
+const turn = MT1.trace.find(e => e.line === MTP.split('\n').findIndex((l, i) => i > 20 && l.trim() === 'G1Z-40.'));
+{ const q = turn.segs[0].pp.at(-1); assert.ok(Math.abs(q[0] - 40) < 1e-9 && Math.abs(q[2] + 40) < 1e-9); }
 assert.ok(Math.abs(turn.dur - 13 / (0.12 * 220000 / (Math.PI * 80)) * 60) < 0.05);
 // polárinterpoláció: szabályos hatlap (csúcsok 20 mm sugáron)
 const hexPts = MT1.trace.filter(e => e.segs.some(s => s.polar && s.type === 'feed' && Math.abs(s.to.z - s.from.z) < 1e-9)).map(e => e.segs[0].pp.at(-1));
@@ -123,12 +123,74 @@ const dr = MT1.trace.filter(e => e.tool === 'T3' && e.motion === 1 && e.F === 15
 assert.equal(dr.length, 4);
 assert.equal(new Set(dr.map(q => Math.round(Math.atan2(q[1], q[0]) * 180 / Math.PI))).size, 4);
 dr.forEach(q => assert.ok(Math.abs(Math.hypot(q[0], q[1]) - 30) < 1e-6));
-// szerszámtengely: B0 = X irányú, B90 = Z irányú
-assert.deepEqual(MT1.toolAxis({ b: 0 }).d.map(v => Math.round(v)), [1, 0, 0]);
-assert.deepEqual(MT1.toolAxis({ b: 90 }).d.map(v => Math.round(v)), [0, 0, 1]);
+// szerszámtengely: B0 = Z irányú (a főorsó felé), B90 = X irányú (függőleges), B180 = az ellenorsó felé
+assert.deepEqual(MT1.toolAxis({ b: 0 }).d.map(v => Math.round(v)), [0, 0, 1]);
+assert.deepEqual(MT1.toolAxis({ b: 90 }).d.map(v => Math.round(v)), [1, 0, 0]);
+assert.deepEqual(MT1.toolAxis({ b: 180 }).d.map(v => Math.round(v)), [0, 0, -1]);
 // ellenorsó: G55 tükrözve, a darab hosszával eltolva
 const SUBP = `%\nO1\nG55G18G90\nM202\nG96S100M3\nG99\nG0X50.Z2.\nG1Z-10.F0.2\nM30\n%\n`;
 const MT2 = interpretMill(SUBP, { kinType: 'millturn', mt: { subWcs: ['G55'], subLen: 60 } });
 const sp = MT2.trace.find(e => e.motion === 1).segs[0].pp.at(-1);
 assert.ok(Math.abs(sp[2] - (-50)) < 1e-9 && Math.abs(sp[0] - 25) < 1e-9);
 console.log('OK – esztergamaró: G96, polárinterpoláció, C osztás, B tengely, ellenorsó');
+
+// ---------- esztergamaró: két csatorna, G10.9, G68, G271 (kitalált rövid program) ----------
+{
+  const P2 = `<O0001.T>(TESZT)
+G109 L1
+T001.01 T002 M6
+M901
+M202
+G10.9 X1.
+G92 S2000 R1
+G96 G95 S150 R1 M204
+G54 G18 G90
+G0 X50. Z1.
+G271 U2. R1.
+G271 P10 Q20 U0.4 W0.1 F0.3
+N10 G0 X20.
+G1 Z0.
+X30. Z-5.
+Z-40.
+N20 X50.
+M950
+T002.01 T001 M6
+M200
+G10.9 X0.
+G97 G94 S2000 M3
+G0 B90.
+G68 X0 Y0 Z0 I0 J1 K0 R90.
+G17
+G0 X20. Y-30. Z25. F300
+G1 Z15.
+Y30.
+G69
+M30
+G109 L2
+T002000
+M950
+G0 X100. Z5.
+M30
+`;
+  const lines = P2.split('\n'); const i2 = lines.findIndex(l => /^G109 L2/.test(l));
+  const up = interpretMill(lines.map((l, i) => (i < i2 ? l : '')).join('\n'), { kinType: 'millturn' });
+  const lo = interpretMill(lines.map((l, i) => (i >= i2 ? l : '')).join('\n'), { kinType: 'millturn', lower: true });
+  assert.equal(up.warnings.length, 0, JSON.stringify(up.warnings));
+  const cyc = up.trace.find(e => e.line === 11);
+  // nagyolás: Ø50-ről 2 mm-es fogásokkal a Ø30.4 (ráhagyás) kontúrig: 4 fogás (Ø46, 42, 38, 34), utána kontúr
+  const passes = cyc.segs.filter(s => s.type === 'feed' && Math.abs(s.from.x - s.to.x) < 1e-9 && s.to.z < s.from.z - 1);
+  assert.ok(passes.length >= 4, 'fogások: ' + passes.length);
+  assert.ok(cyc.segs.every(s => s.pp.every(q => q[0] >= 10 - 1e-6)));
+  // a P..Q mondatok a ciklus után nem futnak le külön
+  assert.ok(!up.trace.some(e => e.line === 13 && e.segs.length));
+  // G68 R90 az Y körül: a program Z15 a palást 15 mm sugarán, X20 -> Z-20
+  const flat = up.trace.find(e => e.line === 26).segs[0].pp.at(-1);
+  assert.ok(Math.abs(flat[0] - 15) < 1e-6 && Math.abs(flat[2] + 20) < 1e-6, flat.join());
+  // szinkron a két csatorna között
+  const tl = buildTimeline({ L: up, R: lo });
+  assert.equal(tl.syncs.length, 1);
+  assert.equal(tl.warnings.length, 0);
+  // alsó revolver a tengely alatt
+  assert.ok(lo.trace.find(e => e.line === i2 + 3).segs[0].pp.at(-1)[0] < 0);
+  console.log('OK – esztergamaró: G109 L1/L2 szinkron, G10.9, G271 nagyolás, G68 forgatás');
+}

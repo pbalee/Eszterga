@@ -341,8 +341,13 @@ export function defaultMillTurnMachine(id) {
   return {
     ...defaultMillMachine(id, 'mazak'), kinType: 'millturn',
     rapid: 30000, rapidRot: 20000, toolChange: 3,
-    ref1: { x: 500, y: 0, z: 400, a: 0, b: 0, c: 0 }, ref2: { x: 500, y: 0, z: 400, a: 0, b: 0, c: 0 },
-    mt: { xDiam: true, millOn: 200, millOff: 202, b0: 'x', bSign: 1, cSign: 1, subWcs: [], subLen: 0, arcFlip: false, stockD: 0, stockL: 0, stockZ: 0 },
+    ref1: { x: 0, y: 0, z: 0, a: 0, b: 0, c: 0 }, ref2: { x: 0, y: 0, z: 0, a: 0, b: 0, c: 0 },
+    mt: {
+      xDiam: true, millOn: '200, 300', millOff: '202, 302', spMain: 901, spSub: 902, b0: 'z', bSign: 1, cSign: 1,
+      subWcs: '', subLen: 0, arcFlip: false, maxS: 0, wSub: true, syncMin: 950, syncMax: 999,
+      home: { x: 500, y: 0, z: 400 }, home2: { x: 400, y: 0, z: 600 },
+      stockD: 0, stockL: 0, stockZ: 0, ver: 2,
+    },
   };
 }
 
