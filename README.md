@@ -8,7 +8,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.5.5** · Készítő: **pbalee**
+Jelenlegi verzió: **0.5.6** · Készítő: **pbalee**
 
 ---
 
@@ -174,7 +174,7 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - Egy programnál a szinkronkódok átugorva, a kódban sávozott figyelmeztetéssel.
 - **M0/M1 stop** pipa (alapból kikapcsolva): bekapcsolva a lejátszás megáll M00 / M01-nél.
 - **Alprogramok** (M98 P…, G65 P…, az alprogramokból hívottak is): lásd [Alprogramok](#alprogramok). Alprogram közben a hívó M98 sor világít. M99 a főprogramban: vége.
-- **Nullpont-ellenőrzés**: ha a bal és jobb program nullpontja (#5221/#5222, G10 L2) vagy koordináta-rendszere eltér, figyelmeztet, a sorokat pirossal jelöli, a szimuláción piros sáv.
+- **Nullpont-ellenőrzés**: ha a bal és jobb program nullpontja (#5221/#5222, G10 L2) vagy koordináta-rendszere eltér, a sorokat pirossal jelöli és a ⚠ listába teszi; felugró ablak nincs (pl. típusváltásnál, amíg a másik oldalt is átírod), pár másodperc múlva csak az állapotsor jelez.
 - Szerszám mellett szövegdoboz: sor, N, szerszám, X Ø / Z, fordulat, **vágósebesség az aktuális átmérőn**, előtolás mm/ford és mm/perc.
 - Osztott (bal | jobb) vagy közös nézet.
 

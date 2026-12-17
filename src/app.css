@@ -356,12 +356,20 @@ table.sp-tab td.sp-act button, .sp-dirs button, #spAddDir { margin-left: 4px; pa
 .sp-diag { border: 1px solid #e5393588; border-radius: 6px; padding: 6px 10px; margin: 6px 0; font-size: 12px; }
 .sp-diag ul { margin: 4px 0 4px 18px; padding: 0; } .sp-diag code { word-break: break-all; }
 
-/* alacsony szimulációs terület (fekvő telefon): két oszlop, kisebb gombok, görgethető */
+/* a szimulációs eszköztár oszlopszámát és gombméretét a fitSimTools() állítja (a rendelkezésre álló magasság szerint) */
+.sim-tools.grid { display: grid !important; gap: 2px; }
+.sim-tools.grid .seg { display: contents; }
+.sim-tools button, .sim-tools .seg button { width: var(--tb, 34px) !important; height: calc(var(--tb, 32px) - 2px) !important; }
 @media (max-height: 560px) {
-  .sim-tools { display: grid; grid-template-columns: repeat(2, 30px); gap: 2px; top: 20px; right: 3px; max-height: calc(100% - 24px); }
-  .sim-tools .seg { display: contents; }
-  .sim-tools button, .sim-tools .seg button { width: 30px; height: 26px; font-size: 12px; }
-  .viewpad { right: 70px; bottom: 44px; }
+  .viewpad { right: 76px; bottom: 44px; }
   .viewpad .vp-grid { grid-template-columns: repeat(4, 48px); }
   .viewpad .vp-grid button { height: 21px; font-size: 10px; }
+}
+/* makró táblázat alacsony képernyőn (fekvő telefon, billentyűzet nyitva) */
+@media (max-height: 560px) {
+  .macro-panel { top: 2px !important; bottom: auto; max-height: calc(100dvh - 4px) !important; }
+  .macro-panel .mp-head, .macro-panel .mp-foot { padding: 3px 6px; gap: 4px; }
+  .macro-panel .mp-body { min-height: 110px; }
+  .macro-panel .mg-hint { font-size: 11px; margin: 2px 6px; max-height: 2.6em; overflow: hidden; }
+}
 }
