@@ -20,7 +20,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.5.3';
+const VERSION = '0.5.4';
 
 class App {
   constructor() {
