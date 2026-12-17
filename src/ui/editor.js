@@ -72,9 +72,11 @@ function syntaxPlugin(getSync) {
 }
 const refreshFx = StateEffect.define();
 
+const hasFiles = ev => !!ev.dataTransfer && [...(ev.dataTransfer.types || [])].includes('Files');
+
 export class NcEditor {
-  constructor(parent, { onChange, onCursorLine, onJumpLine, getSync }) {
-    this.onChange = onChange; this.onCursorLine = onCursorLine; this.onJumpLine = onJumpLine;
+  constructor(parent, { onChange, onCursorLine, onJumpLine, getSync, onDropFiles }) {
+    this.onChange = onChange; this.onCursorLine = onCursorLine; this.onJumpLine = onJumpLine; this.onDropFiles = onDropFiles;
     this.getSync = getSync || (() => ({ min: 500, max: 599 }));
     this.info = { sync: [], warnings: [], simLine: null, selLine: null };
     this.lastCursorLine = -1;
@@ -112,6 +114,14 @@ export class NcEditor {
           EditorView.theme({ '&': { height: '100%' }, '.cm-scroller': { overflow: 'auto' } }),
     ];
     this.view = new EditorView({ parent, state: this.makeState('') });
+    // fájl behúzása: ne illessze be a szövegbe, hanem nyissa meg új fülön
+    // (rögzítő fázisban, hogy a CodeMirror saját beillesztése elé kerüljön)
+    parent.addEventListener('dragover', ev => { if (hasFiles(ev)) { ev.preventDefault(); ev.stopPropagation(); ev.dataTransfer.dropEffect = 'copy'; } }, true);
+    parent.addEventListener('drop', ev => {
+      if (!hasFiles(ev)) return;
+      ev.preventDefault(); ev.stopPropagation();
+      self.onDropFiles && self.onDropFiles([...ev.dataTransfer.files]);
+    }, true);
   }
   // Fülenként külön állapot (szöveg + visszavonás-előzmény)
   makeState(text) { return EditorState.create({ doc: text, extensions: this.extensions }); }
