@@ -6,7 +6,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.4.10** · Készítő: **pbalee**
+Jelenlegi verzió: **0.5.0** · Készítő: **pbalee**
 
 ---
 
@@ -16,7 +16,7 @@ Jelenlegi verzió: **0.4.10** · Készítő: **pbalee**
 - [Telepítés és futtatás](#telepítés-és-futtatás) – [Windows](#windows) · [Arch Linux](#arch-linux) · [Android](#android)
 - [Első lépések](#első-lépések)
 - [A felület](#a-felület)
-- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
+- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Alprogramok](#alprogramok) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
 - [Gépek és beállítások](#gépek-és-beállítások)
 - [Adatmappa](#adatmappa)
 - [Billentyűk és mozdulatok](#billentyűk-és-mozdulatok)
@@ -103,7 +103,7 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 
 - Frissítés: töltsd le és telepítsd újra az APK-t – felülírja, a beállítások megmaradnak.
 - Pendrive (USB OTG): a 📂 megnyitásnál a fájlválasztóban a pendrive is megjelenik, és a program az eredeti fájlba is vissza tud menteni.
-- Ha a programot tallózással (pendrive-ról) nyitod meg, az Android csak azt az egy fájlt engedi elérni – az alprogramot ilyenkor az **O+** gombbal töltsd be, vagy nyisd meg a programot a CNC-Editor könyvtárból (🗂).
+- Ha a programot tallózással (pendrive-ról) nyitod meg, az Android csak azt az egy fájlt engedi elérni – az alprogramokhoz adj meg egy **alprogram-mappát** (O+ → ＋ Alprogram-mappa), vagy töltsd be őket az **O+** panelen (több fájl egyszerre is).
 
 ---
 
@@ -141,7 +141,7 @@ Kódpanel fejléc gombjai:
 | ⤓ | szimuláció ugrása a kurzor sorához (dupla kattintás a sorra ugyanezt teszi) |
 | fx | a kurzor sorának kiértékelése (F9) |
 | # | makró táblázat |
-| O+ | alprogram kézi betöltése |
+| O+ | alprogramok panel (hívott alprogramok, keresési mappák, betöltés) |
 | ⇄ | összehasonlítás egy másik nyitott programmal |
 | ✕ | a fül bezárása |
 
@@ -170,7 +170,7 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - **Két program párhuzamosan, időarányosan**: az M500–M599 szinkronkódoknál a gyorsabb oldal megvárja a másikat; a szinkronpontok a pályán is látszanak.
 - Egy programnál a szinkronkódok átugorva, a kódban sávozott figyelmeztetéssel.
 - **M0/M1 stop** pipa (alapból kikapcsolva): bekapcsolva a lejátszás megáll M00 / M01-nél.
-- **Alprogramok** (M98 P…, G65): ugyanabból a fájlból, ugyanabból a mappából (O0004, O0004.NC, 4.EIA …), vagy kézzel (O+). Alprogram közben a hívó M98 sor világít. M99 a főprogramban: vége.
+- **Alprogramok** (M98 P…, G65 P…, az alprogramokból hívottak is): lásd [Alprogramok](#alprogramok). Alprogram közben a hívó M98 sor világít. M99 a főprogramban: vége.
 - **Nullpont-ellenőrzés**: ha a bal és jobb program nullpontja (#5221/#5222, G10 L2) vagy koordináta-rendszere eltér, figyelmeztet, a sorokat pirossal jelöli, a szimuláción piros sáv.
 - Szerszám mellett szövegdoboz: sor, N, szerszám, X Ø / Z, fordulat, **vágósebesség az aktuális átmérőn**, előtolás mm/ford és mm/perc.
 - Osztott (bal | jobb) vagy közös nézet.
@@ -208,6 +208,17 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - Példa: ☰ → **Példa betöltése** (kitalált O2000: esztergálás, polár hatlap, radiális és homlok furatok).
 
 Még nem szimulált: G74–G76 / G274–G276 ciklusok, fúróciklusok (G83–G89), hengerpalást-interpoláció (G7.1), TCP, a darabátadás (az ellenorsó mozgása csak időt ad).
+
+### Alprogramok
+
+A kódpanel **O+** gombja (vagy ☰ → *Alprogramok*) megnyitja az **Alprogramok** panelt:
+
+- **Lista**: minden hívott alprogram (az alprogramokból hívottak is), és hogy honnan jött: ✓ *ugyanebben a fájlban*, ✓ *a főprogram mappája*, ✓ *a gép könyvtára*, ✓ *alprogram-mappa*, ✓ *kézzel* – vagy ✗ *hiányzik* (kihagyva).
+- **Megnyitás**: az alprogram új fülön, szerkeszthetően (mappából / kézzel betöltöttnél az eredeti fájlba menthető). Amíg nyitva van, a főprogram szimulációja a fül – akár még nem mentett – szövegével számol.
+- **Betöltés… / Csere…**: fájl kiválasztása egy adott számhoz. **Több fájl betöltése…** vagy **behúzás a panelre**: több alprogram egyszerre – a fájlban lévő O-szám (`O2000`, `<O2000…>`), ennek híján a fájlnév szerint kerülnek a helyükre.
+- **Keresési sorrend**: 1) ugyanebben a fájlban, 2) a főprogram mappája, 3) a gép könyvtára (`CNC-Editor/<gép>/…`), 4) a gép **alprogram-mappái** – ezeket a panelen adhatod hozzá (＋ Alprogram-mappa hozzáadása…), gépenként megjegyzi. Fájlnevek: `O2000`, `O2000.NC`, `2000.EIA`, `O2000.MIN`, `.TXT`, `.ISO`, `.PRG` …
+- **Megjegyzi**: a kézzel betöltött alprogramokat főprogramonként elmenti – legközelebb a főprogram megnyitásakor magától újra betölti őket (ha a fájl még megvan).
+- **Androidon** a kiválasztott alprogram-mappát a rendszer tartósan engedélyezi, így pendrive-ról tallózott főprogramnál is működik a keresés. Böngészőben mappa nem adható meg, ott a több fájl betöltése használható.
 
 ### Makró táblázat
 

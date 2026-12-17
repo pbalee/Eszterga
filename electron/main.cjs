@@ -63,12 +63,16 @@ ipcMain.handle('openFile', async (e, dir) => {
   const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { defaultPath: dir, properties: ['openFile'], filters: [{ name: 'Minden fájl', extensions: ['*'] }, { name: 'NC programok', extensions: ['nc', 'txt', 'iso', 'prg', 'cnc', 'tap'] }] });
   return r.canceled ? null : r.filePaths[0];
 });
+ipcMain.handle('openFiles', async (e, dir) => {
+  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { defaultPath: dir, properties: ['openFile', 'multiSelections'], title: 'Alprogramok kiválasztása (több is)' });
+  return r.canceled ? [] : r.filePaths;
+});
 ipcMain.handle('saveFile', async (e, dir, name) => {
   const r = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender), { defaultPath: path.join(dir || app.getPath('documents'), name || 'O0001') });
   return r.canceled ? null : r.filePath;
 });
-ipcMain.handle('pickFolder', async (e) => {
-  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { properties: ['openDirectory', 'createDirectory'], title: 'Adatmappa (ebben jön létre a CNC-Editor mappa)' });
+ipcMain.handle('pickFolder', async (e, title) => {
+  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { properties: ['openDirectory', 'createDirectory'], title: title || 'Adatmappa (ebben jön létre a CNC-Editor mappa)' });
   return r.canceled ? null : r.filePaths[0];
 });
 

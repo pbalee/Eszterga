@@ -1,6 +1,6 @@
 // Android (Capacitor) platform – a saját CncFs natív bővítményen keresztül (Storage Access Framework)
 // Így pendrive (USB OTG), memóriakártya és belső tár is elérhető, és az eredeti fájl felülírható.
-import { APP_DIR, sideDir, subNames, libDirs } from './common.js';
+import { APP_DIR, sideDir, subNames, libDirs, matchSubs } from './common.js';
 import { registerPlugin } from '@capacitor/core';
 
 const CncFs = registerPlugin('CncFs');
@@ -76,16 +76,30 @@ export class AndroidPlatform {
     await this.fs.writePath({ tree: this.tree, path, text });
     return { type: 'tree', tree: this.tree, path, dir: this.libPath(machine, side), name };
   }
-  async resolveSubs(ref, nums) {
-    const out = new Map();
-    if (!ref || ref.type !== 'tree') return out;
-    let items = [];
-    try { items = (await this.fs.listDir({ tree: ref.tree, path: ref.dir })).items || []; } catch { return out; }
-    const names = new Map(items.filter(i => !i.dir).map(i => [i.name.toUpperCase(), i.name]));
-    for (const n of nums) for (const nm of subNames(n)) {
-      const real = names.get(nm.toUpperCase());
-      if (real) { try { out.set(n, (await this.fs.readPath({ tree: ref.tree, path: ref.dir + '/' + real })).text); } catch { /* */ } break; }
+  // alprogramok: 1) a főprogram mappája (ha a könyvtárból nyílt), 2) a gép könyvtára, 3) a kiválasztott alprogram-mappák
+  async resolveSubs(ref, nums, opt = {}) {
+    const out = new Map(); let rest = [...nums];
+    const dirs = [];
+    if (ref && ref.type === 'tree') dirs.push({ tree: ref.tree, dir: ref.dir, label: 'a főprogram mappája' });
+    if (this.tree && opt.machine) dirs.push({ tree: this.tree, dir: this.libPath(opt.machine, opt.side || 'P'), label: 'a gép könyvtára' });
+    for (const d of opt.dirs || []) if (d && d.id) dirs.push({ tree: d.id, dir: '', label: d.label || 'alprogram-mappa' });
+    const seen = new Set();
+    for (const { tree, dir, label } of dirs) {
+      if (!rest.length) break;
+      const key = tree + '|' + dir; if (seen.has(key)) continue; seen.add(key);
+      let items = [];
+      try { items = (await this.fs.listDir({ tree, path: dir })).items || []; } catch { continue; }
+      for (const [n, real] of matchSubs(items, rest)) {
+        const path = dir ? dir + '/' + real : real;
+        try { out.set(n, { text: (await this.fs.readPath({ tree, path })).text, label, name: real, ref: { type: 'tree', tree, path, dir, name: real } }); } catch { /* */ }
+      }
+      rest = rest.filter(n => !out.has(n));
     }
     return out;
+  }
+  async pickSubFolder() { const r = await this.fs.pickFolder(); return r && r.uri ? { id: r.uri, label: r.name || 'alprogram-mappa' } : null; }
+  async openPrograms() {
+    const r = await this.fs.pickFiles();
+    return ((r && r.files) || []).map(f => ({ name: f.name, text: f.text, ref: { type: 'uri', uri: f.uri, name: f.name } }));
   }
 }

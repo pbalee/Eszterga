@@ -86,6 +86,20 @@ export class BrowserPlatform {
     }
     return out;
   }
+  async openPrograms() {
+    if (window.showOpenFilePicker) {
+      try {
+        const hs = await window.showOpenFilePicker({ multiple: true }); const out = [];
+        for (const h of hs) { const f = await h.getFile(); out.push({ name: f.name, text: new TextDecoder('latin1').decode(await f.arrayBuffer()), ref: { type: 'fsa', handle: h } }); }
+        return out;
+      } catch (e) { if (e.name === 'AbortError') return []; }
+    }
+    return new Promise(resolve => {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true;
+      inp.onchange = async () => { const out = []; for (const f of inp.files) out.push({ name: f.name, text: new TextDecoder('latin1').decode(await f.arrayBuffer()), ref: { type: 'blob', name: f.name } }); resolve(out); };
+      inp.click();
+    });
+  }
 }
 
 async function writeHandle(h, text) {

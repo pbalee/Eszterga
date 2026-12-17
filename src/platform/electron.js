@@ -1,5 +1,5 @@
 // Asztali (Electron) platform: Windows és Arch Linux
-import { APP_DIR, sideDir, subNames, libDirs } from './common.js';
+import { APP_DIR, sideDir, subNames, libDirs, matchSubs } from './common.js';
 
 export class ElectronPlatform {
   constructor(n) { this.kind = 'electron'; this.n = n; this.base = null; }
@@ -52,18 +52,30 @@ export class ElectronPlatform {
     const p = this.n.join(d, name); await this.n.writeFile(p, text);
     return { type: 'path', path: p };
   }
-  async resolveSubs(ref, nums) {
-    const out = new Map();
-    if (!ref || ref.type !== 'path') return out;
-    const dir = this.n.dirname(ref.path);
-    const items = await this.n.listDir(dir).catch(() => []);
-    const names = new Map(items.filter(i => !i.dir).map(i => [i.name.toUpperCase(), i.name]));
-    for (const n of nums) {
-      for (const nm of subNames(n)) {
-        const real = names.get(nm.toUpperCase());
-        if (real) { out.set(n, await this.n.readFile(this.n.join(dir, real))); break; }
+  // alprogramok: 1) a főprogram mappája, 2) a gép könyvtára, 3) a gép alprogram-mappái
+  async resolveSubs(ref, nums, opt = {}) {
+    const out = new Map(); let rest = [...nums];
+    const dirs = [];
+    if (ref && ref.type === 'path') dirs.push({ dir: this.n.dirname(ref.path), label: 'a főprogram mappája' });
+    if (opt.machine) dirs.push({ dir: this.libPath(opt.machine, opt.side || 'P'), label: 'a gép könyvtára' });
+    for (const d of opt.dirs || []) if (d && d.id) dirs.push({ dir: d.id, label: d.label || d.id });
+    const seen = new Set();
+    for (const { dir, label } of dirs) {
+      if (!rest.length) break;
+      if (seen.has(dir)) continue; seen.add(dir);
+      const items = await this.n.listDir(dir).catch(() => []);
+      for (const [n, real] of matchSubs(items, rest)) {
+        const p = this.n.join(dir, real);
+        try { out.set(n, { text: await this.n.readFile(p), label, name: real, ref: { type: 'path', path: p } }); } catch { /* */ }
       }
+      rest = rest.filter(n => !out.has(n));
     }
+    return out;
+  }
+  async pickSubFolder() { const p = await this.n.pickFolder('Alprogram-mappa kiválasztása'); return p ? { id: p, label: p } : null; }
+  async openPrograms() {
+    const ps = await this.n.openFiles(this.appDir()); const out = [];
+    for (const p of ps || []) { try { out.push({ name: this.n.basename(p), text: await this.n.readFile(p), ref: { type: 'path', path: p } }); } catch { /* */ } }
     return out;
   }
 }

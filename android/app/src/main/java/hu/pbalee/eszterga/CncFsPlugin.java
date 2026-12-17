@@ -114,6 +114,42 @@ public class CncFsPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void pickFiles(PluginCall call) {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("*/*");
+        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        i.addFlags(RW | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        startActivityForResult(call, i, "pickFilesResult");
+    }
+
+    @ActivityCallback
+    private void pickFilesResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        JSArray files = new JSArray();
+        Intent data = result.getData();
+        if (result.getResultCode() == Activity.RESULT_OK && data != null) {
+            java.util.ArrayList<Uri> uris = new java.util.ArrayList<>();
+            if (data.getClipData() != null) {
+                for (int k = 0; k < data.getClipData().getItemCount(); k++) uris.add(data.getClipData().getItemAt(k).getUri());
+            } else if (data.getData() != null) uris.add(data.getData());
+            for (Uri uri : uris) {
+                try {
+                    persist(uri);
+                    JSObject f = new JSObject();
+                    f.put("uri", uri.toString());
+                    f.put("name", displayName(uri));
+                    f.put("text", readText(uri, StandardCharsets.ISO_8859_1));
+                    files.put(f);
+                } catch (Exception e) { /* kihagyjuk */ }
+            }
+        }
+        JSObject r = new JSObject();
+        r.put("files", files);
+        call.resolve(r);
+    }
+
+    @PluginMethod
     public void readUri(PluginCall call) {
         try {
             JSObject r = new JSObject();
