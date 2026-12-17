@@ -313,8 +313,8 @@ export function defaultSettings() {
       defaultMachine('Eszterga 1', 'dual'),
       defaultMachine('Eszterga 2', 'dual'),
       defaultMillMachine('Maró Fanuc', 'fanuc'),
-      defaultMillMachine('Maró Mazak', 'mazak'),
-      defaultMillTurnMachine('Integrex i-200S'),
+      defaultMillMachine('Maró EIA', 'mazak'),
+      defaultMillTurnMachine('Esztergamaró'),
     ],
     millAdded: true, mtAdded: true,
     view: { layout: 'split', showFuture: true, showLabels: true, hideSim: false, hideCode: false, linkZoom: false, codeTab: 'L', millFrame: 'part', millPreset: 'iso' },
@@ -336,7 +336,7 @@ export function defaultMillMachine(id, control = 'fanuc') {
   };
 }
 
-// Esztergamaró központ (pl. Integrex): X Y Z, B (marófej döntés), C (főorsó); X átmérőben
+// Esztergamaró központ: X Y Z, B (marófej döntés), C (főorsó); X átmérőben
 export function defaultMillTurnMachine(id) {
   return {
     ...defaultMillMachine(id, 'mazak'), kinType: 'millturn',

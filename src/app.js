@@ -19,7 +19,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 
 class App {
   constructor() {
@@ -1256,7 +1256,7 @@ class App {
       <div class="tabpage on" data-page="gep">
         <label class="row">Gép <span style="display:flex;gap:4px"><select name="machine">${S.machines.map(x => opt(x.id, m.id, x.name)).join('')}</select><button type="button" id="mAdd">Új</button><button type="button" id="mDel">Töröl</button></span></label>
         <label class="row">Gép neve (mappanév is)<input type="text" name="mName" value="${esc(m.name)}"></label>
-        <label class="row">Gép típusa <select name="mType">${opt('lathe', this.modeOf(m), 'Eszterga (1 vagy 2 revolver)')}${opt('mill', this.modeOf(m), 'Marógép / megmunkálóközpont (5 tengely, A/C)')}${opt('mt', this.modeOf(m), 'Esztergamaró (X Y Z, B fej, C orsó – pl. Integrex)')}</select></label>
+        <label class="row">Gép típusa <select name="mType">${opt('lathe', this.modeOf(m), 'Eszterga (1 vagy 2 revolver)')}${opt('mill', this.modeOf(m), 'Marógép / megmunkálóközpont (5 tengely, A/C)')}${opt('mt', this.modeOf(m), 'Esztergamaró (X Y Z, B fej, C orsó)')}</select></label>
         ${m.type === 'mill' ? this.millSettingsHtml(m, opt) : `
         <label class="row">Revolverek <select name="mSides">${opt('dual', m.sides, 'Két revolver (bal + jobb)')}${opt('L', m.sides, 'Egy revolver – bal oldalon')}${opt('R', m.sides, 'Egy revolver – jobb oldalon')}</select></label>
         <h4>Referenciapontok (G28) – munkadarab koordinátában</h4>
@@ -1542,6 +1542,15 @@ function mergeSettings(def, s) {
   out.sim = { ...def.sim, ...(s.sim || {}) };
   out.colors = { ...(s.colors || {}) };
   out.machines = (s.machines && s.machines.length ? s.machines : def.machines).map(m => (m.type === 'mill' ? (m.kinType === 'millturn' ? { ...defaultMillTurnMachine(m.id), ...m, mt: { ...defaultMillTurnMachine(m.id).mt, ...(m.mt || {}) } } : { ...defaultMillMachine(m.id, m.control), ...m }) : { ...defaultMachine(m.id), ...m }));
+  // a korábbi, típusnévvel elnevezett gyári gépek semleges nevet kapnak (csak ha a felhasználó nem nevezte át)
+  const RENAME = { 'Integrex i-200S': 'Esztergamaró', 'Maró Mazak': 'Maró EIA' };
+  for (const m of out.machines) {
+    const nn = RENAME[m.id];
+    if (!nn || m.name !== m.id || out.machines.some(x => x.id === nn)) continue;
+    m.id = nn; m.name = nn;
+    if (out.machine === Object.keys(RENAME).find(k => RENAME[k] === nn)) out.machine = nn;
+    for (const k in (out.lastMachine || {})) if (RENAME[out.lastMachine[k]] === nn) out.lastMachine[k] = nn;
+  }
   // régebbi beállításfájl: az esztergamaró hozzáadása egyszer
   if (!s.mtAdded) { for (const m of def.machines) if (m.kinType === 'millturn' && !out.machines.some(x => x.id === m.id)) out.machines.push(m); out.mtAdded = true; }
   // régebbi beállításfájl: a két marógép hozzáadása egyszer
