@@ -1,5 +1,5 @@
 // Asztali (Electron) platform: Windows és Arch Linux
-import { APP_DIR, sideDir, subNames, libDirs, matchSubs, scanDirByContent } from './common.js';
+import { APP_DIR, sideDir, subNames, libDirs, matchSubs, scanDirByContent, safeName } from './common.js';
 
 export class ElectronPlatform {
   constructor(n) { this.kind = 'electron'; this.n = n; this.base = null; }
@@ -38,7 +38,7 @@ export class ElectronPlatform {
     await this.n.writeFile(p, text);
     return { name: this.n.basename(p), ref: { type: 'path', path: p } };
   }
-  libPath(machine, side) { return this.n.join(this.appDir(), machine, sideDir(side)); }
+  libPath(machine, side) { return this.n.join(this.appDir(), safeName(machine), sideDir(side)); }
   async ensureLibrary(machines) { for (const m of libDirs(machines)) for (const s of m.dirs) await this.n.mkdirp(this.libPath(m.id, s)); }
   async listLibrary(machine, side) {
     const d = this.libPath(machine, side);

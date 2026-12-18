@@ -1,7 +1,7 @@
 {
   "name": "eszterga-cnc-editor",
   "productName": "Eszterga CNC Editor",
-  "version": "0.5.6",
+  "version": "0.5.7",
   "description": "CNC program szerkesztő és esztergálási szerszámpálya szimulátor két revolveres gépekhez",
   "main": "electron/main.cjs",
   "author": {
@@ -62,7 +62,17 @@
       "fpm": [
         "--description=Eszterga CNC Editor - CNC program szerkeszto es szerszampalya szimulator"
       ]
-    }
+    },
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "THIRD-PARTY-NOTICES.md",
+        "to": "THIRD-PARTY-NOTICES.md"
+      }
+    ]
   },
   "devDependencies": {
     "@capacitor/android": "^9.2.0",

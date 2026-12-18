@@ -48,6 +48,11 @@ export async function scanDirByContent(cache, key, items, nums, read) {
 }
 
 export const APP_DIR = 'CNC-Editor';
+// gépnévből biztonságos mappanév (nincs / \\ : * ? " < > |, nincs .. és vezérlőkarakter)
+export function safeName(s) {
+  const t = String(s ?? '').replace(/[\/\\:*?"<>|\x00-\x1f]/g, '_').replace(/^\.+$/, '_').trim().slice(0, 120);
+  return t || '_';
+}
 export function sideDir(side) { return side === 'P' ? 'programok' : side === 'L' ? 'bal' : 'jobb'; }
 // gépek listája: ['Eszterga 1', …] vagy [{ id, dirs: ['L','R'] | ['P'] }]
 export function libDirs(machines) { return machines.map(m => typeof m === 'string' ? { id: m, dirs: ['L', 'R'] } : { id: m.id, dirs: m.dirs || ['L', 'R'] }); }

@@ -20,7 +20,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.5.6';
+const VERSION = '0.5.7';
 
 class App {
   constructor() {
@@ -82,6 +82,24 @@ class App {
     this.status('Kész. Nyiss meg egy programot (📂), vagy a ☰ menüből tölts be példát.');
     const restored = await this.restoreSession();
     if (location.hash === '#demo' && !restored) this.loadSample();
+    if (!this.settings.safetyAck && location.hash !== '#demo') setTimeout(() => this.safetyNotice(true), 300);
+  }
+  // CNC-biztonsági figyelmeztetés (első indításkor egyszer, és a Névjegyben)
+  static SAFETY_HTML = `<p><b>FIGYELMEZTETÉS – A szimuláció kizárólag tájékoztató jellegű.</b></p>
+    <p>Nem garantálja a CNC-program tényleges gépi végrehajtásának helyességét vagy biztonságosságát. A szimuláció nem helyettesíti a gépgyártói dokumentációt, a vezérlő tényleges viselkedésének ellenőrzését, az ütközésvizsgálatot, valamint a megfelelő biztonsági eljárásokat. Anyagleválasztást és ütközést nem vizsgál, egyes ciklusokat és funkciókat nem vagy csak egyszerűsítve szimulál.</p>
+    <p>A programot a gépen kizárólag megfelelő szakmai ellenőrzés után futtasd (próbafutás csökkentett előtolással, egyes mondatos léptetés, biztonságos távolság).</p>`;
+  safetyNotice(first) {
+    this.dialog({ title: '⚠ Biztonsági figyelmeztetés', body: App.SAFETY_HTML + (first ? '<p class="hint">Ez az ablak csak egyszer jelenik meg; később a ☰ → Névjegy alatt is elolvasható.</p>' : ''),
+      buttons: [['Megértettem', 'ok', true]], onClose: () => { if (!this.settings.safetyAck) { this.settings.safetyAck = VERSION; this.saveSettings(); } } });
+  }
+  // a programmal szállított licencjegyzék megjelenítése
+  async showNotices() {
+    let txt = null;
+    try { const r = await fetch('THIRD-PARTY-NOTICES.txt'); if (r.ok) txt = await r.text(); } catch { /* */ }
+    if (!txt && window.cncNative && window.cncNative.readAppFile) { try { txt = await window.cncNative.readAppFile('THIRD-PARTY-NOTICES.txt'); } catch { /* */ } }
+    if (!txt) { try { const x = new XMLHttpRequest(); x.open('GET', 'THIRD-PARTY-NOTICES.txt', false); x.send(); if (x.responseText) txt = x.responseText; } catch { /* */ } }
+    const d = this.dialog({ title: 'Külső komponensek és licencek', body: txt ? `<pre class="notices">${esc(txt)}</pre>` : '<p>A licencjegyzék itt nem olvasható be. Megtalálod a program mappájában (THIRD-PARTY-NOTICES.md) és a GitHubon: github.com/pbalee/Eszterga/blob/main/THIRD-PARTY-NOTICES.md</p>', buttons: [['Bezár', 'ok', true]] });
+    d.classList.add('wide');
   }
 
   // ---------- Dokumentumok / fülek ----------
@@ -1826,7 +1844,11 @@ class App {
         <tr><td>fájl behúzása</td><td>megnyitás új fülön</td></tr>
       </table>
       <p class="hint">Leírás, letöltés: github.com/pbalee/Eszterga</p>
-      <p class="hint">Felhasznált nyílt forrású könyvtárak: CodeMirror 6 (MIT), Electron (MIT, Chromium: BSD és mások), Capacitor (MIT), AndroidX DocumentFile (Apache 2.0). Az említett vezérlő- és gyártónevek a jogtulajdonosok védjegyei; a program független tőlük.</p>`);
+      <details><summary><b>⚠ Biztonsági figyelmeztetés</b></summary>${App.SAFETY_HTML}</details>
+      <p class="hint"><b>Függetlenségi nyilatkozat:</b> Ez a szoftver független fejlesztésű termék. Nem áll kapcsolatban, nem áll partnerségben és nem áll jóváhagyási kapcsolatban a benne megnevezett CNC-vezérlő- és gépgyártókkal. A gyártónevek és védjegyek az adott jogtulajdonosok tulajdonát képezik; a programban csak a programformátum (pl. Fanuc, Mazak EIA) megjelölésére szerepelnek. A témák színvilága csak hangulatában idéz egyes vezérlőket és szerkesztőket.</p>
+      <p class="hint">Licenc: MIT, Copyright (c) 2026 pbalee. A program „ahogy van” (AS IS) kerül átadásra, mindennemű garancia nélkül – a részletek a LICENSE fájlban.</p>
+      <p class="hint">Felhasznált nyílt forrású komponensek: CodeMirror 6 (MIT), Electron (MIT; Chromium: BSD és mások), Capacitor (MIT), AndroidX (Apache 2.0) és ezek függőségei – <a href="#" id="aboutNotices">teljes licencjegyzék</a>.</p>`);
+    setTimeout(() => { const a = document.getElementById('aboutNotices'); if (a) a.onclick = e => { e.preventDefault(); this.showNotices(); }; }, 0);
   }
 
   // ---------- Párbeszédablakok ----------

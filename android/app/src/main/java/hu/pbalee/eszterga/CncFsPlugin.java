@@ -227,10 +227,13 @@ public class CncFsPlugin extends Plugin {
         DocumentFile cur = DocumentFile.fromTreeUri(getContext(), Uri.parse(tree));
         if (cur == null) throw new Exception("A mappa nem érhető el – válaszd ki újra.");
         if (path == null || path.isEmpty()) return cur;
+        if (path.indexOf('\\') >= 0 || path.indexOf('\0') >= 0 || path.length() > 1024) throw new Exception("Érvénytelen útvonal: " + path);
         String[] parts = path.split("/");
         for (int k = 0; k < parts.length; k++) {
             String p = parts[k];
-            if (p.isEmpty()) continue;
+            if (p.isEmpty() || p.equals(".")) continue;
+            // a kiválasztott mappából kilépni nem lehet; vezérlőkarakter, túl hosszú név nem megengedett
+            if (p.equals("..") || p.length() > 255 || p.chars().anyMatch(ch -> ch < 32)) throw new Exception("Érvénytelen útvonal: " + path);
             boolean last = k == parts.length - 1;
             DocumentFile next = cur.findFile(p);
             if (next == null) {
