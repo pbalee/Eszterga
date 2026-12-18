@@ -2,13 +2,15 @@
 
 CNC program szerkesztő és szerszámpálya-szimulátor **esztergákhoz** (egy vagy két revolver, M5xx szinkron), **5 tengelyes marógépekhez** (A/C asztal, Fanuc és Mazak EIA) és **esztergamaró központokhoz** (X Y Z, B fej, C orsó; vízszintes és függőleges kivitel, EIA/ISO). Fanuc jellegű G-kódok, makrók, alprogramok, Excel-szerű makró táblázat.
 
+> ⚠ **FIGYELMEZTETÉS – A szimuláció kizárólag tájékoztató jellegű.** Nem garantálja a CNC-program tényleges gépi végrehajtásának helyességét vagy biztonságosságát. Nem helyettesíti a gépgyártói dokumentációt, a vezérlő tényleges viselkedésének ellenőrzését, az ütközésvizsgálatot és a megfelelő biztonsági eljárásokat; anyagleválasztást és ütközést nem vizsgál, egyes funkciókat nem vagy csak egyszerűsítve szimulál (lásd [Korlátok](#korlátok)). A programot a gépen kizárólag megfelelő szakmai ellenőrzés után futtasd.
+
 > Hogyan működik belül (értelmező, makrók, ciklusok, rajzolás)? → **[HOGYAN-MUKODIK.md](HOGYAN-MUKODIK.md)**
 
 Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, telepítés nélkül)**, **Arch Linux (pacman csomag / AppImage)**.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.5.6** · Készítő: **pbalee**
+Jelenlegi verzió: **0.5.7** · Készítő: **pbalee**
 
 ---
 
@@ -415,14 +417,47 @@ test/run.mjs          önellenőrzés
 
 ## Licencek
 
-A program saját kódja MIT-licenc alatt áll, lásd a [LICENSE](LICENSE) fájlt. Felhasznált nyílt forrású könyvtárak:
+A program saját kódja MIT-licenc alatt áll (Copyright (c) 2026 pbalee), lásd a [LICENSE](LICENSE) fájlt. A program „ahogy van” (AS IS) kerül átadásra, mindennemű garancia nélkül.
 
-| Könyvtár | Mire | Licenc |
+**Külső komponensek:** a teljes, automatikusan generált licencjegyzék – minden ténylegesen a programba kerülő csomag neve, verziója, licence és teljes licencszövege – a **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)** fájlban van. Minden fordításkor újragenerálódik (`scripts/notices.mjs`), és benne van minden kiadásban: Windowson / Linuxon a program mappájában (`THIRD-PARTY-NOTICES.md`, `LICENSE.txt`, valamint az Electron saját `LICENSE.electron.txt` és `LICENSES.chromium.html` fájlja), Androidon és asztali gépen a programban is: ☰ → Névjegy → *teljes licencjegyzék*.
+
+Röviden:
+
+| Komponens | Mire | Licenc |
 |---|---|---|
-| [CodeMirror 6](https://codemirror.net) | kódszerkesztő | MIT |
-| [Electron](https://www.electronjs.org) (Chromium) | Windows / Linux keret | MIT (Chromium: BSD és mások) |
+| [CodeMirror 6](https://codemirror.net) és függőségei (@lezer, style-mod, w3c-keyname, crelt …) | kódszerkesztő | MIT |
+| [Electron](https://www.electronjs.org) (Chromium, Node.js) | Windows / Linux keret | MIT (Chromium: BSD és mások – LICENSES.chromium.html) |
 | [Capacitor](https://capacitorjs.com) | Android keret | MIT |
-| AndroidX DocumentFile | fájlkezelés Androidon | Apache 2.0 |
-| esbuild, electron-builder | csak a fordításhoz | MIT |
+| AndroidX (appcompat, core, webkit, documentfile …), Apache Cordova framework | Android könyvtárak | Apache 2.0 |
+| esbuild, electron-builder, Gradle | csak a fordításhoz | MIT / Apache 2.0 |
 
-A témák egy része ismert, szabad színpaletták (Dracula, Nord, Solarized, Gruvbox, Catppuccin, Tokyo Night, One Dark) alapján készült. A vezérlőgyártók nevét viselő témák csak hangulatukban idézik a vezérlőket. A leírásban és a programban említett gép- és vezérlőnevek (pl. Fanuc, Mazak, Mazatrol, Siemens, Heidenhain, Okuma, Haas) csak azt jelzik, milyen programformátumhoz készült a szimuláció; a nevek a jogtulajdonosok védjegyei, a program független, nincs kapcsolata velük, és nem tartalmaz tőlük származó anyagot.
+### A témák eredete
+
+A témák **csak színértékeket** tartalmaznak (háttér, betű, kiemelés), saját kódként újra megadva – más projektből forráskód nem került át. A szabad palettákon alapuló témák eredete:
+
+| Téma | Eredeti paletta | Licenc |
+|---|---|---|
+| Dracula | draculatheme.com (Zeno Rocha) | MIT |
+| Nord | nordtheme.com (Arctic Ice Studio / Sven Greb) | MIT |
+| Solarized világos / sötét | ethanschoonover.com/solarized (Ethan Schoonover) | MIT |
+| Gruvbox | github.com/morhetz/gruvbox (Pavel Pertsev) | MIT/X11 |
+| Catppuccin Latte / Mocha | catppuccin.com | MIT |
+| Tokyo Night | github.com/enkia/tokyo-night-vscode-theme | MIT |
+| One Dark | az Atom szerkesztő One Dark témája (GitHub) | MIT |
+| Monokai | Wimer Hazenberg színsémája | színséma – csak a színek |
+| VS Code | a Visual Studio Code „Dark+” témája (Microsoft) | MIT (a VS Code nyílt forrású része) |
+| Notepad++ | a Notepad++ alapértelmezett színezése | csak a színek |
+
+A vezérlők és programok nevét viselő témák (pl. Fanuc, Mazatrol, Siemens Sinumerik, Heidenhain, Okuma OSP, Haas, EdgeCAM, Notepad++, VS Code) **csak hangulatukban** idézik az adott kezelőfelületet: logót, képernyőképet, gyári grafikát nem tartalmaznak.
+
+### Függetlenségi és védjegynyilatkozat
+
+Ez a szoftver független fejlesztésű termék. Nem áll kapcsolatban, nem áll partnerségben és nem áll jóváhagyási kapcsolatban a benne megnevezett CNC-vezérlő- és gépgyártókkal. A gyártónevek és védjegyek (pl. Fanuc, Mazak, Mazatrol, Siemens, Sinumerik, Heidenhain, Okuma, Haas, EdgeCAM, Visual Studio Code, Notepad++) az adott jogtulajdonosok tulajdonát képezik; a programban és a leírásban csak azt jelzik, milyen programformátumhoz vagy kezelőfelülethez igazodik a szimuláció, illetve egy téma színvilága. A repó nem tartalmaz gyártói logót, képernyőképet, kézikönyvet vagy gyári programot; a mellékelt példaprogramok kitaláltak.
+
+### Adatkezelés
+
+A program **nem küld adatot sehová**: nincs benne statisztika, telemetria, reklám vagy fiók. A programok, beállítások és a munkamenet csak a saját gépeden / telefonodon vannak (`CNC-Editor` mappa, illetve a program belső tárhelye). Androidon a program csak a te kiválasztott fájljaidat és mappáidat éri el (Storage Access Framework), általános tárhely-engedélyt nem kér; az Android-felhős mentés (allowBackup) ki van kapcsolva, így a munkamenet és a beállítások nem kerülnek a Google-fiók mentésébe. Az INTERNET engedélyt a Capacitor keret alapból tartalmazza; a program nem használja.
+
+### Kiadások
+
+Az Android APK jelenleg **debug aláírású** fordítás (saját használatra és tesztelésre). Széles körű, hivatalos terjesztéshez (pl. áruházban) külön, saját kulccsal aláírt release-fordítás kell.

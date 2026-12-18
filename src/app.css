@@ -373,3 +373,5 @@ table.sp-tab td.sp-act button, .sp-dirs button, #spAddDir { margin-left: 4px; pa
   .macro-panel .mg-hint { font-size: 11px; margin: 2px 6px; max-height: 2.6em; overflow: hidden; }
 }
 }
+
+.notices { white-space: pre-wrap; font-size: 11px; max-height: 60vh; overflow: auto; background: var(--c-codeBg); color: var(--c-codeText); padding: 8px; border-radius: 4px; }

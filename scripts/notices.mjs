@@ -1,0 +1,58 @@
+// Külső komponensek licencjegyzéke – automatikusan, a ténylegesen felhasznált csomagokból.
+// - a webes részbe (www/app.js) belefordított npm-csomagok: az esbuild metafile alapján
+// - a futtatókörnyezetek: Electron (Windows/Linux), Capacitor + AndroidX (Android)
+// Kimenet: THIRD-PARTY-NOTICES.md (repó) és www/THIRD-PARTY-NOTICES.txt (minden kiadásban benne van)
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'fs';
+import { join } from 'path';
+
+const LIC_FILES = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'license', 'license.md', 'LICENCE', 'LICENSE-MIT'];
+function pkgInfo(dir) {
+  const pj = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+  let text = '';
+  const f = LIC_FILES.find(n => existsSync(join(dir, n))) || (readdirSync(dir).find(n => /^licen[cs]e/i.test(n)));
+  if (f) text = readFileSync(join(dir, f), 'utf8').trim();
+  const lic = typeof pj.license === 'string' ? pj.license : (pj.license && pj.license.type) || (pj.licenses || []).map(l => l.type).join(' OR ') || '?';
+  const repo = typeof pj.repository === 'string' ? pj.repository : pj.repository && pj.repository.url;
+  return { name: pj.name, version: pj.version, license: lic, url: (pj.homepage || repo || '').replace(/^git\+/, ''), text };
+}
+// a csomag gyökere egy node_modules-beli útvonalból
+function pkgRoot(p) {
+  const m = /^(.*?node_modules\/)(@[^/]+\/[^/]+|[^/]+)/.exec(p.replace(/\\/g, '/'));
+  return m ? m[1] + m[2] : null;
+}
+
+export function writeNotices(metafile, version) {
+  const roots = new Set();
+  for (const k of Object.keys(metafile.inputs)) { const r = pkgRoot(k); if (r) roots.add(r); }
+  const bundled = [...roots].map(pkgInfo).sort((a, b) => a.name.localeCompare(b.name));
+  const runtime = [];
+  const add = (dir, note) => { if (existsSync(join(dir, 'package.json'))) runtime.push({ ...pkgInfo(dir), note }); };
+  add('node_modules/electron', 'Windows / Linux keret. A kiadott program mellett a Chromium és a többi beépített komponens teljes licencszövege: LICENSES.chromium.html és LICENSE.electron.txt (az electron-builder automatikusan a program mappájába teszi).');
+  if (!bundled.some(b => b.name === '@capacitor/core')) add('node_modules/@capacitor/core', 'Android keret (JavaScript oldal).');
+  add('node_modules/@capacitor/android', 'Android keret (natív oldal).');
+  // AndroidX / Jetpack és Cordova (Gradle-függőségek) – mind Apache 2.0
+  const vars = existsSync('android/variables.gradle') ? readFileSync('android/variables.gradle', 'utf8') : '';
+  const v = k => (new RegExp(k + "\\s*=\\s*'([^']+)'").exec(vars) || [])[1] || '';
+  const android = [
+    ['androidx.appcompat:appcompat', v('androidxAppCompatVersion')], ['androidx.core:core', v('androidxCoreVersion')],
+    ['androidx.core:core-splashscreen', v('coreSplashScreenVersion')], ['androidx.activity:activity', v('androidxActivityVersion')],
+    ['androidx.fragment:fragment', v('androidxFragmentVersion')], ['androidx.coordinatorlayout:coordinatorlayout', v('androidxCoordinatorLayoutVersion')],
+    ['androidx.webkit:webkit', v('androidxWebkitVersion')], ['androidx.window:window', v('androidxWindowVersion')],
+    ['androidx.documentfile:documentfile', '1.1.0'], ['org.apache.cordova:framework', v('cordovaAndroidVersion')],
+  ];
+  const apache = existsSync('node_modules/@capacitor/android/LICENSE') ? '' : '';
+  // ---- Markdown (repó)
+  let md = `# Külső komponensek és licencek (THIRD-PARTY-NOTICES)\n\nEszterga CNC Editor ${version} · automatikusan generálva (\`scripts/notices.mjs\`, minden fordításkor).\n\nA program saját kódja MIT licencű (lásd [LICENSE](LICENSE)). Az alábbi külső komponensek a saját licencük szerint használhatók; a licencszövegek lent, teljes terjedelmükben.\n\n`;
+  md += `## A programba fordított csomagok (www/app.js)\n\n| Csomag | Verzió | Licenc |\n|---|---|---|\n` + bundled.map(b => `| ${b.name} | ${b.version} | ${b.license} |`).join('\n') + '\n\n';
+  md += `## Futtatókörnyezetek\n\n| Komponens | Verzió | Licenc | Megjegyzés |\n|---|---|---|---|\n` + runtime.map(b => `| ${b.name} | ${b.version} | ${b.license} | ${b.note} |`).join('\n') + '\n';
+  md += `\n## Android könyvtárak (Gradle)\n\n| Könyvtár | Verzió | Licenc |\n|---|---|---|\n` + android.map(([n, ver]) => `| ${n} | ${ver} | Apache-2.0 |`).join('\n') + `\n\nA fenti AndroidX könyvtárak a saját függőségeikkel (más AndroidX / Kotlin könyvtárak) együtt kerülnek az APK-ba; ezek az Android Open Source Project / JetBrains Apache-2.0 licencű könyvtárai. Az Apache-2.0 licenc szövege: https://www.apache.org/licenses/LICENSE-2.0\n`;
+  md += `\n## Csak a fordításhoz (nem kerülnek a programba)\n\nesbuild (MIT), electron-builder (MIT), @capacitor/cli (MIT), Gradle / Android Gradle Plugin (Apache-2.0).\n`;
+  md += `\n## Licencszövegek\n\n` + [...bundled, ...runtime].map(b => `### ${b.name} ${b.version} (${b.license})\n\n${b.url ? b.url + '\n\n' : ''}\`\`\`\n${b.text || '(a csomag nem tartalmaz külön licencfájlt – licenc: ' + b.license + ')'}\n\`\`\`\n`).join('\n');
+  writeFileSync('THIRD-PARTY-NOTICES.md', md);
+  // ---- egyszerű szöveg (a kiadott programban)
+  let txt = `Eszterga CNC Editor ${version} - külső komponensek és licencek\n${'='.repeat(60)}\n\nA program saját kódja: MIT licenc, Copyright (c) 2026 pbalee.\n\n`;
+  txt += [...bundled, ...runtime].map(b => `${b.name} ${b.version} - ${b.license}${b.url ? '\n' + b.url : ''}${b.note ? '\n' + b.note : ''}\n\n${b.text || ''}\n\n${'-'.repeat(60)}\n`).join('\n');
+  txt += `\nAndroid könyvtárak (Apache-2.0, https://www.apache.org/licenses/LICENSE-2.0):\n` + android.map(([n, ver]) => `  ${n} ${ver}`).join('\n') + '\n';
+  writeFileSync('www/THIRD-PARTY-NOTICES.txt', txt);
+  return { bundled: bundled.length, runtime: runtime.length };
+}

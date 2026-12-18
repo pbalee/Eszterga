@@ -240,3 +240,15 @@ M30
   for (const s of e.segs) { const a = s.pp[0], b = s.pp.at(-1); if (s.type === 'rapid' && b[0] < a[0] - 1e-6) assert.ok(Math.abs(a[2] - 1) < 1e-6, 'gyorsjárat az anyagba: ' + a.join() + ' -> ' + b.join()); }
   console.log('OK – G71 nagyolás: visszahúzás, vissza a kezdő Z-be, gyorsjárat csak anyagon kívül');
 }
+
+// ---------- verziószámok egyezése (package.json, package-lock.json, program) ----------
+{
+  const pj = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const pl = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+  const app = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  const av = (/const VERSION = '([^']+)'/.exec(app) || [])[1];
+  assert.equal(pl.version, pj.version, 'package-lock.json verziója eltér');
+  assert.equal(pl.packages[''].version, pj.version, 'package-lock.json (packages) verziója eltér');
+  assert.equal(av, pj.version, 'a program VERSION értéke eltér');
+  console.log('OK – verziószámok egyeznek: ' + pj.version);
+}
