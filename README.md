@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.5.7** · Készítő: **pbalee**
+Jelenlegi verzió: **0.5.8** · Készítő: **pbalee**
 
 ---
 
@@ -421,6 +421,8 @@ A program saját kódja MIT-licenc alatt áll (Copyright (c) 2026 pbalee), lásd
 
 **Külső komponensek:** a teljes, automatikusan generált licencjegyzék – minden ténylegesen a programba kerülő csomag neve, verziója, licence és teljes licencszövege – a **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)** fájlban van. Minden fordításkor újragenerálódik (`scripts/notices.mjs`), és benne van minden kiadásban: Windowson / Linuxon a program mappájában (`THIRD-PARTY-NOTICES.md`, `LICENSE.txt`, valamint az Electron saját `LICENSE.electron.txt` és `LICENSES.chromium.html` fájlja), Androidon és asztali gépen a programban is: ☰ → Névjegy → *teljes licencjegyzék*.
 
+**Android:** az APK-ba ténylegesen bekerülő összes Gradle-függőség (a tranzitív függőségekkel és a feloldott verziókkal együtt, a licenc a csomagok Maven POM-jából) a **[THIRD-PARTY-ANDROID.md](THIRD-PARTY-ANDROID.md)** fájlban van, az Apache License 2.0 teljes szövegével. Minden Android-fordításkor automatikusan újra elkészül (`scripts/android-notices.mjs`), és bekerül az APK-ba is (Névjegy → licencjegyzék). Az Apache-2.0 szöveg a repóban is megvan: `licenses/Apache-2.0.txt`.
+
 Röviden:
 
 | Komponens | Mire | Licenc |
@@ -454,10 +456,18 @@ A vezérlők és programok nevét viselő témák (pl. Fanuc, Mazatrol, Siemens 
 
 Ez a szoftver független fejlesztésű termék. Nem áll kapcsolatban, nem áll partnerségben és nem áll jóváhagyási kapcsolatban a benne megnevezett CNC-vezérlő- és gépgyártókkal. A gyártónevek és védjegyek (pl. Fanuc, Mazak, Mazatrol, Siemens, Sinumerik, Heidenhain, Okuma, Haas, EdgeCAM, Visual Studio Code, Notepad++) az adott jogtulajdonosok tulajdonát képezik; a programban és a leírásban csak azt jelzik, milyen programformátumhoz vagy kezelőfelülethez igazodik a szimuláció, illetve egy téma színvilága. A repó nem tartalmaz gyártói logót, képernyőképet, kézikönyvet vagy gyári programot; a mellékelt példaprogramok kitaláltak.
 
+### Grafikai elemek
+
+A program ikonja (esztergált kontúr, szerszám, nullpont jel – `build-res/icon.png`, Android ikonok) és az Android indítóképe saját készítésű, ehhez a projekthez rajzolt grafika; ugyanez a licenc (MIT) vonatkozik rájuk. Gyártói logót, képernyőképet vagy más forrásból átvett képet a program nem tartalmaz. A felület ikonjai Unicode-karakterek (a rendszer betűkészletéből).
+
+### Asztali változat – biztonság
+
+Az Electron-ablak elszigetelt módban fut (`contextIsolation`, `sandbox` bekapcsolva, `nodeIntegration` kikapcsolva), a felület nem fér hozzá közvetlenül a Node.js-hez. A fájlműveleteket a fő folyamat végzi, és **csak olyan mappákban engedi**, amelyeket te választottál ki (megnyitás / mentés ablak, mappaválasztó, behúzott fájl), illetve a program saját adatmappájában; a jóváhagyott mappák listáját (`approved-folders.json`) csak a fő folyamat írja. A program nem tölt be külső weboldalt, új ablakot nem nyit, és a behúzott fájl sem cserélheti le a felületet.
+
 ### Adatkezelés
 
 A program **nem küld adatot sehová**: nincs benne statisztika, telemetria, reklám vagy fiók. A programok, beállítások és a munkamenet csak a saját gépeden / telefonodon vannak (`CNC-Editor` mappa, illetve a program belső tárhelye). Androidon a program csak a te kiválasztott fájljaidat és mappáidat éri el (Storage Access Framework), általános tárhely-engedélyt nem kér; az Android-felhős mentés (allowBackup) ki van kapcsolva, így a munkamenet és a beállítások nem kerülnek a Google-fiók mentésébe. Az INTERNET engedélyt a Capacitor keret alapból tartalmazza; a program nem használja.
 
 ### Kiadások
 
-Az Android APK jelenleg **debug aláírású** fordítás (saját használatra és tesztelésre). Széles körű, hivatalos terjesztéshez (pl. áruházban) külön, saját kulccsal aláírt release-fordítás kell.
+Az Android APK jelenleg **debug aláírású** fordítás (saját használatra és tesztelésre). Széles körű, hivatalos terjesztéshez (pl. áruházban) külön, saját kulccsal aláírt release-fordítás kell. Az APK verziója a package.json-ból jön (`versionName` = pl. 0.5.8, `versionCode` = 508), így minden kiadásnál nő, és a telefon frissítésként telepíti.
