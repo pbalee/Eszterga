@@ -32,24 +32,44 @@ async function readCfg() { try { return JSON.parse(await fs.readFile(cfgPath(), 
 
 // ---- Fájlhozzáférés korlátozása ----
 // A felület csak olyan mappákban olvashat/írhat, amelyeket a felhasználó maga választott ki
-// (megnyitás/mentés ablak, mappaválasztó, behúzott fájl), valamint a program saját adatmappájában.
-// A jóváhagyott mappák listáját csak a fő folyamat írja (külön fájl, a felület nem tudja módosítani).
+// (megnyitás/mentés ablak, mappaválasztó, behúzott fájl, engedélykérő ablak), valamint a program
+// saját adatmappájában (…/CNC-Editor). Jóváhagyott mappát CSAK a fő folyamat ad hozzá, mindig
+// a felhasználó natív ablakban tett választása alapján – a felület nem tud mappát „bejelenteni”.
+// A jóváhagyott mappák listája a userData mappában van, amelyet a felület nem érhet el.
 const rootsPath = () => path.join(app.getPath('userData'), 'approved-folders.json');
 const defaultFolder = () => PORTABLE_DIR || app.getPath('documents');
+const WIN = process.platform === 'win32';
 let roots = null;
-let migrating = 0;   // frissítés utáni első indítás: a korábbi munkamenet mappái egyszer átvehetők
-const norm = (p) => { const r = path.resolve(String(p)); return process.platform === 'win32' ? r.toLowerCase() : r; };
+const norm = (p) => { const r = path.resolve(String(p)); return WIN ? r.toLowerCase() : r; };
+const inside = (n, r) => n === r || n.startsWith(r.endsWith(path.sep) ? r : r + path.sep);
+// valódi útvonal (szimbolikus linkek feloldva); nem létező fájlnál a legközelebbi létező szülőből
+async function real(p) {
+  let cur = path.resolve(String(p)); const rest = [];
+  for (let i = 0; i < 64; i++) {
+    try { return norm(path.join(await fs.realpath(cur), ...rest.reverse())); }
+    catch { const up = path.dirname(cur); if (up === cur) return norm(p); rest.push(path.basename(cur)); cur = up; }
+  }
+  return norm(p);
+}
+// gyökér, rendszermappa vagy a saját home teljes egésze nem hagyható jóvá
+function tooBroad(n) {
+  if (n === norm(path.parse(n).root)) return true;
+  if (n === norm(require('os').homedir())) return true;
+  const sys = WIN ? ['c:\\windows', 'c:\\program files', 'c:\\program files (x86)', 'c:\\programdata']
+    : ['/etc', '/usr', '/bin', '/sbin', '/lib', '/lib64', '/boot', '/dev', '/proc', '/sys', '/root', '/var', '/opt', '/run', '/srv'];
+  if (sys.some(x => inside(n, x)) && !/^\/run\/media\//.test(n)) return true;   // /run/media/<user>/<pendrive> mehet
+  return false;
+}
 async function loadRoots() {
   if (roots) return roots;
   roots = new Set();
-  try { for (const r of JSON.parse(await fs.readFile(rootsPath(), 'utf8'))) roots.add(r); }
-  catch {
-    // első indítás ezzel a verzióval: a korábbi beállításokban szereplő mappák átvétele
+  let fresh = false;
+  try { for (const r of JSON.parse(await fs.readFile(rootsPath(), 'utf8'))) if (typeof r === 'string' && !tooBroad(r)) roots.add(r); }
+  catch { fresh = true; }
+  if (fresh) {
+    // első indítás ezzel a verzióval: csak a fő folyamat saját config.json-jában tárolt adatmappa kerül át
     const cfg = await readCfg();
-    const walk = (v) => { if (typeof v === 'string') { if (path.isAbsolute(v) && v.length < 1024) roots.add(norm(path.extname(v) && !v.endsWith(path.sep) ? path.dirname(v) : v)); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
-    walk(cfg);
-    try { walk(JSON.parse(await fs.readFile(path.join(cfg.dataFolder || defaultFolder(), 'CNC-Editor', 'settings.json'), 'utf8'))); } catch { /* */ }
-    migrating = Date.now();
+    if (typeof cfg.dataFolder === 'string' && path.isAbsolute(cfg.dataFolder)) { const n = await real(path.join(cfg.dataFolder, 'CNC-Editor')); if (!tooBroad(n)) roots.add(n); }
     await saveRoots();
   }
   return roots;
@@ -57,27 +77,37 @@ async function loadRoots() {
 async function saveRoots() { try { await fs.mkdir(path.dirname(rootsPath()), { recursive: true }); await fs.writeFile(rootsPath(), JSON.stringify([...roots], null, 1)); } catch { /* */ } }
 async function approve(dir) {
   await loadRoots();
-  const n = norm(dir);
-  if (n === norm(path.parse(n).root)) return;          // teljes meghajtót / gyökeret nem hagyunk jóvá
+  const n = await real(dir);
+  if (tooBroad(n)) return false;
   if (!roots.has(n)) { roots.add(n); await saveRoots(); }
+  return true;
 }
 function bad(p) { return typeof p !== 'string' || !p || p.length > 4096 || p.includes('\0') || !path.isAbsolute(p); }
 async function allowed(p) {
   if (bad(p)) return false;
-  const n = norm(p);
-  const base = [norm(defaultFolder()), norm(app.getPath('userData'))];
-  for (const r of [...base, ...(await loadRoots())]) if (n === r || n.startsWith(r.endsWith(path.sep) ? r : r + path.sep)) return true;
+  const n = await real(p);
+  // a program belső mappája (userData: beállítás, jóváhagyott mappák) soha nem érhető el a felületről
+  if (inside(n, await real(app.getPath('userData')))) return false;
+  const own = await real(path.join(defaultFolder(), 'CNC-Editor'));
+  for (const r of [own, ...(await loadRoots())]) if (inside(n, r)) return true;
   return false;
 }
-async function guard(p) { if (!(await allowed(p))) throw new Error('A program ehhez a helyhez nem fér hozzá: ' + p + ' – nyisd meg vagy válaszd ki a mappát a program ablakában.'); }
-ipcMain.handle('migrateRoots', async (_e, list) => {
-  await loadRoots();
-  if (!migrating || Date.now() - migrating > 120000 || !Array.isArray(list)) return false;
-  migrating = 0;
-  for (const p of list.slice(0, 500)) if (!bad(p)) roots.add(norm(path.dirname(p)));
-  await saveRoots(); return true;
-});
+class AccessError extends Error { constructor(p) { super('NINCS_ENGEDÉLY: A program ehhez a helyhez nem fér hozzá: ' + p); this.code = 'EACCESS_APP'; } }
+async function guard(p) { if (!(await allowed(p))) throw new AccessError(p); }
 ipcMain.on('approveDropped', (_e, p) => { if (!bad(p)) approve(path.dirname(p)); });
+// a felhasználó natív ablakban engedélyez egy mappát (pl. régi munkamenetből visszatöltött fájl mentésekor)
+ipcMain.handle('requestAccess', async (e, p) => {
+  if (bad(p)) return false;
+  const win = BrowserWindow.fromWebContents(e.sender);
+  const dir = path.dirname(p);
+  const r = dialog.showMessageBoxSync(win, { type: 'question', buttons: ['Mappa kiválasztása', 'Mégse'], defaultId: 0, cancelId: 1, title: 'Hozzáférés kell',
+    message: 'A program ehhez a mappához még nem kapott engedélyt:\n' + dir + '\n\nA biztonság miatt csak az általad kiválasztott mappákban dolgozik. Kiválasztod ezt a mappát?' });
+  if (r !== 0) return false;
+  const d = await dialog.showOpenDialog(win, { defaultPath: dir, properties: ['openDirectory'], title: 'Engedélyezett mappa: ' + dir });
+  if (d.canceled || !d.filePaths[0]) return false;
+  await approve(d.filePaths[0]);
+  return allowed(p);
+});
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -128,7 +158,10 @@ ipcMain.handle('saveFile', async (e, dir, name) => {
 });
 ipcMain.handle('pickFolder', async (e, title) => {
   const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender), { properties: ['openDirectory', 'createDirectory'], title: title || 'Adatmappa (ebben jön létre a CNC-Editor mappa)' });
-  if (r.canceled) return null; await approve(r.filePaths[0]); return r.filePaths[0];
+  if (r.canceled) return null;
+  // adatmappa választás (cím nélkül): csak a benne létrejövő CNC-Editor mappa kap engedélyt; egyéb mappaválasztás: a választott mappa
+  await approve(title ? r.filePaths[0] : path.join(r.filePaths[0], 'CNC-Editor'));
+  return r.filePaths[0];
 });
 
 app.whenReady().then(() => {

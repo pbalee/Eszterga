@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.5.8** · Készítő: **pbalee**
+Jelenlegi verzió: **0.5.9** · Készítő: **pbalee**
 
 ---
 
@@ -421,7 +421,7 @@ A program saját kódja MIT-licenc alatt áll (Copyright (c) 2026 pbalee), lásd
 
 **Külső komponensek:** a teljes, automatikusan generált licencjegyzék – minden ténylegesen a programba kerülő csomag neve, verziója, licence és teljes licencszövege – a **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)** fájlban van. Minden fordításkor újragenerálódik (`scripts/notices.mjs`), és benne van minden kiadásban: Windowson / Linuxon a program mappájában (`THIRD-PARTY-NOTICES.md`, `LICENSE.txt`, valamint az Electron saját `LICENSE.electron.txt` és `LICENSES.chromium.html` fájlja), Androidon és asztali gépen a programban is: ☰ → Névjegy → *teljes licencjegyzék*.
 
-**Android:** az APK-ba ténylegesen bekerülő összes Gradle-függőség (a tranzitív függőségekkel és a feloldott verziókkal együtt, a licenc a csomagok Maven POM-jából) a **[THIRD-PARTY-ANDROID.md](THIRD-PARTY-ANDROID.md)** fájlban van, az Apache License 2.0 teljes szövegével. Minden Android-fordításkor automatikusan újra elkészül (`scripts/android-notices.mjs`), és bekerül az APK-ba is (Névjegy → licencjegyzék). Az Apache-2.0 szöveg a repóban is megvan: `licenses/Apache-2.0.txt`.
+**Android:** az APK-ba ténylegesen bekerülő összes Gradle-függőség (a tranzitív függőségekkel és a feloldott verziókkal együtt, a licenc a csomagok Maven POM-jából) a **[THIRD-PARTY-ANDROID.md](THIRD-PARTY-ANDROID.md)** fájlban van, az Apache License 2.0 teljes szövegével. Minden Android-fordításkor automatikusan újra elkészül (`scripts/android-notices.mjs`); a generátor a csomagfájlokban (.aar / .jar) lévő NOTICE állományokat is megkeresi és szó szerint átveszi, és bekerül az APK-ba is (Névjegy → licencjegyzék). Az Apache-2.0 szöveg a repóban is megvan: `licenses/Apache-2.0.txt`.
 
 Röviden:
 
@@ -462,7 +462,7 @@ A program ikonja (esztergált kontúr, szerszám, nullpont jel – `build-res/ic
 
 ### Asztali változat – biztonság
 
-Az Electron-ablak elszigetelt módban fut (`contextIsolation`, `sandbox` bekapcsolva, `nodeIntegration` kikapcsolva), a felület nem fér hozzá közvetlenül a Node.js-hez. A fájlműveleteket a fő folyamat végzi, és **csak olyan mappákban engedi**, amelyeket te választottál ki (megnyitás / mentés ablak, mappaválasztó, behúzott fájl), illetve a program saját adatmappájában; a jóváhagyott mappák listáját (`approved-folders.json`) csak a fő folyamat írja. A program nem tölt be külső weboldalt, új ablakot nem nyit, és a behúzott fájl sem cserélheti le a felületet.
+Az Electron-ablak elszigetelt módban fut (`contextIsolation`, `sandbox` bekapcsolva, `nodeIntegration` kikapcsolva), a felület nem fér hozzá közvetlenül a Node.js-hez. A fájlműveleteket a fő folyamat végzi, és **csak a program saját `CNC-Editor` mappájában, valamint az általad kiválasztott mappákban** engedi (megnyitás / mentés ablak, alprogram-mappa választás, behúzott fájl). Új mappát csak a fő folyamat hagyhat jóvá, mindig a te választásod alapján – ha pl. egy korábbi munkamenetből visszatöltött programot olyan helyre mentenél, amelyhez még nincs engedély, a program megkérdezi, és egy mappaválasztó ablakban engedélyezheted. A meghajtó gyökere, a teljes saját (home) mappa és a rendszermappák nem engedélyezhetők; a szimbolikus linkeket a program feloldja, így engedélyezett mappából sem lehet kiszökni. A jóváhagyott mappák listája (`approved-folders.json`) a program belső mappájában van, amelyhez a felület nem fér hozzá. A program nem tölt be külső weboldalt, új ablakot nem nyit, és a behúzott fájl sem cserélheti le a felületet.
 
 ### Adatkezelés
 
@@ -470,4 +470,4 @@ A program **nem küld adatot sehová**: nincs benne statisztika, telemetria, rek
 
 ### Kiadások
 
-Az Android APK jelenleg **debug aláírású** fordítás (saját használatra és tesztelésre). Széles körű, hivatalos terjesztéshez (pl. áruházban) külön, saját kulccsal aláírt release-fordítás kell. Az APK verziója a package.json-ból jön (`versionName` = pl. 0.5.8, `versionCode` = 508), így minden kiadásnál nő, és a telefon frissítésként telepíti.
+Az Android APK jelenleg **debug aláírású** fordítás (saját használatra és tesztelésre). Széles körű, hivatalos terjesztéshez (pl. áruházban) külön, saját kulccsal aláírt release-fordítás kell. Az APK verziója a package.json-ból jön (`versionName` = pl. 0.5.9, `versionCode` = 509; a verzió második és harmadik része legfeljebb 99 lehet – ezt a fordítás és a teszt is ellenőrzi), így minden kiadásnál nő, és a telefon frissítésként telepíti.

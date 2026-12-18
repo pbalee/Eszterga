@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { homedir } from 'node:os';
+import { execFileSync } from 'node:child_process';
 
 const root = join(dirname(new URL(import.meta.url).pathname), '..');
 const depsFile = process.argv[2] || join(root, 'build', 'android-deps.txt');
@@ -61,12 +62,38 @@ const KNOWN = [
 ];
 const isApache = s => /apache/i.test(s) && /2/.test(s);
 
+// a csomag .aar / .jar fájljában lévő NOTICE állományok (Apache-2.0 4.d: ezeket tovább kell adni)
+function notices(g, n, v) {
+  const d = join(cache, g, n, v); const out = [];
+  if (!existsSync(d)) return out;
+  for (const h of readdirSync(d)) for (const f of readdirSync(join(d, h))) {
+    if (!/\.(aar|jar)$/.test(f) || /-sources\.jar$/.test(f)) continue;
+    const file = join(d, h, f);
+    let list = [];
+    try { list = execFileSync('unzip', ['-Z1', file], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n'); } catch { continue; }
+    for (const e of list) {
+      if (!/(^|\/)NOTICE(\.txt|\.md)?$/i.test(e)) continue;
+      try { const t = execFileSync('unzip', ['-p', file, e], { encoding: 'utf8', maxBuffer: 1 << 24 }).trim(); if (t && !out.some(o => o.text === t)) out.push({ entry: f + '!' + e, text: t }); } catch { /* */ }
+    }
+    // az .aar-ban lévő classes.jar NOTICE-a
+    if (f.endsWith('.aar') && list.includes('classes.jar')) {
+      try {
+        const tmp = join(root, 'build', 'notice-tmp.jar'); mkdirSync(dirname(tmp), { recursive: true });
+        writeFileSync(tmp, execFileSync('unzip', ['-p', file, 'classes.jar'], { maxBuffer: 1 << 28 }));
+        for (const e of execFileSync('unzip', ['-Z1', tmp], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n'))
+          if (/(^|\/)NOTICE(\.txt|\.md)?$/i.test(e)) { const t = execFileSync('unzip', ['-p', tmp, e], { encoding: 'utf8' }).trim(); if (t && !out.some(o => o.text === t)) out.push({ entry: f + '!classes.jar!' + e, text: t }); }
+      } catch { /* */ }
+    }
+  }
+  return out;
+}
+
 export function build(txt) {
   const { mods, projects } = parseDeps(txt);
   const rows = mods.map(m => {
     const p = pomLicense(m.g, m.n, m.v);
     let lic = p ? p.list.map(l => l.name || l.url).join(' / ') : (KNOWN.find(([re]) => re.test(m.g)) || [])[1] || 'ELLENŐRIZENDŐ (nincs licencadat)';
-    return { ...m, lic, src: p ? 'POM' : 'ismert csoport' };
+    return { ...m, lic, src: p ? 'POM' : 'ismert csoport', notices: notices(m.g, m.n, m.v) };
   });
   return { rows, projects };
 }
@@ -81,10 +108,15 @@ function write(rows, projects) {
   const tbl = '| Csomag | Verzió | Licenc |\n|---|---|---|\n' + rows.map(r => `| ${r.g}:${r.n} | ${r.v} | ${r.lic}${r.src === 'POM' ? '' : ' *'} |`).join('\n') +
     '\n\n\\* = a POM nem volt elérhető, a licenc az ismert csoport alapján.\n\n';
   const apache = readFileSync(join(root, 'licenses', 'Apache-2.0.txt'), 'utf8');
-  const md = head + tbl + '## Apache License 2.0 – teljes szöveg\n\n```\n' + apache + '\n```\n';
+  const withN = rows.filter(r => r.notices.length);
+  const nsec = '## NOTICE állományok\n\n' + (withN.length
+    ? 'Az alábbi csomagok saját NOTICE állományt tartalmaznak; ezek szövege változtatás nélkül:\n\n' + withN.map(r => r.notices.map(x => `### ${r.g}:${r.n} ${r.v} (${x.entry})\n\n\`\`\`\n${x.text}\n\`\`\`\n`).join('\n')).join('\n') + '\n'
+    : 'A fenti csomagok egyike sem tartalmaz NOTICE állományt (a csomagfájlokat – .aar / .jar, a beágyazott classes.jar-t is – a generátor automatikusan átnézi).\n\n');
+  const md = head + tbl + nsec + '## Apache License 2.0 – teljes szöveg\n\n```\n' + apache + '\n```\n';
   writeFileSync(join(root, 'THIRD-PARTY-ANDROID.md'), md);
   const txt = 'ANDROID – KÜLSŐ KOMPONENSEK\n' + '='.repeat(30) + '\n\n' + head.replace(/^# .*\n\n/, '') +
-    rows.map(r => `${r.g}:${r.n} ${r.v}\n    Licenc: ${r.lic}`).join('\n') + '\n\n' + '-'.repeat(60) + '\nApache License 2.0\n' + '-'.repeat(60) + '\n' + apache;
+    rows.map(r => `${r.g}:${r.n} ${r.v}\n    Licenc: ${r.lic}`).join('\n') + '\n\n' +
+    (withN.length ? 'NOTICE állományok\n' + '-'.repeat(60) + '\n' + withN.map(r => r.notices.map(x => `[${r.g}:${r.n} ${r.v}]\n${x.text}\n`).join('\n')).join('\n') + '\n' : 'NOTICE állomány egyik csomagban sincs.\n\n') + '-'.repeat(60) + '\nApache License 2.0\n' + '-'.repeat(60) + '\n' + apache;
   const out = join(root, 'android', 'app', 'src', 'main', 'assets', 'public');
   if (existsSync(join(root, 'android'))) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'THIRD-PARTY-ANDROID.txt'), txt); }
   return { n: rows.length, other };
@@ -94,5 +126,5 @@ if (process.argv[1] && process.argv[1].endsWith('android-notices.mjs')) {
   const { rows, projects } = build(readFileSync(depsFile, 'utf8'));
   if (!rows.length) { console.error('Nincs feloldott függőség a(z) ' + depsFile + ' fájlban!'); process.exit(1); }
   const r = write(rows, projects);
-  console.log(`Android licencjegyzék: ${r.n} csomag` + (r.other.length ? `; nem Apache-2.0: ${r.other.map(o => o.g + ':' + o.n + ' (' + o.lic + ')').join(', ')}` : ''));
+  console.log(`Android licencjegyzék: ${r.n} csomag, NOTICE: ${rows.filter(x => x.notices.length).length}` + (r.other.length ? `; nem Apache-2.0: ${r.other.map(o => o.g + ':' + o.n + ' (' + o.lic + ')').join(', ')}` : ''));
 }

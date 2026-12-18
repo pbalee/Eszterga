@@ -31,7 +31,16 @@ export class ElectronPlatform {
     if (!p) return null;
     return { name: this.n.basename(p), text: await this.n.readFile(p), ref: { type: 'path', path: p } };
   }
-  async saveProgram(ref, text) { await this.n.writeFile(ref.path, text); return ref; }
+  // ha a mappához még nincs engedély (pl. régi munkamenetből visszatöltött fájl), a fő folyamat natív ablakban kér
+  async withAccess(p, fn) {
+    try { return await fn(); }
+    catch (e) {
+      if (!/NINCS_ENGEDÉLY/.test(String(e && e.message)) || !this.n.requestAccess) throw e;
+      if (!(await this.n.requestAccess(p))) throw new Error('Nincs engedély ehhez a mappához: ' + this.n.dirname(p));
+      return fn();
+    }
+  }
+  async saveProgram(ref, text) { await this.withAccess(ref.path, () => this.n.writeFile(ref.path, text)); return ref; }
   async saveProgramAs(name, text, dir) {
     const p = await this.n.saveFile(dir || this.appDir(), name);
     if (!p) return null;
@@ -46,7 +55,7 @@ export class ElectronPlatform {
     return items.filter(i => !i.dir && !i.name.startsWith('.')).map(i => ({ name: i.name, ref: { type: 'path', path: this.n.join(d, i.name) } }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }
-  async readRef(ref) { return this.n.readFile(ref.path); }
+  async readRef(ref) { return this.withAccess(ref.path, () => this.n.readFile(ref.path)); }
   async saveToLibrary(machine, side, name, text) {
     const d = this.libPath(machine, side); await this.n.mkdirp(d);
     const p = this.n.join(d, name); await this.n.writeFile(p, text);

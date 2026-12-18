@@ -16,6 +16,7 @@ android {
         // verzió a package.json-ból (pl. 0.5.7 → versionName "0.5.7", versionCode 507) – minden kiadásnál nő
         def pkgVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
         def vp = pkgVersion.tokenize('.').collect { it.replaceAll('[^0-9]', '') ?: '0' }.collect { it as int }
+        if (vp.size() < 3 || vp[1] > 99 || vp[2] > 99) throw new GradleException("A verzió (" + pkgVersion + ") nem alakítható versionCode-dá: a második és harmadik szám legfeljebb 99 lehet.")
         versionCode vp[0] * 10000 + vp[1] * 100 + vp[2]
         versionName pkgVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
