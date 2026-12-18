@@ -67,7 +67,12 @@ jobs:
       - name: Android licencjegyzék (a ténylegesen feloldott Gradle-függőségekből)
         run: |
           mkdir -p build
-          (cd android && chmod +x gradlew && ./gradlew :app:dependencies --configuration debugRuntimeClasspath -q --no-daemon) > build/android-deps.txt
+          # a Maven-tároló néha túlterhelt (429) – több próbálkozás
+          for i in 1 2 3 4; do
+            (cd android && chmod +x gradlew && ./gradlew :app:dependencies --configuration debugRuntimeClasspath -q --no-daemon) > build/android-deps.txt && break
+            echo "Gradle próbálkozás $i sikertelen, újra 30 mp múlva…"; sleep 30
+          done
+          grep -q -- '--- ' build/android-deps.txt
           node scripts/android-notices.mjs build/android-deps.txt
       - name: Aláíró kulcs (ha a titok be van állítva)
         env:
@@ -87,7 +92,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && break; [ $i = 3 ] && exit 1; echo "Újrapróbálás 30 mp múlva…"; sleep 30; done
           rm -rf "$RUNNER_TEMP/ks"
       - name: Átnevezés
         run: |
