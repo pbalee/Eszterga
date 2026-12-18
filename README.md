@@ -106,7 +106,7 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 3. Indítás: **Eszterga CNC** ikon.
 4. Első használatkor: **⚙ Beállítások → Adatmappa → Mappa kiválasztása…** – válaszd a memóriakártyát vagy a belső tárat. Itt jön létre a `CNC-Editor` mappa.
 
-- Frissítés: töltsd le és telepítsd újra az APK-t – felülírja, a beállítások megmaradnak.
+- Frissítés: töltsd le és telepítsd az új APK-t – felülírja a régit, a beállítások megmaradnak. **Egyszer, utoljára:** ha a telefonon a 2026. december 18. előtti (régi kulccsal aláírt) változat van, azt előbb törölni kell, utána az adatmappát és a mappaengedélyt újra meg kell adni (a programfájlok a mappában megmaradnak).
 - Pendrive (USB OTG): a 📂 megnyitásnál a fájlválasztóban a pendrive is megjelenik, és a program az eredeti fájlba is vissza tud menteni.
 - Ha a programot tallózással nyitod meg, az Android csak azt az egy fájlt engedi elérni. Ha a program alprogramot hív, a program rákérdez egy **mappa-engedélyre** – válassz egyszer egy felsőbb mappát (pl. ahol a gépek könyvtárai vannak), és onnantól a főprogram saját mappájában keresi az alprogramokat (lásd [Alprogramok](#alprogramok)).
 
