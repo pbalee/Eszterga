@@ -252,3 +252,11 @@ M30
   assert.equal(av, pj.version, 'a program VERSION értéke eltér');
   console.log('OK – verziószámok egyeznek: ' + pj.version);
 }
+
+// ---------- Android versionCode: a verzió részei legfeljebb 99-ek lehetnek (ütközésmentes képlet) ----------
+{
+  const pj = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const p = pj.version.split('.').map(x => parseInt(x, 10));
+  assert.ok(p.length >= 3 && p[1] <= 99 && p[2] <= 99, 'a verzió részei legfeljebb 99-ek lehetnek (Android versionCode)');
+  console.log('OK – Android versionCode: ' + (p[0] * 10000 + p[1] * 100 + p[2]));
+}

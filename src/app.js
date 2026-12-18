@@ -20,7 +20,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.5.8';
+const VERSION = '0.5.9';
 
 class App {
   constructor() {
@@ -198,11 +198,6 @@ class App {
   async restoreSession() {
     let ses = null;
     try { ses = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { /* */ }
-    // asztali változat, frissítés utáni első indítás: a munkamenet fájljainak mappái engedélyt kapnak
-    if (ses && window.cncNative && window.cncNative.migrateRoots) {
-      const paths = []; const walk = v => { if (v && typeof v === 'object') { if (typeof v.path === 'string') paths.push(v.path); Object.values(v).forEach(walk); } };
-      walk(ses); if (paths.length) { try { await window.cncNative.migrateRoots(paths); } catch { /* */ } }
-    }
     let any = false;
     this.modeTabs = {};
     if (ses) {
