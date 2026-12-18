@@ -64,6 +64,11 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
+      - name: Android licencjegyzék (a ténylegesen feloldott Gradle-függőségekből)
+        run: |
+          mkdir -p build
+          (cd android && chmod +x gradlew && ./gradlew :app:dependencies --configuration debugRuntimeClasspath -q --no-daemon) > build/android-deps.txt
+          node scripts/android-notices.mjs build/android-deps.txt
       - name: APK fordítása
         working-directory: android
         run: |
@@ -83,7 +88,7 @@ jobs:
           echo "Verzió: ${VER} · commit: ${GITHUB_SHA::7} · $(date -u '+%Y-%m-%d %H:%M UTC')" > apk/VERZIO.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apk
+          git add apk THIRD-PARTY-ANDROID.md
           git commit -m "APK frissítés ${VER} (${GITHUB_SHA::7}) [skip ci]" || exit 0
           for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
       - uses: actions/upload-artifact@v4

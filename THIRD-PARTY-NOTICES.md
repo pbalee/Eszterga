@@ -1,6 +1,6 @@
 # Külső komponensek és licencek (THIRD-PARTY-NOTICES)
 
-Eszterga CNC Editor 0.5.7 · automatikusan generálva (`scripts/notices.mjs`, minden fordításkor).
+Eszterga CNC Editor 0.5.8 · automatikusan generálva (`scripts/notices.mjs`, minden fordításkor).
 
 A program saját kódja MIT licencű (lásd [LICENSE](LICENSE)). Az alábbi külső komponensek a saját licencük szerint használhatók; a licencszövegek lent, teljes terjedelmükben.
 
@@ -44,7 +44,7 @@ A program saját kódja MIT licencű (lásd [LICENSE](LICENSE)). Az alábbi kül
 | androidx.documentfile:documentfile | 1.1.0 | Apache-2.0 |
 | org.apache.cordova:framework | 15.1.0 | Apache-2.0 |
 
-A fenti AndroidX könyvtárak a saját függőségeikkel (más AndroidX / Kotlin könyvtárak) együtt kerülnek az APK-ba; ezek az Android Open Source Project / JetBrains Apache-2.0 licencű könyvtárai. Az Apache-2.0 licenc szövege: https://www.apache.org/licenses/LICENSE-2.0
+Ezek a közvetlen függőségek. A ténylegesen az APK-ba kerülő teljes, tranzitív függőségi lista (feloldott verziókkal, a Maven POM-ból vett licenccel) és az Apache License 2.0 teljes szövege: **[THIRD-PARTY-ANDROID.md](THIRD-PARTY-ANDROID.md)** – minden Android-fordításkor automatikusan frissül; az APK-ban a Névjegy → licencjegyzék alatt is olvasható. Az Apache-2.0 szövege a repóban: licenses/Apache-2.0.txt.
 
 ## Csak a fordításhoz (nem kerülnek a programba)
 

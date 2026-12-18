@@ -13,8 +13,11 @@ android {
     defaultConfig {
         applicationId "hu.pbalee.eszterga"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // verzió a package.json-ból (pl. 0.5.7 → versionName "0.5.7", versionCode 507) – minden kiadásnál nő
+        def pkgVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
+        def vp = pkgVersion.tokenize('.').collect { it.replaceAll('[^0-9]', '') ?: '0' }.collect { it as int }
+        versionCode vp[0] * 10000 + vp[1] * 100 + vp[2]
+        versionName pkgVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

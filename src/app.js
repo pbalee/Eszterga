@@ -20,7 +20,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.5.7';
+const VERSION = '0.5.8';
 
 class App {
   constructor() {
@@ -97,6 +97,7 @@ class App {
     let txt = null;
     try { const r = await fetch('THIRD-PARTY-NOTICES.txt'); if (r.ok) txt = await r.text(); } catch { /* */ }
     if (!txt && window.cncNative && window.cncNative.readAppFile) { try { txt = await window.cncNative.readAppFile('THIRD-PARTY-NOTICES.txt'); } catch { /* */ } }
+    if (txt) { try { const r = await fetch('THIRD-PARTY-ANDROID.txt'); if (r.ok) txt += '\n\n' + await r.text(); } catch { /* */ } }
     if (!txt) { try { const x = new XMLHttpRequest(); x.open('GET', 'THIRD-PARTY-NOTICES.txt', false); x.send(); if (x.responseText) txt = x.responseText; } catch { /* */ } }
     const d = this.dialog({ title: 'Külső komponensek és licencek', body: txt ? `<pre class="notices">${esc(txt)}</pre>` : '<p>A licencjegyzék itt nem olvasható be. Megtalálod a program mappájában (THIRD-PARTY-NOTICES.md) és a GitHubon: github.com/pbalee/Eszterga/blob/main/THIRD-PARTY-NOTICES.md</p>', buttons: [['Bezár', 'ok', true]] });
     d.classList.add('wide');
@@ -197,6 +198,11 @@ class App {
   async restoreSession() {
     let ses = null;
     try { ses = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { /* */ }
+    // asztali változat, frissítés utáni első indítás: a munkamenet fájljainak mappái engedélyt kapnak
+    if (ses && window.cncNative && window.cncNative.migrateRoots) {
+      const paths = []; const walk = v => { if (v && typeof v === 'object') { if (typeof v.path === 'string') paths.push(v.path); Object.values(v).forEach(walk); } };
+      walk(ses); if (paths.length) { try { await window.cncNative.migrateRoots(paths); } catch { /* */ } }
+    }
     let any = false;
     this.modeTabs = {};
     if (ses) {
