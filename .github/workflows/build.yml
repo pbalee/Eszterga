@@ -69,11 +69,26 @@ jobs:
           mkdir -p build
           (cd android && chmod +x gradlew && ./gradlew :app:dependencies --configuration debugRuntimeClasspath -q --no-daemon) > build/android-deps.txt
           node scripts/android-notices.mjs build/android-deps.txt
+      - name: Aláíró kulcs (ha a titok be van állítva)
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: |
+          if [ -n "$ANDROID_SIGNING" ]; then
+            mkdir -p "$RUNNER_TEMP/ks"
+            printf '%s' "${ANDROID_SIGNING#*|}" | base64 -d > "$RUNNER_TEMP/ks/eszterga.p12"
+            echo "::add-mask::${ANDROID_SIGNING%%|*}"
+            echo "ESZTERGA_KS_FILE=$RUNNER_TEMP/ks/eszterga.p12" >> "$GITHUB_ENV"
+            echo "ESZTERGA_KS_PASS=${ANDROID_SIGNING%%|*}" >> "$GITHUB_ENV"
+            echo "Saját aláíró kulccsal fordul."
+          else
+            echo "Nincs ANDROID_SIGNING titok – alapértelmezett debug kulcs."
+          fi
       - name: APK fordítása
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+          rm -rf "$RUNNER_TEMP/ks"
       - name: Átnevezés
         run: |
           VER=$(node -p "require('./package.json').version")

@@ -26,7 +26,28 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Állandó aláíró kulcs (GitHub titok: ANDROID_SIGNING) – így minden új APK frissítésként települ.
+    // Ha nincs megadva (pl. helyi fordítás), marad az Android alapértelmezett debug kulcsa.
+    def ksFile = System.getenv('ESZTERGA_KS_FILE')
+    def ksPass = System.getenv('ESZTERGA_KS_PASS')
+    def hasKey = ksFile && ksPass && file(ksFile).exists()
+    signingConfigs {
+        if (hasKey) {
+            sajat {
+                storeFile file(ksFile)
+                storePassword ksPass
+                storeType 'pkcs12'
+                keyAlias 'eszterga'
+                keyPassword ksPass
+                enableV1Signing true
+                enableV2Signing true
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (hasKey) signingConfig signingConfigs.sajat
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
