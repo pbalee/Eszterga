@@ -85,6 +85,10 @@ Az AndroidX és a Kotlin könyvtárak jellemzően nem tartalmaznak külön NOTIC
 
 \* = a POM nem volt elérhető, a licenc az ismert csoport alapján.
 
+## NOTICE állományok
+
+A fenti csomagok egyike sem tartalmaz NOTICE állományt (a csomagfájlokat – .aar / .jar, a beágyazott classes.jar-t is – a generátor automatikusan átnézi).
+
 ## Apache License 2.0 – teljes szöveg
 
 ```
