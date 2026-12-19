@@ -25,6 +25,15 @@ export function parseLine(raw) {
   const semi = s.indexOf(';');
   if (semi >= 0) { const c = s.slice(semi + 1).trim(); if (c) comments.push(c); s = s.slice(0, semi); }
   if (comments.length) out.comment = comments.join(' ');
+  // cím (betű) nélküli szám, pl. „G03 X63.75 Z-15.235 133.75 K-29.765” – a szóközök nélkül az előző címhez ragadna
+  if (!/[\[=#]/.test(s)) {
+    const lone = /(?:^|\s)([-+]?(?:\d+\.?\d*|\.\d+))(?=\s|$)/.exec(s.replace(/^\s*[O:]?\d+/i, ''));
+    if (lone) {
+      const n = lone[1], hint = /^1\d/.test(n) ? ` (talán I${n.slice(1)}? – az „I” betű könnyen „1”-nek látszik)` : '';
+      out.error = `Cím nélküli szám: „${n}” – hiányzik előle a betű (pl. I, J, K, R)${hint}. A sor kimarad.`;
+      return out;
+    }
+  }
   s = s.toUpperCase().replace(/[\s\t]+/g, '');
   if (s.startsWith('%')) { out.percent = true; out.empty = true; return out; }
   if (s.startsWith('/')) { out.blockDelete = true; s = s.slice(1); }
