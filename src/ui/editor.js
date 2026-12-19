@@ -1,7 +1,7 @@
 // CodeMirror 6 alapú NC kódszerkesztő
 import { EditorView, keymap, lineNumbers, drawSelection, highlightActiveLine, ViewPlugin, Decoration } from '@codemirror/view';
 import { EditorState, StateField, StateEffect, RangeSetBuilder, Compartment } from '@codemirror/state';
-import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, indentWithTab, undo, redo, undoDepth, redoDepth } from '@codemirror/commands';
 import { searchKeymap, search, highlightSelectionMatches } from '@codemirror/search';
 import { tokenizeLine, modalMotionPerLine } from '../cnc/highlight.js';
 
@@ -76,7 +76,8 @@ const refreshFx = StateEffect.define();
 const hasFiles = ev => { const t = ev.dataTransfer ? [...(ev.dataTransfer.types || [])] : []; return t.includes('Files') || t.includes('text/uri-list') || t.includes('application/x-moz-file'); };
 
 export class NcEditor {
-  constructor(parent, { onChange, onCursorLine, onJumpLine, getSync, onDropFiles }) {
+  constructor(parent, { onChange, onCursorLine, onJumpLine, getSync, onDropFiles, onHistory, readOnly }) {
+    this.onHistory = onHistory;
     this.onChange = onChange; this.onCursorLine = onCursorLine; this.onJumpLine = onJumpLine; this.onDropFiles = onDropFiles;
     this.getSync = getSync || (() => ({ min: 500, max: 599 }));
     this.info = { sync: [], warnings: [], simLine: null, selLine: null };
@@ -91,12 +92,14 @@ export class NcEditor {
           highlightActiveLine(),
           highlightSelectionMatches(),
           search({ top: true }),
-          keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
+          // visszavonás: Ctrl+Z, újra: Ctrl+Y és Ctrl+Shift+Z (magyar billentyűzeten is)
+          keymap.of([{ key: 'Mod-z', run: undo, preventDefault: true }, { key: 'Mod-y', run: redo, preventDefault: true }, { key: 'Mod-Shift-z', run: redo, preventDefault: true }, ...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
           syntaxPlugin(() => self.getSync()),
           infoField,
-          this.readOnly.of(EditorState.readOnly.of(false)),
+          this.readOnly.of(readOnly ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : EditorState.readOnly.of(false)),
           EditorView.updateListener.of(u => {
             if (u.docChanged && !self.suppress) self.onChange && self.onChange();
+            if (u.docChanged || u.startState !== u.state) self.onHistory && self.onHistory();
             if (u.selectionSet || u.docChanged) {
               const ln = u.state.doc.lineAt(u.state.selection.main.head).number - 1;
               if (ln !== self.lastCursorLine && u.selectionSet && !self.suppress) {
@@ -133,6 +136,7 @@ export class NcEditor {
     this.lastCursorLine = -1;
     this.info.simLine = null; this.info.selLine = null;
     this.pushInfo();
+    this.onHistory && this.onHistory();
   }
   setText(text) {
     this.suppress = true;
@@ -142,6 +146,10 @@ export class NcEditor {
     this.pushInfo();
   }
   getText() { return this.view.state.doc.toString(); }
+  undo() { const r = undo(this.view); this.view.focus(); return r; }
+  redo() { const r = redo(this.view); this.view.focus(); return r; }
+  canUndo() { return undoDepth(this.view.state) > 0; }
+  canRedo() { return redoDepth(this.view.state) > 0; }
   pushInfo() { this.view.dispatch({ effects: setInfo.of(this.info) }); }
   setDiagnostics({ sync, warnings }) { this.info.sync = sync || []; this.info.warnings = warnings || []; this.pushInfo(); }
   setSimLine(line, scroll = true) {

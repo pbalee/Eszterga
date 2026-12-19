@@ -20,14 +20,14 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.5.9';
+const VERSION = '0.6.0';
 
 class App {
   constructor() {
     this.platform = createPlatform();
     this.settings = defaultSettings();
     // fülek oldalanként; this.docs.L / this.docs.R mindig az aktív fül
-    this.editors = {};
+    this.editors = {}; this.subEd = {}; this.subView = {};
     this.tabs = { L: [], R: [] };
     this.active = { L: 0, R: 0 };
     this.docs = {};
@@ -53,7 +53,13 @@ class App {
         onJumpLine: (ln) => this.jumpToLine(s, ln),
         onDropFiles: (files, uris) => this.openDropped(s, files, uris),
         getSync: () => { const m = this.machine(); return { min: m.syncMin, max: m.syncMax }; },
+        onHistory: () => this.updateHistBtns(s),
       });
+      this.editors[s].view.dom.addEventListener('focusin', () => { this.lastEdSide = s; });
+      // futó alprogram nézete (csak olvasható)
+      this.subEd[s] = new NcEditor($('#subvE' + s), { readOnly: true, getSync: () => { const m = this.machine(); return { min: m.syncMin, max: m.syncMax }; } });
+      this.subView[s] = { prog: null, hidden: null };
+      $('#subv' + s).querySelectorAll('[data-sv]').forEach(b => b.onclick = () => this.subViewAct(s, b.dataset.sv));
       this.tabs[s] = [this.newDoc(s)];
     }
     // vásznak
@@ -65,7 +71,7 @@ class App {
     this.fillMachineSel();
     this.applyLayout();
     this.bindDrop();
-    this.bindFontZoom();
+    this.bindFontZoom(); this.bindUndoKeys();
     this.fitSimTools();
     if (window.ResizeObserver) new ResizeObserver(() => this.fitSimTools()).observe($('#simArea'));
     window.addEventListener('resize', () => this.fitSimTools());
@@ -447,6 +453,8 @@ class App {
       const side = a.slice(-1);
       if (a === 'openL' || a === 'openR') return this.openProgram(side);
       if (a === 'saveL' || a === 'saveR') return this.saveProgram(side);
+      if (a === 'undoL' || a === 'undoR') return this.editors[side].undo();
+      if (a === 'redoL' || a === 'redoR') return this.editors[side].redo();
       if (a === 'saveAsL' || a === 'saveAsR') return this.saveProgramAs(side);
       if (a === 'toLibL' || a === 'toLibR') return this.saveToLibrary(side);
       if (a === 'evalL' || a === 'evalR') return this.showEval(this.activeSides().includes(side) ? side : this.activeSides()[0]);
@@ -1355,6 +1363,56 @@ class App {
     this.refreshPlayback(true);
     this.status(`Ugrás: ${SIDE_HU[side]} sor ${line + 1} – ${fmt(this.time, 1)} s`);
   }
+  // ---------- visszavonás ----------
+  updateHistBtns(s) {
+    const ed = this.editors[s]; if (!ed) return;
+    const u = $('#undo' + s), r = $('#redo' + s);
+    if (u) u.disabled = !ed.canUndo();
+    if (r) r.disabled = !ed.canRedo();
+  }
+  // Ctrl+Z / Ctrl+Y akkor is, ha épp nem a szerkesztőben van a fókusz (pl. gombra, szimulációra kattintás után)
+  bindUndoKeys() {
+    window.addEventListener('keydown', e => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const k = (e.key || '').toLowerCase();
+      const isZ = k === 'z' || (k.length !== 1 && e.code === 'KeyZ'), isY = k === 'y' || (k.length !== 1 && e.code === 'KeyY');
+      if (!isZ && !isY) return;
+      const t = e.target;
+      if (t && (t.closest('.cm-editor') || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;   // ott a saját kezelése fut
+      if (document.querySelector('dialog[open]')) return;
+      const s = this.lastEdSide || this.activeSides()[0];
+      e.preventDefault();
+      if (isZ && !e.shiftKey) this.editors[s].undo(); else this.editors[s].redo();
+    });
+  }
+  // ---------- futó alprogram sávja ----------
+  subTextOf(s, n) {
+    const d = this.docs[s];
+    const m = d.manualSubs && d.manualSubs.get(n);
+    if (m) return m;
+    const f = d.subs && d.subs.get(n);
+    return f ? (typeof f === 'string' ? f : f.text) : null;
+  }
+  showSubView(s, e, scroll) {
+    const box = $('#subv' + s), sv = this.subView[s]; if (!box || !sv) return;
+    if (!e) { if (!box.classList.contains('hidden')) box.classList.add('hidden'); sv.prog = null; sv.hidden = null; return; }
+    if (sv.hidden === e.prog) return;                     // a felhasználó erre a hívásra elrejtette
+    const name = 'O' + String(e.prog).padStart(4, '0');
+    if (sv.prog !== e.prog) {
+      const txt = this.subTextOf(s, e.prog);
+      sv.prog = e.prog; sv.hidden = null;
+      this.subEd[s].setText(txt != null ? txt : `(${name}: az alprogram szövege nem érhető el)`);
+    }
+    $('#subvT' + s).innerHTML = `▶ <b>${esc(name)}</b> – alprogram, ${e.line + 1}. sor` + (e.callLine != null ? ` · hívás: ${e.callLine + 1}. sor` : '') + (e.depth > 1 ? ` · ${e.depth}. szint` : '');
+    if (box.classList.contains('hidden')) { box.classList.remove('hidden'); this.subEd[s].view.requestMeasure(); }
+    this.subEd[s].setSimLine(e.line, true);
+  }
+  subViewAct(s, a) {
+    const box = $('#subv' + s), sv = this.subView[s];
+    if (a === 'hide') { sv.hidden = sv.prog; box.classList.add('hidden'); }
+    else if (a === 'big') { box.classList.toggle('big'); this.subEd[s].view.requestMeasure(); }
+    else if (a === 'open' && sv.prog != null) this.openSubForEdit(s, sv.prog);
+  }
   refreshPlayback(scroll) {
     const tl = this.timeline;
     const tot = tl ? tl.total : 0;
@@ -1366,10 +1424,13 @@ class App {
       if (this.focusLine && this.focusLine.side === s) { ed.setSimLine(this.focusLine.line, scroll); continue; }
       const st = stateAt(tl.ch[s], this.time);
       if (!st) { ed.setSimLine(null, false); continue; }
-      // alprogramban a hívó sort nem ismerjük – csak a fő programot jelöljük
-      // alprogramban a hívó (M98) sor világít
-      ed.setSimLine(st.e.prog === 0 ? st.e.line : st.e.callLine, scroll && !this.editorHasFocus(s));
+      // alprogramban: ugyanabban a fájlban lévő alprogramnál a valódi sor, külső alprogramnál a hívó (M98/G65) sor
+      // világít, a külső alprogram pedig a szerkesztő alatti sávban látszik, a futó sorral
+      const e = st.e, inSub = e.prog !== 0, ext = inSub && !e.subLocal;
+      ed.setSimLine(!inSub || e.subLocal ? e.line : e.callLine, scroll && !this.editorHasFocus(s));
+      this.showSubView(s, ext ? e : null, scroll);
     }
+    for (const s of SIDES) if (!tl || !tl.ch[s]) this.showSubView(s, null);
     this.renderViews();
     this.renderMacroPanel(false);
     if (this.playing || scroll) this.statusTech();
@@ -1838,6 +1899,7 @@ class App {
         <tr><td>F9</td><td>a kurzor sorának kiértékelése (fx)</td></tr>
         <tr><td>F7 / Shift+F7</td><td>összehasonlításban: következő / előző eltérés</td></tr>
         <tr><td>Ctrl+S · Ctrl+F</td><td>mentés · keresés</td></tr>
+        <tr><td>Ctrl+Z · Ctrl+Y</td><td>visszavonás · újra (gomb: ↶ ↷)</td></tr>
         <tr><td>Esc</td><td>mérés vége, kijelölés törlése</td></tr>
         <tr><td>dupla kattintás a kódban</td><td>a szimuláció odaugrik</td></tr>
         <tr><td>dupla koppintás a pályán</td><td>illesztés</td></tr>
