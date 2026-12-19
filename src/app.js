@@ -7,6 +7,7 @@ import { THEMES, THEME_GROUPS, COLOR_LABELS, COLOR_GROUPS, defaultSettings, defa
 import { interpretMill } from './cnc/mill.js';
 import { MillView, MILL_PRESETS, tipLength, VIEW_LABELS, MT_NAMES } from './ui/millview.js';
 import { MacroGrid } from './ui/macrogrid.js';
+import { openCutCalc } from './ui/calc.js';
 import { createPlatform, bindTauriWindow, isTauri } from './platform/index.js';
 import { progNumOf } from './platform/common.js';
 import { SAMPLES } from './samples.gen.js';
@@ -22,7 +23,7 @@ const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // fájlhivatkozás azonosítója (ugyanaz a fájl, akárhonnan nyitották)
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.6.5';
+const VERSION = '0.6.6';
 
 class App {
   constructor() {
@@ -370,6 +371,7 @@ class App {
     $('#btnLib').onclick = () => this.action('lib');
     $('#btnSettings').onclick = () => this.action('settings');
     $('#btnTheme').onclick = () => this.themePicker();
+    $('#btnCalc').onclick = () => openCutCalc(this);
     document.querySelectorAll('#modeSw button').forEach(b => b.onclick = () => this.setMachineMode(b.dataset.m));
     const mIn = $('#machineIn');
     mIn.addEventListener('focus', () => { mIn.select(); this.showMachineList(''); });
@@ -472,6 +474,7 @@ class App {
       if (a === 'settings') return this.openSettings();
       if (a === 'ref') return this.openRefDialog();
       if (a === 'sample') return this.loadSample();
+      if (a === 'calc') return openCutCalc(this);
       if (a === 'about') return this.about();
       if (a === 'fontDown') return this.setFontSize(-1);
       if (a === 'fontUp') return this.setFontSize(+1);

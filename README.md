@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.6.5** · Készítő: **pbalee**
+Jelenlegi verzió: **0.6.6** · Készítő: **pbalee**
 
 ---
 
@@ -232,6 +232,7 @@ A kódpanel **O+** gombja (vagy ☰ → *Alprogramok*) megnyitja az **Alprogramo
 - **Megnyitás**: az alprogram új fülön, szerkeszthetően (mappából / kézzel betöltöttnél az eredeti fájlba menthető). Amíg nyitva van, a főprogram szimulációja a fül – akár még nem mentett – szövegével számol.
 - **Betöltés… / Csere…**: fájl kiválasztása egy adott számhoz. **Több fájl betöltése…** vagy **behúzás a panelre**: több alprogram egyszerre – a fájlban lévő O-szám (`O2000`, `<O2000…>`), ennek híján a fájlnév szerint kerülnek a helyükre.
 - **Keresési sorrend**: 1) ugyanebben a fájlban, 2) a főprogram mappája, 3) a gép könyvtára (`CNC-Editor/<gép>/…`), 4) a gép **alprogram-mappái** – ezeket a panelen adhatod hozzá (＋ Alprogram-mappa hozzáadása…), gépenként megjegyzi. Egy mappán belül így keres: 1) pontos név (`O2000`, `O2000.NC`, `2000.EIA`, `.MIN`, `.TXT`, `.ISO`, `.PRG` …), 2) a fájlnév eleje bármilyen kiterjesztéssel (`O2000.CNC`, `O2000_BAL.NC`, `2000 alprogram.txt`), 3) a fájlok **tartalma**: bármilyen nevű fájl, amelynek az elején `O2000` (vagy `<O2000…>`) áll. Ha valami mégis hiányzik, a panel kiírja, melyik mappákban és hány fájl között keresett.
+- **🧮 Forgácsolási számoló** (fejléc, illetve ☰ menü): vágósebesség, fordulat, átmérő, fogszám, fogankénti, fordulatonkénti és percenkénti előtolás – bármelyiket átírva a többi kiszámolódik (V<sub>c</sub> = π·D·n/1000, f = z·f<sub>z</sub>, v<sub>f</sub> = n·f). Esztergálás / marás kapcsoló; kész kód (pl. `G97 S1146 M3 F0.2` vagy `S3183 M3 F637`) másolható vagy a kurzorhoz beszúrható. Az utolsó értékeket megjegyzi.
 - **Futó alprogram**: amíg a szimuláció egy másik fájlban lévő alprogramban jár, a kódpanel alján megjelenik az alprogram szövege, a futó sor kiemelve (fejlécben: O-szám, sor, a hívó sor a főprogramban, beágyazott hívásnál a szint, alatta apró betűvel az alprogram fájljának helye). A főprogramban közben a hívó sor (M98 / G65) világít. Gombok: ✎ megnyitás szerkesztésre új fülön (mentés után a főprogram szimulációja és a sáv is azonnal az új szöveget használja – szerkesztés közben is a még nem mentett szöveggel számol), ⇕ nagyobb / kisebb, ✕ elrejtés (a következő alprogram-hívásnál újra megjelenik). Az ugyanabban a fájlban lévő alprogramnál nincs külön sáv: ott a főprogram szerkesztőjében világít a futó sor.
 - **Megjegyzi**: a kézzel betöltött alprogramokat főprogramonként elmenti – legközelebb a főprogram megnyitásakor magától újra betölti őket (ha a fájl még megvan).
 - **Androidon** a tallózással (📂) megnyitott fájl mappáját a rendszer csak külön engedéllyel adja ki. Ha a program alprogramot hív, a program rákérdez: válassz **egyszer egy felsőbb mappát** (pl. ahol a gépek könyvtárai vannak, vagy akár a belső tárhely gyökerét) – utána minden onnan megnyitott főprogram a **saját mappájában** keresi az alprogramjait (a BAL-ból megnyitott a BAL-ban, a JOBB-ból megnyitott a JOBB-ban). Az engedélyek az O+ panelen láthatók és törölhetők. A kézzel megadott alprogram-mappa kétrevolveres gépen oldalanként (bal / jobb) külön van, hogy az azonos nevű alprogramok ne keveredjenek. Böngészőben mappa nem adható meg, ott a több fájl betöltése használható.

@@ -1,0 +1,139 @@
+// Forgácsolási számoló: vágósebesség ↔ fordulat ↔ átmérő, előtolás fogankénti / fordulatonkénti / percenkénti.
+// „Mindent mindenből”: bármelyik mezőt átírva a többi újraszámolódik. Az összefüggések:
+//   Vc = π·D·n / 1000      (m/perc, mm, 1/perc)
+//   f  = z · fz            (mm/ford, fog, mm/fog)
+//   vf = n · f             (mm/perc)
+// Hogy melyik érték számolódjon ki, azt a beírás sorrendje dönti el: mindig a legrégebben
+// (vagy egyáltalán nem) kézzel beírt mennyiség változik – a frissen beírtak maradnak.
+
+const FIELDS = [
+  { k: 'D', label: 'Átmérő', unit: 'mm', dec: 3, hint: 'D – a munkadarab (esztergán) vagy a szerszám (marón) átmérője' },
+  { k: 'n', label: 'Fordulat', unit: '1/perc', dec: 0, hint: 'n – orsófordulat (S kód G97-ben)' },
+  { k: 'Vc', label: 'Vágósebesség', unit: 'm/perc', dec: 1, hint: 'Vc – kerületi sebesség (S kód G96-ban)' },
+  { k: 'z', label: 'Fogszám', unit: 'db', dec: 0, hint: 'z – a maró fogainak (élei) száma; esztergán 1' },
+  { k: 'fz', label: 'Előtolás / fog', unit: 'mm/fog', dec: 4, hint: 'fz – fogankénti előtolás' },
+  { k: 'f', label: 'Előtolás / fordulat', unit: 'mm/ford', dec: 4, hint: 'f – fordulatonkénti előtolás (F kód G95 / G99 esetén)' },
+  { k: 'vf', label: 'Előtolás / perc', unit: 'mm/perc', dec: 1, hint: 'vf – percenkénti előtolás (F kód G94 / G98 esetén)' },
+];
+const REL = [
+  { vars: ['D', 'n', 'Vc'], solve: { D: v => v.Vc * 1000 / (Math.PI * v.n), n: v => v.Vc * 1000 / (Math.PI * v.D), Vc: v => Math.PI * v.D * v.n / 1000 } },
+  { vars: ['z', 'fz', 'f'], solve: { z: v => v.f / v.fz, fz: v => v.f / v.z, f: v => v.z * v.fz } },
+  { vars: ['n', 'f', 'vf'], solve: { n: v => v.vf / v.f, f: v => v.vf / v.n, vf: v => v.n * v.f } },
+];
+const DEF = { mode: 'mill', v: { D: 10, n: 3183, Vc: 100, z: 4, fz: 0.05, f: 0.2, vf: 636.6 }, t: { D: 3, Vc: 2, z: 1, fz: 4 } };
+
+const num = (s) => { const x = parseFloat(String(s).replace(',', '.').replace(/\s/g, '')); return Number.isFinite(x) ? x : NaN; };
+const fmt = (x, dec) => {
+  if (!Number.isFinite(x)) return '';
+  const d = Math.abs(x) >= 1000 ? Math.min(dec, 1) : dec;
+  return String(+x.toFixed(d)).replace('.', ',');
+};
+
+/** a számoló állapota és logikája – a felülettől független, tesztelhető */
+export class CutCalc {
+  constructor(state) {
+    const s = state && state.v ? state : DEF;
+    this.mode = s.mode === 'lathe' ? 'lathe' : 'mill';
+    this.v = { ...DEF.v, ...s.v };
+    this.t = { ...(s.t || {}) };            // kézi beírás „ideje” (nagyobb = frissebb); 0 / hiányzó = számolt
+    this.clock = Math.max(0, ...Object.values(this.t)) + 1;
+    if (this.mode === 'lathe') this.v.z = 1;
+  }
+  state() { return { mode: this.mode, v: { ...this.v }, t: { ...this.t } }; }
+  set(k, x) {
+    if (!(x > 0)) return false;
+    this.v[k] = x; this.t[k] = this.clock++;
+    this.solve(k);
+    return true;
+  }
+  setMode(m) {
+    this.mode = m;
+    if (m === 'lathe') { this.v.z = 1; this.t.z = this.clock++; this.solve('z'); }
+  }
+  // Melyik 4 érték maradjon (a rendszer szabadságfoka 7 − 3 = 4)? A fogszám mindig, utána a most
+  // beírt, majd a többi kézzel beírt a frissebbtől a régebbi felé – amíg nem ütköznek (egy összefüggés
+  // mindhárom tagját nem tarthatjuk meg) –, végül a számoltak közül a szokásos „adottak”.
+  solve(edited) {
+    const given = Object.keys(this.t).filter(k => (this.t[k] || 0) > 0 && k !== edited && k !== 'z').sort((a, b) => this.t[b] - this.t[a]);
+    const rest = ['D', 'fz', 'f', 'Vc', 'n', 'vf'].filter(k => k !== edited && !given.includes(k));
+    // az átmérő is „alapadat”: csak akkor számolódik, ha közvetlenül egymás után a fordulatot és a vágósebességet adtad meg
+    const dFromNV = (edited === 'n' && given[0] === 'Vc') || (edited === 'Vc' && given[0] === 'n');
+    const order = ['z', edited, ...(dFromNV ? [] : ['D']), ...given, ...rest].filter((k, i, a) => k && a.indexOf(k) === i);
+    const keep = [];
+    for (const k of order) { if (keep.length >= 4) break; if (CutCalc.consistent([...keep, k])) keep.push(k); }
+    // terjesztés: ahol egy összefüggésben két tag ismert, a harmadik kiszámolódik
+    const known = new Set(keep);
+    for (let pass = 0; pass < 4; pass++) for (const r of REL) {
+      const unk = r.vars.filter(k => !known.has(k));
+      if (unk.length !== 1) continue;
+      const val = r.solve[unk[0]](this.v);
+      if (Number.isFinite(val) && val > 0) { this.v[unk[0]] = val; this.t[unk[0]] = 0; known.add(unk[0]); }
+    }
+  }
+  // a megtartott értékek nem határozzák-e túl valamelyik összefüggést
+  static consistent(keep) {
+    const known = new Set(keep), used = new Set();
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (let i = 0; i < REL.length; i++) {
+        if (used.has(i)) continue;
+        const unk = REL[i].vars.filter(k => !known.has(k));
+        if (unk.length === 1) { known.add(unk[0]); used.add(i); grew = true; }
+      }
+    }
+    return REL.every((r, i) => used.has(i) || r.vars.some(k => !known.has(k)));
+  }
+}
+
+export function openCutCalc(app) {
+  const calc = new CutCalc(app.settings.cutCalc || { ...DEF, mode: app.isMill && app.isMill() ? 'mill' : 'lathe' });
+  const rows = FIELDS.map(f => `<label class="cc-row" data-k="${f.k}" title="${f.hint}"><span class="cc-l">${f.label} <b>${f.k === 'Vc' ? 'V<sub>c</sub>' : f.k === 'fz' ? 'f<sub>z</sub>' : f.k === 'vf' ? 'v<sub>f</sub>' : f.k}</b></span>
+      <input type="text" inputmode="decimal" autocomplete="off" name="${f.k}"><span class="cc-u">${f.unit}</span></label>`).join('');
+  const body = `<div class="cutcalc">
+    <div class="cc-mode"><label><input type="radio" name="ccmode" value="lathe"> Esztergálás</label><label><input type="radio" name="ccmode" value="mill"> Marás / fúrás</label></div>
+    <div class="cc-grid">${rows}</div>
+    <div class="cc-out"><div class="cc-code" id="ccCode"></div>
+      <div class="cc-btns"><button type="button" class="tb" data-cc="copy" title="A kódok másolása a vágólapra">📋 Másolás</button><button type="button" class="tb" data-cc="insert" title="Beszúrás a szerkesztőbe, a kurzorhoz">↵ Beszúrás</button></div></div>
+    <p class="hint">Bármelyik mezőt átírhatod: a többi abból számolódik. A kiemelt mezők a te adataid; mindig a régebben megadott vagy kiszámolt érték változik. Az átmérő és a fogszám marad – az átmérőt akkor számolja ki, ha egymás után a fordulatot és a vágósebességet írod be.<br>
+    V<sub>c</sub> = π·D·n / 1000 &nbsp;·&nbsp; f = z·f<sub>z</sub> &nbsp;·&nbsp; v<sub>f</sub> = n·f</p></div>`;
+  const dlg = app.dialog({ title: '🧮 Forgácsolási számoló', body, buttons: [['Bezár', 'ok', true]], onClose: () => { app.settings.cutCalc = calc.state(); app.saveSettings(); } });
+  dlg.classList.add('calc-dlg');
+  const inp = k => dlg.querySelector(`input[name="${k}"]`);
+  const render = (except) => {
+    for (const f of FIELDS) {
+      const el = inp(f.k);
+      if (f.k !== except) el.value = fmt(calc.v[f.k], f.dec);
+      el.closest('.cc-row').classList.toggle('given', (calc.t[f.k] || 0) > 0);
+    }
+    const lathe = calc.mode === 'lathe';
+    dlg.querySelectorAll('.cc-row[data-k="z"], .cc-row[data-k="fz"]').forEach(r => r.classList.toggle('hidden', lathe));
+    const S = Math.round(calc.v.n), Vc = Math.round(calc.v.Vc), F = lathe ? fmt(calc.v.f, 3).replace(',', '.') : String(Math.round(calc.v.vf));
+    const code = lathe ? `G97 S${S} M3  F${F}   ·   vagy állandó vágósebességgel: G96 S${Vc}` : `S${S} M3  F${F}`;
+    dlg.querySelector('#ccCode').textContent = code;
+    dlg._code = lathe ? `G97 S${S} M3 F${F}` : `S${S} M3 F${F}`;
+  };
+  dlg.querySelectorAll('input[name="ccmode"]').forEach(r => {
+    r.checked = r.value === calc.mode;
+    r.onchange = () => { calc.setMode(r.value); render(); };
+  });
+  for (const f of FIELDS) {
+    const el = inp(f.k);
+    el.addEventListener('input', () => { if (calc.set(f.k, num(el.value))) render(f.k); });
+    el.addEventListener('change', () => render());
+    el.addEventListener('focus', () => el.select());
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); render(); } });
+  }
+  dlg.querySelector('[data-cc="copy"]').onclick = async () => {
+    try { await navigator.clipboard.writeText(dlg._code); app.status('Vágólapra másolva: ' + dlg._code); }
+    catch { app.status(dlg._code); }
+  };
+  dlg.querySelector('[data-cc="insert"]').onclick = () => {
+    const s = app.lastEdSide || app.activeSides()[0]; const ed = app.editors[s];
+    const v = ed.view, sel = v.state.selection.main;
+    v.dispatch({ changes: { from: sel.from, to: sel.to, insert: dlg._code }, selection: { anchor: sel.from + dlg._code.length } });
+    dlg.close('ok'); v.focus();
+  };
+  render();
+  return dlg;
+}
