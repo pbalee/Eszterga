@@ -257,9 +257,37 @@ static LAST_CLOSE: AtomicU64 = AtomicU64::new(0);
 #[tauri::command] fn selftest_enabled() -> bool { std::env::var_os("ESZTERGA_SELFTEST").is_some() }
 #[tauri::command] fn selftest_report(app: AppHandle, text: String) { println!("{text}"); app.exit(0); }
 
+// ---------------------------------------------------------------- WebView2 ellenőrzés (Windows)
+// Ha a gépen nincs WebView2: 1) a program melletti „WebView2” mappát használja (hordozható motor),
+// 2) különben magyar nyelvű üzenet, és felajánlja a minden gépen futó „kompatibilis” változat letöltését.
+#[cfg(windows)]
+fn ensure_webview2() -> bool {
+    if wry::webview_version().is_ok() { return true; }
+    if let Some(dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("WebView2"))) {
+        let mut cands = vec![dir.clone()];
+        if let Ok(rd) = fs::read_dir(&dir) { for e in rd.flatten() { if e.path().is_dir() { cands.push(e.path()); } } }
+        if let Some(found) = cands.into_iter().find(|d| d.join("msedgewebview2.exe").is_file()) {
+            std::env::set_var("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER", &found);
+            return true;
+        }
+    }
+    use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONWARNING, MB_YESNO, IDYES};
+    let w = |s: &str| s.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
+    let text = w("Ezen a gépen nincs meg a Microsoft WebView2 (a Windows beépített böngészőmotorja), ezért ez a kis változat itt nem tud elindulni.\n\nMegoldás:\n • Töltsd le a minden gépen futó „kompatibilis” változatot (Eszterga-CNC-Editor-Windows-kompatibilis.zip) – nem kell hozzá semmit telepíteni, és ugyanazt a CNC-Editor mappát használja.\n • Vagy, ha szabad: telepítsd a WebView2-t a Microsofttól.\n • Vagy: tegyél a program mellé egy „WebView2” mappát a WebView2 motorral (hordozható).\n\nMegnyissam a letöltési oldalt (kompatibilis változat)?");
+    let cap = w("Eszterga CNC Editor");
+    let r = unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), cap.as_ptr(), MB_YESNO | MB_ICONWARNING) };
+    if r == IDYES {
+        let _ = std::process::Command::new("explorer").arg("https://github.com/pbalee/Eszterga/releases/tag/legujabb").spawn();
+    }
+    false
+}
+#[cfg(not(windows))]
+fn ensure_webview2() -> bool { true }
+
 fn now_ms() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0) }
 
 fn main() {
+    if !ensure_webview2() { return; }
     let _ = DIRS.set(init_dirs());
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
