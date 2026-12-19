@@ -78,14 +78,16 @@
       <button class="ph" data-act="jumpL" title="Szimuláció ugrása a kurzor sorához">⤓</button>
       <button class="ph" data-act="evalL" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
       <button class="ph" data-act="macroL" title="Makró táblázat (bal)">#</button>
+      <button class="ph" data-act="refreshL" title="Frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása">⟳</button>
       <button class="ph" data-act="subL" title="Alprogramok: hívott programok, keresési mappák, betöltés">O+</button>
       <button class="ph" data-act="cmpL" title="Összehasonlítás egy másik nyitott programmal">⇄</button>
       <button class="ph close" data-act="closeL" title="Bal program (fül) bezárása">✕</button>
     </div>
     <div class="tabbar hidden" id="tabsL"></div>
+    <div class="pathbar" id="pathL" title=""></div>
     <div class="editor" id="edL"></div>
     <div class="subview hidden" id="subvL">
-      <div class="subv-head"><span class="subv-title" id="subvTL"></span><span class="ph-flex"></span>
+      <div class="subv-head"><span class="subv-tt"><span class="subv-title" id="subvTL"></span><span class="subv-path" id="subvPL"></span></span><span class="ph-flex"></span>
         <button class="ph" data-sv="open" title="Az alprogram megnyitása szerkesztésre, új fülön">✎</button>
         <button class="ph" data-sv="big" title="Nagyobb / kisebb">⇕</button>
         <button class="ph" data-sv="hide" title="Elrejtés (a következő alprogram-hívásnál újra megjelenik)">✕</button></div>
@@ -155,14 +157,16 @@
       <button class="ph" data-act="jumpR" title="Szimuláció ugrása a kurzor sorához">⤓</button>
       <button class="ph" data-act="evalR" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
       <button class="ph" data-act="macroR" title="Makró táblázat (jobb)">#</button>
+      <button class="ph" data-act="refreshR" title="Frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása">⟳</button>
       <button class="ph" data-act="subR" title="Alprogramok: hívott programok, keresési mappák, betöltés">O+</button>
       <button class="ph" data-act="cmpR" title="Összehasonlítás egy másik nyitott programmal">⇄</button>
       <button class="ph close" data-act="closeR" title="Jobb program (fül) bezárása">✕</button>
     </div>
     <div class="tabbar hidden" id="tabsR"></div>
+    <div class="pathbar" id="pathR" title=""></div>
     <div class="editor" id="edR"></div>
     <div class="subview hidden" id="subvR">
-      <div class="subv-head"><span class="subv-title" id="subvTR"></span><span class="ph-flex"></span>
+      <div class="subv-head"><span class="subv-tt"><span class="subv-title" id="subvTR"></span><span class="subv-path" id="subvPR"></span></span><span class="ph-flex"></span>
         <button class="ph" data-sv="open" title="Az alprogram megnyitása szerkesztésre, új fülön">✎</button>
         <button class="ph" data-sv="big" title="Nagyobb / kisebb">⇕</button>
         <button class="ph" data-sv="hide" title="Elrejtés (a következő alprogram-hívásnál újra megjelenik)">✕</button></div>

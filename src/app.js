@@ -20,7 +20,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.6.0';
+const VERSION = '0.6.1';
 
 class App {
   constructor() {
@@ -453,6 +453,7 @@ class App {
       const side = a.slice(-1);
       if (a === 'openL' || a === 'openR') return this.openProgram(side);
       if (a === 'saveL' || a === 'saveR') return this.saveProgram(side);
+      if (a === 'refreshL' || a === 'refreshR') return this.refreshAll();
       if (a === 'undoL' || a === 'undoR') return this.editors[side].undo();
       if (a === 'redoL' || a === 'redoR') return this.editors[side].redo();
       if (a === 'saveAsL' || a === 'saveAsR') return this.saveProgramAs(side);
@@ -636,6 +637,8 @@ class App {
     const mn = d.loaded && d.machineId ? this.machineName(d.machineId) : null;
     fm.textContent = mn || ''; fm.style.display = mn ? '' : 'none'; fm.title = 'A program gépe';
     el.title = d.ref && d.ref.path ? d.ref.path : (d.name || '');
+    const pb = $('#path' + side);
+    if (pb) { const where = d.loaded ? this.refDir(d.ref) : ''; pb.innerHTML = where ? `<span>📁 ${esc(where)}/<b>${esc(d.name || '')}</b></span>` : ''; pb.title = where ? where + '/' + (d.name || '') : ''; }
     this.renderTabs(side);
     this.saveSessionSoon();
   }
@@ -1385,6 +1388,60 @@ class App {
       if (isZ && !e.shiftKey) this.editors[s].undo(); else this.editors[s].redo();
     });
   }
+  // ---------- mappa (útvonal) olvasható alakban ----------
+  // Androidon a tárhely-azonosítót (primary:, 1A2B-3C4D:) „Belső tár” / „SD / USB” névre cseréli
+  refDir(ref) {
+    if (!ref) return '';
+    const vol = (s) => s.replace(/^primary:?/, 'Belső tár/').replace(/^([0-9A-F]{4}-[0-9A-F]{4}):?/i, 'SD / USB ($1)/').replace(/^home:/, 'Dokumentumok/').replace(/\/+$/, '').replace(/\/{2,}/g, '/');
+    const dirOf = (p) => { const i = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\')); return i > 0 ? p.slice(0, i) : (i === 0 ? p.slice(0, 1) : ''); };
+    try {
+      if (ref.type === 'path' && ref.path) return dirOf(ref.path);
+      if (ref.type === 'tree') {
+        const m = /\/tree\/([^/]+)/.exec(ref.tree || ''); const base = m ? vol(decodeURIComponent(m[1])) : 'mappa';
+        const dir = ref.dir != null ? ref.dir : dirOf(ref.path || '');
+        return (base + '/' + String(dir || '').replace(/^\/+/, '')).replace(/\/+$/, '');
+      }
+      if (ref.type === 'uri' && ref.uri) {
+        const u = String(ref.uri);
+        const m = /\/document\/([^/?#]+)/.exec(u);
+        if (m) {
+          const id = decodeURIComponent(m[1]);
+          if (/^(raw:)/.test(id)) return dirOf(id.slice(4));
+          if (/^(msf|msd|downloads?)[:/]/i.test(id) || /downloads\.documents/.test(u)) return 'Letöltések';
+          if (/media\.documents/.test(u)) return 'Média (galéria / fájlkezelő)';
+          if (id.includes(':')) return dirOf(vol(id));
+        }
+        return /externalstorage/.test(u) ? 'Belső tár' : '(a rendszer fájlválasztójából – mappa nem ismert)';
+      }
+      if (ref.type === 'sample') return 'beépített mintaprogram';
+      if (ref.type === 'dir' || ref.type === 'fsa' || ref.type === 'blob') return '(böngésző – a mappa nem látható)';
+    } catch { /* */ }
+    return '';
+  }
+  subWhere(s, n) {
+    const d = this.docs[s];
+    const inf = d.manualInfo && d.manualInfo.get(n), fnd = d.subs && d.subs.get(n);
+    const ref = (d.manualSubs && d.manualSubs.has(n) ? inf && inf.ref : null) || (fnd && fnd.ref) || (inf && inf.ref);
+    const name = (ref && (ref.name || (ref.path && ref.path.split(/[\\/]/).pop()))) || (fnd && fnd.name) || '';
+    const dir = this.refDir(ref);
+    return dir ? dir + '/' + name : (fnd && fnd.label) || '';
+  }
+  // kézi frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása
+  async refreshAll() {
+    this.status('Frissítés…');
+    for (const s of this.activeSides()) {
+      const d = this.docs[s]; if (!d.loaded) continue;
+      // kézzel betöltött alprogramok újraolvasása az eredeti fájlból (ha nincs nyitva szerkesztésre)
+      for (const [n, inf] of (d.manualInfo || new Map())) {
+        if (!inf || !inf.ref || inf.ref.type === 'blob') continue;
+        try { const t = await this.platform.readRef(inf.ref); if (typeof t === 'string') d.manualSubs.set(n, t.replace(/\r\n/g, '\n')); } catch { /* a fájl már nincs meg – marad a régi szöveg */ }
+      }
+      d.subs = null; await this.recalc(s, true);
+    }
+    this.renderMacroPanel(true);
+    this.refreshPlayback(false);
+    this.status('Frissítve: alprogramok újraolvasva, makrók és szimuláció újraszámolva.');
+  }
   // ---------- futó alprogram sávja ----------
   subTextOf(s, n) {
     const d = this.docs[s];
@@ -1403,8 +1460,14 @@ class App {
       sv.prog = e.prog; sv.hidden = null;
       this.subEd[s].setText(txt != null ? txt : `(${name}: az alprogram szövege nem érhető el)`);
     }
+    const wh = this.subWhere(s, e.prog); const pe = $('#subvP' + s);
+    if (pe) { pe.innerHTML = wh ? `<span>📁 ${esc(wh)}</span>` : ''; pe.title = wh; }
     $('#subvT' + s).innerHTML = `▶ <b>${esc(name)}</b> – alprogram, ${e.line + 1}. sor` + (e.callLine != null ? ` · hívás: ${e.callLine + 1}. sor` : '') + (e.depth > 1 ? ` · ${e.depth}. szint` : '');
-    if (box.classList.contains('hidden')) { box.classList.remove('hidden'); this.subEd[s].view.requestMeasure(); }
+    if (box.classList.contains('hidden')) {
+      box.classList.remove('hidden'); this.subEd[s].view.requestMeasure();
+      // a sáv megjelenése után, amikor már van mérete, görgessen a futó sorhoz
+      requestAnimationFrame(() => requestAnimationFrame(() => { const l = this.subEd[s].info.simLine; if (l != null) this.subEd[s].scrollToLine(l, false); }));
+    }
     this.subEd[s].setSimLine(e.line, true);
   }
   subViewAct(s, a) {

@@ -68,13 +68,15 @@ body.hide-code #ws { grid-template-columns: 1fr !important; grid-template-areas:
 
 .pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--c-uiBorder); }
 .pane-head {
-  display: flex; align-items: center; gap: 6px; padding: 3px 6px; min-height: 30px;
-  background: var(--c-uiPanel); border-bottom: 1px solid var(--c-uiBorder); white-space: nowrap; overflow: hidden;
+  display: flex; align-items: center; gap: 2px; padding: 3px 4px; min-height: 30px;
+  background: var(--c-uiPanel); border-bottom: 1px solid var(--c-uiBorder); white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
 }
-.pane-head .fname { overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+.pane-head .fname { overflow: hidden; text-overflow: ellipsis; opacity: .85; min-width: 0; flex: 0 1 auto; }
+.pane-head > * { flex-shrink: 0; }
+.pane-head > .fname { flex-shrink: 1; }
 .pane-head .fname.dirty::after { content: " ●"; color: #e65100; }
 .ph-flex { flex: 1; }
-.pane-head .ph { border: 1px solid transparent; background: none; padding: 2px 6px; border-radius: 3px; }
+.pane-head .ph { border: 1px solid transparent; background: none; padding: 2px 4px; border-radius: 3px; }
 .pane-head .ph:hover { border-color: var(--c-uiAccent); }
 .pane-head .ph.close:hover { border-color: #d32f2f; color: #d32f2f; }
 .side-tag { color: var(--c-uiAccent); }
@@ -386,3 +388,12 @@ table.sp-tab td.sp-act button, .sp-dirs button, #spAddDir { margin-left: 4px; pa
 .subv-title { overflow: hidden; text-overflow: ellipsis; }
 .subv-title b { color: var(--c-uiAccent); }
 .subv-ed { flex: 1; min-height: 0; }
+
+/* a szerkesztőben látható program mappája (apró betűvel, a hosszú útvonal eleje rövidül) */
+.pathbar { font-size: 10.5px; line-height: 15px; padding: 0 8px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; border-bottom: 1px solid rgba(127,127,127,.2); }
+.pathbar:empty { display: none; }
+.pathbar > span { direction: ltr; unicode-bidi: embed; }
+.subv-tt { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.subv-path { font-size: 10px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
+.subv-path > span { direction: ltr; unicode-bidi: embed; }
+.subv-path:empty { display: none; }
