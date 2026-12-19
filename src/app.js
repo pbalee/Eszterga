@@ -20,7 +20,9 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.6.3';
+// fájlhivatkozás azonosítója (ugyanaz a fájl, akárhonnan nyitották)
+const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
+const VERSION = '0.6.4';
 
 class App {
   constructor() {
@@ -629,6 +631,8 @@ class App {
     const ed = this.editors[side];
     ed.setPickLine(null, false); ed.setSimLine(null, false);
     if (!this.docs[side].loaded) ed.setDiagnostics({ sync: [], warnings: [] });
+    this.subVer = (this.subVer || 0) + 1;
+    for (const s of this.activeSides()) if (this.docs[s].loaded && this.docs[s] !== d) await this.recalc(s, false);
     this.status(`${SIDE_HU[side]}: ${esc(d.name || 'program')} bezárva.`);
   }
   updateName(side) {
@@ -648,8 +652,10 @@ class App {
     const d = this.docs[side];
     if (!d.loaded) return;
     if (!d.ref || d.ref.type === 'blob' || d.ref.type === 'sample') return this.saveProgramAs(side);
-    d.ref = await this.platform.saveProgram(d.ref, d.editor.getText());
+    const txt = d.editor.getText();
+    d.ref = await this.platform.saveProgram(d.ref, txt);
     d.dirty = false; this.updateName(side);
+    this.syncSubText(d, txt);
     this.status(`${SIDE_HU[side]} program mentve: ${d.name}`);
   }
   async saveProgramAs(side) {
@@ -657,6 +663,7 @@ class App {
     const r = await this.platform.saveProgramAs(d.name || 'O0001', d.editor.getText());
     if (!r) return;
     d.name = r.name; d.ref = r.ref; d.dirty = false; this.updateName(side);
+    this.syncSubText(d, d.editor.getText());
     this.status(`${SIDE_HU[side]} program mentve: ${d.name}`);
   }
   async saveToLibrary(side) {
@@ -704,12 +711,13 @@ class App {
     return r;
   }
   async recalcOnce(side, fresh) {
+    this.subVer = (this.subVer || 0) + 1;
     const d = this.docs[side]; const m = this.machine();
     const text = this.docText(d);
     // alprogramok előtöltése
     await this.resolveSubsFor(d, side, text, fresh);
     // ha az alprogram fájlja nyitva van egy fülön, a fül (esetleg módosított) szövege számít
-    const refKey = r => r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path)) || null;
+    const refKey = refKeyOf;
     const live = (ref, t) => { const k = refKey(ref); if (!k) return t; for (const sd of SIDES) for (const x of this.tabs[sd]) if (x !== d && refKey(x.ref) === k) return this.docText(x); return t; };
     const subs = new Map([...[...(d.subs || new Map())].map(([n, v]) => [n, live(v.ref, v.text)]), ...[...(d.manualSubs || new Map())].map(([n, t]) => [n, live((d.manualInfo.get(n) || {}).ref, t)])]);
     if (m.type === 'mill') {
@@ -1428,6 +1436,19 @@ class App {
     const dir = this.refDir(ref);
     return dir ? dir + '/' + name : (fnd && fnd.label) || '';
   }
+  // Elmentett fájl: minden olyan nyitott főprogramnál, amely ezt alprogramként használja, az új szöveg legyen érvényes
+  syncSubText(saved, text) {
+    const k = refKeyOf(saved.ref); if (!k) return;
+    let any = false;
+    for (const sd of SIDES) for (const x of this.tabs[sd]) {
+      if (x === saved) continue;
+      let ch = false;
+      for (const [, v] of (x.subs || new Map())) if (v && refKeyOf(v.ref) === k && v.text !== text) { v.text = text; ch = true; }
+      for (const [n, inf] of (x.manualInfo || new Map())) if (inf && refKeyOf(inf.ref) === k) { x.manualSubs.set(n, text); ch = true; }
+      if (ch) { any = true; if (x === this.docs[sd]) this.recalc(sd, false); else x.res = null; }
+    }
+    if (any) this.subVer = (this.subVer || 0) + 1;
+  }
   // kézi frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása
   async refreshAll() {
     this.status('Frissítés…');
@@ -1447,6 +1468,10 @@ class App {
   // ---------- futó alprogram sávja ----------
   subTextOf(s, n) {
     const d = this.docs[s];
+    // ha az alprogram nyitva van egy fülön, annak (akár még nem mentett) szövege
+    const inf = d.manualInfo && d.manualInfo.get(n), fnd = d.subs && d.subs.get(n);
+    const k = refKeyOf((d.manualSubs && d.manualSubs.has(n) && inf && inf.ref) || (fnd && fnd.ref) || (inf && inf.ref));
+    if (k) for (const sd of SIDES) for (const x of this.tabs[sd]) if (x !== d && refKeyOf(x.ref) === k) return this.docText(x);
     const m = d.manualSubs && d.manualSubs.get(n);
     if (m) return m;
     const f = d.subs && d.subs.get(n);
@@ -1457,10 +1482,13 @@ class App {
     if (!e) { if (!box.classList.contains('hidden')) box.classList.add('hidden'); sv.prog = null; sv.hidden = null; return; }
     if (sv.hidden === e.prog) return;                     // a felhasználó erre a hívásra elrejtette
     const name = 'O' + String(e.prog).padStart(4, '0');
-    if (sv.prog !== e.prog) {
+    const ver = this.subVer || 0;
+    if (sv.prog !== e.prog || sv.ver !== ver) {
       const txt = this.subTextOf(s, e.prog);
-      sv.prog = e.prog; sv.hidden = null;
-      this.subEd[s].setText(txt != null ? txt : `(${name}: az alprogram szövege nem érhető el)`);
+      const shown = txt != null ? txt : `(${name}: az alprogram szövege nem érhető el)`;
+      if (sv.prog !== e.prog) sv.hidden = null;
+      sv.prog = e.prog; sv.ver = ver;
+      if (shown !== this.subEd[s].getText()) { this.subEd[s].info.simLine = null; this.subEd[s].setText(shown); }
     }
     const wh = this.subWhere(s, e.prog); const pe = $('#subvP' + s);
     if (pe) { pe.innerHTML = wh ? `<span>📁 ${esc(wh)}</span>` : ''; pe.title = wh; }
