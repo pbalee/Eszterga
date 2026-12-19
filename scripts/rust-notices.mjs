@@ -4,8 +4,9 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(new URL(import.meta.url).pathname), '..');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const target = process.env.NOTICES_TARGET || 'x86_64-pc-windows-msvc';
 const meta = JSON.parse(execFileSync('cargo', ['metadata', '--format-version', '1', '--locked', '--manifest-path', join(root, 'src-tauri', 'Cargo.toml'), '--filter-platform', target], { encoding: 'utf8', maxBuffer: 1 << 28 }));
 const pk = new Map(meta.packages.map(p => [p.id, p]));
