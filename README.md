@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.6.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.6.1** · Készítő: **pbalee**
 
 ---
 
@@ -137,6 +137,8 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 └──────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+A fejléc alatt apró betűvel látszik, **melyik mappában van** a szerkesztőben látható program (pl. `📁 Belső tár/CNC/2055/BAL/O0001`; hosszú útvonalnál az eleje rövidül). Androidon a tárhely neve olvasható alakban jelenik meg (*Belső tár*, *SD / USB*, *Letöltések*).
+
 Kódpanel fejléc gombjai:
 
 | Gomb | Jelentés |
@@ -147,6 +149,7 @@ Kódpanel fejléc gombjai:
 | ⤓ | szimuláció ugrása a kurzor sorához (dupla kattintás a sorra ugyanezt teszi) |
 | fx | a kurzor sorának kiértékelése (F9) |
 | # | makró táblázat |
+| ⟳ | **frissítés**: az alprogramok újraolvasása a lemezről (a kézzel betöltötteké is), a makrók és a szimuláció újraszámolása – ha valami nem frissült magától (a makró táblázatban is van ⟳ Frissítés gomb) |
 | O+ | alprogramok panel (hívott alprogramok, keresési mappák, betöltés) |
 | ⇄ | összehasonlítás egy másik nyitott programmal |
 | ✕ | a fül bezárása |
@@ -223,7 +226,7 @@ A kódpanel **O+** gombja (vagy ☰ → *Alprogramok*) megnyitja az **Alprogramo
 - **Megnyitás**: az alprogram új fülön, szerkeszthetően (mappából / kézzel betöltöttnél az eredeti fájlba menthető). Amíg nyitva van, a főprogram szimulációja a fül – akár még nem mentett – szövegével számol.
 - **Betöltés… / Csere…**: fájl kiválasztása egy adott számhoz. **Több fájl betöltése…** vagy **behúzás a panelre**: több alprogram egyszerre – a fájlban lévő O-szám (`O2000`, `<O2000…>`), ennek híján a fájlnév szerint kerülnek a helyükre.
 - **Keresési sorrend**: 1) ugyanebben a fájlban, 2) a főprogram mappája, 3) a gép könyvtára (`CNC-Editor/<gép>/…`), 4) a gép **alprogram-mappái** – ezeket a panelen adhatod hozzá (＋ Alprogram-mappa hozzáadása…), gépenként megjegyzi. Egy mappán belül így keres: 1) pontos név (`O2000`, `O2000.NC`, `2000.EIA`, `.MIN`, `.TXT`, `.ISO`, `.PRG` …), 2) a fájlnév eleje bármilyen kiterjesztéssel (`O2000.CNC`, `O2000_BAL.NC`, `2000 alprogram.txt`), 3) a fájlok **tartalma**: bármilyen nevű fájl, amelynek az elején `O2000` (vagy `<O2000…>`) áll. Ha valami mégis hiányzik, a panel kiírja, melyik mappákban és hány fájl között keresett.
-- **Futó alprogram**: amíg a szimuláció egy másik fájlban lévő alprogramban jár, a kódpanel alján megjelenik az alprogram szövege, a futó sor kiemelve (fejlécben: O-szám, sor, a hívó sor a főprogramban, beágyazott hívásnál a szint). A főprogramban közben a hívó sor (M98 / G65) világít. Gombok: ✎ megnyitás szerkesztésre új fülön, ⇕ nagyobb / kisebb, ✕ elrejtés (a következő alprogram-hívásnál újra megjelenik). Az ugyanabban a fájlban lévő alprogramnál nincs külön sáv: ott a főprogram szerkesztőjében világít a futó sor.
+- **Futó alprogram**: amíg a szimuláció egy másik fájlban lévő alprogramban jár, a kódpanel alján megjelenik az alprogram szövege, a futó sor kiemelve (fejlécben: O-szám, sor, a hívó sor a főprogramban, beágyazott hívásnál a szint, alatta apró betűvel az alprogram fájljának helye). A főprogramban közben a hívó sor (M98 / G65) világít. Gombok: ✎ megnyitás szerkesztésre új fülön, ⇕ nagyobb / kisebb, ✕ elrejtés (a következő alprogram-hívásnál újra megjelenik). Az ugyanabban a fájlban lévő alprogramnál nincs külön sáv: ott a főprogram szerkesztőjében világít a futó sor.
 - **Megjegyzi**: a kézzel betöltött alprogramokat főprogramonként elmenti – legközelebb a főprogram megnyitásakor magától újra betölti őket (ha a fájl még megvan).
 - **Androidon** a tallózással (📂) megnyitott fájl mappáját a rendszer csak külön engedéllyel adja ki. Ha a program alprogramot hív, a program rákérdez: válassz **egyszer egy felsőbb mappát** (pl. ahol a gépek könyvtárai vannak, vagy akár a belső tárhely gyökerét) – utána minden onnan megnyitott főprogram a **saját mappájában** keresi az alprogramjait (a BAL-ból megnyitott a BAL-ban, a JOBB-ból megnyitott a JOBB-ban). Az engedélyek az O+ panelen láthatók és törölhetők. A kézzel megadott alprogram-mappa kétrevolveres gépen oldalanként (bal / jobb) külön van, hogy az azonos nevű alprogramok ne keveredjenek. Böngészőben mappa nem adható meg, ott a több fájl betöltése használható.
 
