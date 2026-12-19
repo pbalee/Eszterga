@@ -76,7 +76,7 @@ body.hide-code #ws { grid-template-columns: 1fr !important; grid-template-areas:
 .pane-head > .fname { flex-shrink: 1; }
 .pane-head .fname.dirty::after { content: " ●"; color: #e65100; }
 .ph-flex { flex: 1; }
-.pane-head .ph { border: 1px solid transparent; background: none; padding: 2px 4px; border-radius: 3px; }
+.pane-head .ph { border: 1px solid transparent; background: none; padding: 2px 3px; border-radius: 3px; }
 .pane-head .ph:hover { border-color: var(--c-uiAccent); }
 .pane-head .ph.close:hover { border-color: #d32f2f; color: #d32f2f; }
 .side-tag { color: var(--c-uiAccent); }

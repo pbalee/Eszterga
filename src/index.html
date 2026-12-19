@@ -37,6 +37,8 @@
 </header>
 
 <div id="menu" class="menu hidden">
+  <button data-act="newL">📄 Új bal program…</button>
+  <button data-act="newR">📄 Új jobb program…</button>
   <button data-act="openL">📂 Bal program megnyitása…</button>
   <button data-act="openR">📂 Jobb program megnyitása…</button>
   <button data-act="lib">🗂 CNC-Editor könyvtár…</button>
@@ -73,6 +75,7 @@
       <b class="side-tag">BAL</b>
       <span class="fname" id="nameL">—</span>
       <span class="ph-flex"></span>
+      <button class="ph" data-act="newL" title="Új program (vagy alprogram) létrehozása">📄</button>
       <button class="ph" data-act="openL" title="Megnyitás">📂</button>
       <button class="ph" data-act="saveL" title="Mentés (felülírás)">💾</button>
       <button class="ph hist" data-act="undoL" id="undoL" title="Visszavonás (Ctrl+Z)" disabled>↶</button>
@@ -152,6 +155,7 @@
       <b class="side-tag">JOBB</b>
       <span class="fname" id="nameR">—</span>
       <span class="ph-flex"></span>
+      <button class="ph" data-act="newR" title="Új program (vagy alprogram) létrehozása">📄</button>
       <button class="ph" data-act="openR" title="Megnyitás">📂</button>
       <button class="ph" data-act="saveR" title="Mentés (felülírás)">💾</button>
       <button class="ph hist" data-act="undoR" id="undoR" title="Visszavonás (Ctrl+Z)" disabled>↶</button>
