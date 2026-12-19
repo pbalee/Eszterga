@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.6.8** · Készítő: **pbalee**
+Jelenlegi verzió: **0.6.9** · Készítő: **pbalee**
 
 ---
 
@@ -360,6 +360,13 @@ CNC-Editor/
 | F7 / Shift+F7 | összehasonlításban: következő / előző eltérés |
 | Ctrl+S | mentés |
 | Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) | visszavonás / újra |
+| Ctrl+N | új program (📄) |
+| Ctrl+O | megnyitás (📂) |
+| Ctrl+Tab / Ctrl+Shift+Tab | következő / előző fül (azon az oldalon, ahol a kurzor van) |
+| Ctrl+W | a szerkesztőben lévő program bezárása |
+| Ctrl+Q | minden nyitott program bezárása (nem mentettnél egyszer kérdez) |
+
+> A Ctrl+N / W / Q / Tab a telepített programban (Windows, Linux, Android billentyűzettel) működik; böngészőben ezeket a böngésző a saját céljaira foglalja le.
 | Ctrl+F | keresés a kódban |
 | Esc | mérés vége, kijelölés törlése, listák bezárása |
 | Dupla kattintás a kódban | a szimuláció odaugrik |

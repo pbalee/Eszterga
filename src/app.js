@@ -23,7 +23,7 @@ const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // fájlhivatkozás azonosítója (ugyanaz a fájl, akárhonnan nyitották)
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.6.8';
+const VERSION = '0.6.9';
 
 class App {
   constructor() {
@@ -425,7 +425,14 @@ class App {
     $('#evRefresh').onclick = () => this.showEval(this.evalSide || this.activeSides()[0]);
     $('#stWarn').onclick = () => this.showWarnings();
     window.addEventListener('keydown', e => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); this.action('save' + this.focusSide()); }
+      const mod = (e.ctrlKey || e.metaKey) && !e.altKey, k = (e.key || '').toLowerCase();
+      if (mod && document.querySelector('dialog[open]')) return;        // párbeszédablak közben ne
+      if (mod && k === 's') { e.preventDefault(); this.action('save' + this.focusSide()); }
+      else if (mod && (k === 'tab' || e.code === 'Tab')) { e.preventDefault(); this.cycleTab(this.focusSide(), e.shiftKey ? -1 : 1); }
+      else if (mod && k === 'w') { e.preventDefault(); this.closeProgram(this.focusSide()); }
+      else if (mod && k === 'q') { e.preventDefault(); this.closeAllPrograms(); }
+      else if (mod && k === 'n') { e.preventDefault(); this.newProgram(this.focusSide()); }
+      else if (mod && k === 'o') { e.preventDefault(); this.action('open' + this.focusSide()); }
       else if (e.key === 'F5') { e.preventDefault(); this.togglePlay(); }
       else if (e.key === 'F9') { e.preventDefault(); this.showEval(this.focusSide()); }
       else if (e.key === 'F10') { e.preventDefault(); this.step(e.shiftKey ? -1 : 1); }
@@ -436,7 +443,28 @@ class App {
     const a = document.activeElement;
     if (a && $('#paneR').contains(a)) return 'R';
     if (a && $('#paneL').contains(a)) return 'L';
-    return this.activeSides()[0];
+    return this.activeSides().includes(this.lastEdSide) ? this.lastEdSide : this.activeSides()[0];
+  }
+  // Ctrl+Tab / Ctrl+Shift+Tab: következő / előző fül az adott oldalon
+  async cycleTab(side, dir) {
+    const n = this.tabs[side].length;
+    if (n < 2) return this.status(`${SIDE_HU[side]} oldalon csak egy program van nyitva.`);
+    await this.switchTab(side, (this.active[side] + dir + n) % n);
+    this.lastEdSide = side;
+    setTimeout(() => this.editors[side].view.focus(), 0);
+    this.status(`${SIDE_HU[side]}: ${esc(this.docs[side].name || 'program')} (${this.active[side] + 1}/${n})`);
+  }
+  // Ctrl+Q: minden nyitott program bezárása (nem mentettnél egyszer kérdez)
+  async closeAllPrograms() {
+    const all = SIDES.flatMap(s => this.tabs[s]);
+    const open = all.filter(d => d.loaded || d.dirty);
+    if (!open.length) return this.status('Nincs nyitott program.');
+    const dirty = open.filter(d => d.dirty);
+    if (dirty.length && !(await this.confirm('Nem mentett változás', `Nem mentett: ${dirty.map(d => esc(d.name || 'program')).join(', ')}. Mindent bezársz mentés nélkül?`))) return;
+    if (!dirty.length && !(await this.confirm('Minden bezárása', `Bezárod mind a(z) ${open.length} nyitott programot?`))) return;
+    all.forEach(d => { d.dirty = false; });
+    for (const s of SIDES) for (let g = 0; g < 500 && (this.tabs[s].length > 1 || this.docs[s].loaded); g++) await this.closeProgram(s);
+    this.status(`Minden program bezárva (${open.length}).`);
   }
   setMode(m) {
     this.mode = m;
@@ -2026,6 +2054,9 @@ class App {
         <tr><td>F7 / Shift+F7</td><td>összehasonlításban: következő / előző eltérés</td></tr>
         <tr><td>Ctrl+S · Ctrl+F</td><td>mentés · keresés</td></tr>
         <tr><td>Ctrl+Z · Ctrl+Y</td><td>visszavonás · újra (gomb: ↶ ↷)</td></tr>
+        <tr><td>Ctrl+N · Ctrl+O</td><td>új program · megnyitás</td></tr>
+        <tr><td>Ctrl+Tab · Ctrl+Shift+Tab</td><td>következő · előző fül</td></tr>
+        <tr><td>Ctrl+W · Ctrl+Q</td><td>a program bezárása · minden program bezárása</td></tr>
         <tr><td>Esc</td><td>mérés vége, kijelölés törlése</td></tr>
         <tr><td>dupla kattintás a kódban</td><td>a szimuláció odaugrik</td></tr>
         <tr><td>dupla koppintás a pályán</td><td>illesztés</td></tr>
@@ -2047,6 +2078,11 @@ class App {
       <div class="dlg-foot">${buttons.map(([l, v, p]) => `<button value="${v ?? 'cancel'}" class="${p ? 'primary' : ''}">${esc(l)}</button>`).join('')}</div></form>`;
     document.body.appendChild(dlg);
     const form = dlg.querySelector('form');
+    // Enter egy szövegmezőben = a fő gomb (és nem az első, ami gyakran a „Mégse”)
+    form.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.shiftKey || !(e.target instanceof HTMLInputElement) || /^(button|submit|checkbox|radio)$/.test(e.target.type)) return;
+      const p = form.querySelector('.dlg-foot button.primary'); if (p) { e.preventDefault(); p.click(); }
+    });
     dlg.addEventListener('close', () => {
       const v = dlg.returnValue;
       if (v !== 'reopen' && onClose) onClose(v === 'cancel' ? null : v, form);
