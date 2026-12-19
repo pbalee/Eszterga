@@ -37,7 +37,7 @@ Minden fájl a **[Legújabb fordítás](https://github.com/pbalee/Eszterga/relea
 
 | Platform | Közvetlen letöltés |
 |---|---|
-| Windows 10/11 – egy fájl (ajánlott, ~5 MB) | [Eszterga-CNC-Editor-Windows.exe](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.exe) |
+| Windows 10/11 – egy fájl (ajánlott, ~4 MB) | [Eszterga-CNC-Editor-Windows.exe](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.exe) |
 | Windows 10/11 – zip (ugyanez + licencek, leírás) | [Eszterga-CNC-Editor-Windows.zip](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.zip) |
 | Arch Linux | [Eszterga-CNC-Editor-Arch.pacman](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Arch.pacman) |
 | Más Linux | [Eszterga-CNC-Editor-Linux.AppImage](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Linux.AppImage) |
@@ -51,7 +51,7 @@ A programban a verziót a ☰ → **Névjegy** mutatja.
 
 ### Windows
 
-A Windows-változat **egyetlen, kb. 5 MB-os `.exe`**, telepíteni nem kell, és pillanatok alatt indul. A Windows beépített böngészőmotorját (Microsoft Edge **WebView2**, a Windows 10/11 része) használja, ezért nem kell magával vinnie egy egész böngészőt.
+A Windows-változat **egyetlen, kb. 4 MB-os `.exe`**, telepíteni nem kell, és pillanatok alatt indul. A Windows beépített böngészőmotorját (Microsoft Edge **WebView2**, a Windows 10/11 része) használja, ezért nem kell magával vinnie egy egész böngészőt.
 
 1. Töltsd le: [Eszterga-CNC-Editor-Windows.exe](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.exe)
 2. Tedd egy saját mappába (pl. `D:\Eszterga\` vagy pendrive), és indítsd dupla kattintással.
@@ -390,8 +390,7 @@ npm install
 npm test           # értelmező önellenőrzés
 npm run build      # src -> www
 npm start          # asztali változat (Electron – Linux)
-npx tauri build --no-bundle   # Windows-változat (Tauri; Rust kell hozzá) → src-tauri/target/release/
-npm run dist:win   # Windows: hordozható exe + zip
+npm run dist:win   # Windows-változat (Tauri; Rust és Windowson WebView2 kell) → src-tauri/target/release/eszterga.exe
 npm run dist:linux # AppImage + pacman
 npx cap sync android && cd android && ./gradlew assembleDebug   # APK (JDK 21, Android SDK)
 ```
