@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.6.1**-es verzióra.
+Érvényes a **0.6.2**-es verzióra.
 
 ---
 
@@ -144,7 +144,8 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 - **Szerkesztő**: a [CodeMirror 6](https://codemirror.net) szövegszerkesztőre épül (sorszámok, keresés, visszavonás). A G/M kódok színezése, a szinkron- és hibasorok jelölése, a futó sor kiemelése saját kiegészítés.
 - **Makró táblázat, szerszámtábla, fx ablak, összehasonlítás**: saját kód. Az összehasonlítás a „leghosszabb közös részsorozat” (LCS) módszerrel párosítja a sorokat, mint a `diff` programok.
 - **Fájlkezelés** (`src/platform/`): ugyanaz a program három „platform-réteggel” fut:
-  - **Windows / Linux**: [Electron](https://www.electronjs.org) – a fájlokat közvetlenül olvassa és írja (bájthűen, ISO-8859-1 kódolással, hogy az ékezetes megjegyzések ne sérüljenek);
+  - **Windows**: [Tauri](https://tauri.app) – egy kis Rust program, ami a Windows beépített böngészőmotorjában (WebView2) jeleníti meg a felületet, és a fájlokat közvetlenül olvassa és írja (bájthűen, ISO-8859-1 kódolással);
+  - **Linux**: [Electron](https://www.electronjs.org) – a fájlokat közvetlenül olvassa és írja (bájthűen, ISO-8859-1 kódolással, hogy az ékezetes megjegyzések ne sérüljenek);
   - **Android**: [Capacitor](https://capacitorjs.com) + egy saját Java bővítmény (`CncFsPlugin.java`), ami az Android tárhely-hozzáférési rendszerén (SAF) keresztül éri el a memóriakártyát és a pendrive-ot. Egy tallózott fájl mappáját a program úgy találja meg, hogy a fájl azonosítóját (pl. `primary:[Eszt]/2055/BAL/O0001`) egy korábban engedélyezett felsőbb mappához viszonyítja;
   - **böngésző**: a tesztekhez.
 
@@ -155,17 +156,18 @@ A program maga szöveg és matematika: a lefordított kód kb. **570 KB**.
 | Csomag | Méret | Mi van benne a program mellett |
 |---|---|---|
 | Android APK | ~5 MB | az Android-keret – a telefon **beépített** böngészőmotorja futtatja |
-| Windows / Linux | ~110–150 MB | egy **teljes Chromium böngészőmotor** (Electron) – a gépen nincs mire támaszkodnia |
+| Windows | ~5 MB | a Windows **beépített** böngészőmotorja (WebView2) futtatja – nem kell magával vinnie |
+| Linux | ~95–125 MB | egy **teljes Chromium böngészőmotor** (Electron) |
 
 ## Mit használ készen, és mit nem?
 
 | Saját (ebben a projektben készült) | Kész, nyílt forrású |
 |---|---|
 | sorfelbontó, makró-kifejezés értelmező | **CodeMirror 6** – a szerkesztő mező (MIT) |
-| eszterga és maró / esztergamaró „virtuális vezérlő” | **Electron** – asztali keret (MIT, Chromium: BSD és mások) |
+| eszterga és maró / esztergamaró „virtuális vezérlő” | **Electron** – Linux asztali keret (MIT, Chromium: BSD és mások); **Tauri** – Windows keret (MIT / Apache 2.0) |
 | esztergaciklusok, G68, polárinterpoláció, kinematika | **Capacitor** – Android keret (MIT) |
 | idővonal, szinkron | **AndroidX DocumentFile** – Android fájlelérés (Apache 2.0) |
-| 2D / 3D rajzolás, mérés, szerszámtest | **esbuild, electron-builder** – csak a fordításhoz (MIT) |
+| 2D / 3D rajzolás, mérés, szerszámtest | **esbuild, electron-builder, Tauri CLI** – csak a fordításhoz (MIT) |
 | makró táblázat, szerszámtábla, összehasonlítás, témák, alprogram-kezelés | |
 
 ## Ellenőrzés

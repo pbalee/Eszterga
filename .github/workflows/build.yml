@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -26,9 +26,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Windows hordozható .exe
-        if: runner.os == 'Windows'
-        run: npx electron-builder --win portable zip --publish never
       - name: Linux AppImage + Arch (pacman) csomag
         if: runner.os == 'Linux'
         run: |
@@ -42,6 +39,53 @@ jobs:
             dist/*.zip
             dist/*.AppImage
             dist/*.pacman
+          if-no-files-found: error
+
+  windows:
+    name: Windows (Tauri, WebView2)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: tauri-${{ runner.os }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: tauri-${{ runner.os }}-
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Licencjegyzék (a befordított Rust-csomagokból)
+        run: node scripts/rust-notices.mjs
+      - name: Fordítás (egyetlen .exe, a felület benne van)
+        run: npx tauri build --no-bundle
+      - name: Csomagolás
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json | ConvertFrom-Json).version
+          $d = "pack/Eszterga CNC Editor"
+          New-Item -ItemType Directory -Force -Path $d | Out-Null
+          Copy-Item "src-tauri/target/release/eszterga.exe" "$d/Eszterga CNC Editor.exe"
+          Copy-Item LICENSE "$d/LICENSE.txt"
+          Copy-Item THIRD-PARTY-NOTICES.md "$d/THIRD-PARTY-NOTICES.md"
+          Copy-Item THIRD-PARTY-WINDOWS.md "$d/THIRD-PARTY-WINDOWS.md"
+          Set-Content -Encoding utf8 "$d/OLVASS-EL.txt" "Eszterga CNC Editor $v - Windows`r`n`r`nInditas: Eszterga CNC Editor.exe (telepites nelkul fut).`r`nA programok es beallitasok az .exe melletti CNC-Editor mappaba kerulnek (ha a mappa irhato), kulonben a Dokumentumok\CNC-Editor mappaba.`r`nA program a Windows beepitett WebView2 motorjat hasznalja (Windows 10/11 resze).`r`nLicenc: MIT - LICENSE.txt; kulso komponensek: THIRD-PARTY-*.md"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "$d/Eszterga CNC Editor.exe" "dist/Eszterga-CNC-Editor-$v-win-x64.exe"
+          Compress-Archive -Path $d -DestinationPath "dist/Eszterga-CNC-Editor-$v-win-x64.zip" -CompressionLevel Optimal
+          Get-ChildItem dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-Windows
+          path: |
+            dist/*.exe
+            dist/*.zip
           if-no-files-found: error
 
   android:
@@ -132,7 +176,7 @@ jobs:
   release:
     name: Kiadás (állandó letöltő linkek)
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
-    needs: [desktop, android]
+    needs: [desktop, windows, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -162,8 +206,8 @@ jobs:
           name: Legújabb fordítás
           body: |
             Mindig a main ág legutolsó fordítása. Közvetlen linkek:
-            - Windows (hordozható, egy fájl): Eszterga-CNC-Editor-Windows.exe
-            - Windows (zip, kicsomagolva fut, semmit nem ír a TEMP-be): Eszterga-CNC-Editor-Windows.zip
+            - Windows (egyetlen kis .exe, telepítés nélkül, azonnal indul): Eszterga-CNC-Editor-Windows.exe
+            - Windows (zip: rendezett mappa az .exe-vel és a licencekkel): Eszterga-CNC-Editor-Windows.zip
             - Arch Linux: Eszterga-CNC-Editor-Arch.pacman  →  sudo pacman -U Eszterga-CNC-Editor-Arch.pacman
             - Más Linux: Eszterga-CNC-Editor-Linux.AppImage
             - Android: Eszterga-CNC-Editor-Android.apk

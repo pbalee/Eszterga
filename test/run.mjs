@@ -250,6 +250,8 @@ M30
   assert.equal(pl.version, pj.version, 'package-lock.json verziója eltér');
   assert.equal(pl.packages[''].version, pj.version, 'package-lock.json (packages) verziója eltér');
   assert.equal(av, pj.version, 'a program VERSION értéke eltér');
+  const cargo = readFileSync(new URL('../src-tauri/Cargo.toml', import.meta.url), 'utf8');
+  assert.equal((/^version = "([^"]+)"/m.exec(cargo) || [])[1], pj.version, 'src-tauri/Cargo.toml verziója eltér');
   console.log('OK – verziószámok egyeznek: ' + pj.version);
 }
 

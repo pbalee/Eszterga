@@ -1,7 +1,7 @@
 {
   "name": "eszterga-cnc-editor",
   "productName": "Eszterga CNC Editor",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "CNC program szerkesztő és esztergálási szerszámpálya szimulátor két revolveres gépekhez",
   "main": "electron/main.cjs",
   "author": {
@@ -83,6 +83,7 @@
     "@codemirror/search": "^6.7.3",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.3",
+    "@tauri-apps/cli": "^2.13.1",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2"

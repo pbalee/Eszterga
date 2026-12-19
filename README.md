@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.6.1** · Készítő: **pbalee**
+Jelenlegi verzió: **0.6.2** · Készítő: **pbalee**
 
 ---
 
@@ -37,8 +37,8 @@ Minden fájl a **[Legújabb fordítás](https://github.com/pbalee/Eszterga/relea
 
 | Platform | Közvetlen letöltés |
 |---|---|
-| Windows 10/11 – mappa (ajánlott) | [Eszterga-CNC-Editor-Windows.zip](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.zip) |
-| Windows 10/11 – egy fájl | [Eszterga-CNC-Editor-Windows.exe](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.exe) |
+| Windows 10/11 – egy fájl (ajánlott, ~5 MB) | [Eszterga-CNC-Editor-Windows.exe](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.exe) |
+| Windows 10/11 – zip (ugyanez + licencek, leírás) | [Eszterga-CNC-Editor-Windows.zip](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.zip) |
 | Arch Linux | [Eszterga-CNC-Editor-Arch.pacman](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Arch.pacman) |
 | Más Linux | [Eszterga-CNC-Editor-Linux.AppImage](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Linux.AppImage) |
 | Android | [Eszterga-CNC-Editor-Android.apk](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Android.apk) |
@@ -51,28 +51,29 @@ A programban a verziót a ☰ → **Névjegy** mutatja.
 
 ### Windows
 
-Két hordozható változat van, egyiket sem kell telepíteni. A program ugyanaz, csak a csomagolás más:
+A Windows-változat **egyetlen, kb. 5 MB-os `.exe`**, telepíteni nem kell, és pillanatok alatt indul. A Windows beépített böngészőmotorját (Microsoft Edge **WebView2**, a Windows 10/11 része) használja, ezért nem kell magával vinnie egy egész böngészőt.
 
-| | Zip (mappa) – ajánlott | Egy fájl (.exe) |
-|---|---|---|
-| Indulás | gyors | lassabb (minden indításkor kicsomagolja magát) |
-| Ideiglenes mappa (TEMP) | nem használja | indításkor oda bontja ki magát |
-| Kezelés | egy mappa (~80 fájl) | egyetlen fájl |
-
-**Zip változat**
-1. Töltsd le: [Eszterga-CNC-Editor-Windows.zip](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.zip)
-2. Csomagold ki egy mappába (jobb klikk → **Összes kibontása**), pl. `D:\Eszterga\` vagy pendrive.
-3. Indítsd az `Eszterga CNC Editor.exe`-t.
-
-**Egyfájlos változat**
 1. Töltsd le: [Eszterga-CNC-Editor-Windows.exe](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.exe)
-2. Tedd egy saját mappába, és indítsd dupla kattintással.
+2. Tedd egy saját mappába (pl. `D:\Eszterga\` vagy pendrive), és indítsd dupla kattintással.
+
+A **zip** ugyanezt az `.exe`-t tartalmazza egy rendezett mappában, a licencfájlokkal és egy rövid leírással együtt:
+
+```
+Eszterga CNC Editor/
+  Eszterga CNC Editor.exe
+  OLVASS-EL.txt
+  LICENSE.txt
+  THIRD-PARTY-NOTICES.md
+  THIRD-PARTY-WINDOWS.md
+```
+
+Ha egy régebbi Windows 10-en hiányozna a WebView2, a program indításkor felajánlja a letöltését (a Microsofttól). A korábbi, nagy méretű (Electron-alapú) Windows-változat programjai és beállításai ugyanott maradnak, az új változat megtalálja őket; csak a megnyitott fülek listája (munkamenet) kezdődik üresen.
 
 Ha a Windows kék ablakot mutat („A Windows megvédte a számítógépet”): **További információ** → **Futtatás mindenképp** (a program nincs digitálisan aláírva).
 
 **Minden adat a program mellé kerül** (lásd [Adatmappa](#adatmappa)), így a mappa pendrive-ról vagy másik gépre másolva is mindent visz magával.
 
-- Frissítés: cseréld le az `.exe`-t (zipnél a mappa tartalmát) – a `CNC-Editor` mappát hagyd meg, abban vannak a beállítások és programok.
+- Frissítés: cseréld le az `.exe`-t – a mellette lévő `CNC-Editor` mappát hagyd meg, abban vannak a beállítások és programok.
 - Eltávolítás: töröld a mappát.
 
 ### Arch Linux
@@ -388,7 +389,8 @@ A marógép munkadarab nézete az A tengely forgáspontját a beállításokból
 npm install
 npm test           # értelmező önellenőrzés
 npm run build      # src -> www
-npm start          # asztali változat (Electron)
+npm start          # asztali változat (Electron – Linux)
+npx tauri build --no-bundle   # Windows-változat (Tauri; Rust kell hozzá) → src-tauri/target/release/
 npm run dist:win   # Windows: hordozható exe + zip
 npm run dist:linux # AppImage + pacman
 npx cap sync android && cd android && ./gradlew assembleDebug   # APK (JDK 21, Android SDK)
@@ -412,8 +414,9 @@ src/ui/millview.js    maró 3D nézet, arányos szerszám
 src/ui/macrogrid.js   makró táblázat, szerszámtábla
 src/ui/diff.js        összehasonlítás
 src/ui/themes.js      témák
-src/platform/         fájlkezelés: böngésző / Electron / Android (SAF)
-electron/             asztali ablak, hordozható adatmappa
+src/platform/         fájlkezelés: böngésző / Electron / Tauri (Windows) / Android (SAF)
+electron/             Linux asztali ablak (Electron)
+src-tauri/            Windows asztali ablak (Tauri, Rust): fájlműveletek, mappaengedélyek, hordozható adatmappa
 android/              Capacitor Android projekt + CncFsPlugin.java (memóriakártya, pendrive)
 samples/pelda/        kitalált példaprogramok (bal / jobb revolver, esztergamaró)
 test/run.mjs          önellenőrzés
@@ -425,7 +428,9 @@ test/run.mjs          önellenőrzés
 
 A program saját kódja MIT-licenc alatt áll (Copyright (c) 2026 pbalee), lásd a [LICENSE](LICENSE) fájlt. A program „ahogy van” (AS IS) kerül átadásra, mindennemű garancia nélkül.
 
-**Külső komponensek:** a teljes, automatikusan generált licencjegyzék – minden ténylegesen a programba kerülő csomag neve, verziója, licence és teljes licencszövege – a **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)** fájlban van. Minden fordításkor újragenerálódik (`scripts/notices.mjs`), és benne van minden kiadásban: Windowson / Linuxon a program mappájában (`THIRD-PARTY-NOTICES.md`, `LICENSE.txt`, valamint az Electron saját `LICENSE.electron.txt` és `LICENSES.chromium.html` fájlja), Androidon és asztali gépen a programban is: ☰ → Névjegy → *teljes licencjegyzék*.
+**Külső komponensek:** a teljes, automatikusan generált licencjegyzék – minden ténylegesen a programba kerülő csomag neve, verziója, licence és teljes licencszövege – a **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)** fájlban van. Minden fordításkor újragenerálódik (`scripts/notices.mjs`), és benne van minden kiadásban: Linuxon a program mappájában (`THIRD-PARTY-NOTICES.md`, `LICENSE.txt`, valamint az Electron saját `LICENSE.electron.txt` és `LICENSES.chromium.html` fájlja), Windowson a zip-ben, Androidon és asztali gépen a programban is: ☰ → Névjegy → *teljes licencjegyzék*.
+
+**Windows:** a programba ténylegesen befordított összes Rust-csomag (a Cargo feloldott függőségi gráfjából, Windows célplatformra) a csomagok saját licencfájljainak teljes szövegével a **[THIRD-PARTY-WINDOWS.md](THIRD-PARTY-WINDOWS.md)** fájlban van; minden Windows-fordításkor újra elkészül (`scripts/rust-notices.mjs`), és a programban is olvasható. A WebView2 a Windows része, a program nem tartalmazza.
 
 **Android:** az APK-ba ténylegesen bekerülő összes Gradle-függőség (a tranzitív függőségekkel és a feloldott verziókkal együtt, a licenc a csomagok Maven POM-jából) a **[THIRD-PARTY-ANDROID.md](THIRD-PARTY-ANDROID.md)** fájlban van, az Apache License 2.0 teljes szövegével. Minden Android-fordításkor automatikusan újra elkészül (`scripts/android-notices.mjs`); a generátor a csomagfájlokban (.aar / .jar) lévő NOTICE állományokat is megkeresi és szó szerint átveszi, és bekerül az APK-ba is (Névjegy → licencjegyzék). Az Apache-2.0 szöveg a repóban is megvan: `licenses/Apache-2.0.txt`.
 
@@ -434,10 +439,11 @@ Röviden:
 | Komponens | Mire | Licenc |
 |---|---|---|
 | [CodeMirror 6](https://codemirror.net) és függőségei (@lezer, style-mod, w3c-keyname, crelt …) | kódszerkesztő | MIT |
-| [Electron](https://www.electronjs.org) (Chromium, Node.js) | Windows / Linux keret | MIT (Chromium: BSD és mások – LICENSES.chromium.html) |
+| [Electron](https://www.electronjs.org) (Chromium, Node.js) | Linux keret | MIT (Chromium: BSD és mások – LICENSES.chromium.html) |
+| [Tauri](https://tauri.app) és függőségei (Rust) | Windows keret | MIT / Apache 2.0 (néhány: MPL-2.0, Unicode-3.0, BSD, Zlib – THIRD-PARTY-WINDOWS.md) |
 | [Capacitor](https://capacitorjs.com) | Android keret | MIT |
 | AndroidX (appcompat, core, webkit, documentfile …), Apache Cordova framework | Android könyvtárak | Apache 2.0 |
-| esbuild, electron-builder, Gradle | csak a fordításhoz | MIT / Apache 2.0 |
+| esbuild, electron-builder, Tauri CLI, Gradle | csak a fordításhoz | MIT / Apache 2.0 |
 
 ### A témák eredete
 
@@ -468,7 +474,9 @@ A program ikonja (esztergált kontúr, szerszám, nullpont jel – `build-res/ic
 
 ### Asztali változat – biztonság
 
-Az Electron-ablak elszigetelt módban fut (`contextIsolation`, `sandbox` bekapcsolva, `nodeIntegration` kikapcsolva), a felület nem fér hozzá közvetlenül a Node.js-hez. A fájlműveleteket a fő folyamat végzi, és **csak a program saját `CNC-Editor` mappájában, valamint az általad kiválasztott mappákban** engedi (megnyitás / mentés ablak, alprogram-mappa választás, behúzott fájl). Új mappát csak a fő folyamat hagyhat jóvá, mindig a te választásod alapján – ha pl. egy korábbi munkamenetből visszatöltött programot olyan helyre mentenél, amelyhez még nincs engedély, a program megkérdezi, és egy mappaválasztó ablakban engedélyezheted. A meghajtó gyökere, a teljes saját (home) mappa és a rendszermappák nem engedélyezhetők; a szimbolikus linkeket a program feloldja, így engedélyezett mappából sem lehet kiszökni. A jóváhagyott mappák listája (`approved-folders.json`) a program belső mappájában van, amelyhez a felület nem fér hozzá. A program nem tölt be külső weboldalt, új ablakot nem nyit, és a behúzott fájl sem cserélheti le a felületet.
+**Windows (Tauri):** a felület csak a program saját parancsain át ér el fájlt; ugyanazok a mappaszabályok érvényesek, mint lent (saját CNC-Editor mappa + az általad kiválasztott mappák, rendszermappa és gyökér nem engedélyezhető, szimbolikus linkek feloldva), és a program külső weboldalt nem tölthet be.
+
+**Linux (Electron):** az Electron-ablak elszigetelt módban fut (`contextIsolation`, `sandbox` bekapcsolva, `nodeIntegration` kikapcsolva), a felület nem fér hozzá közvetlenül a Node.js-hez. A fájlműveleteket a fő folyamat végzi, és **csak a program saját `CNC-Editor` mappájában, valamint az általad kiválasztott mappákban** engedi (megnyitás / mentés ablak, alprogram-mappa választás, behúzott fájl). Új mappát csak a fő folyamat hagyhat jóvá, mindig a te választásod alapján – ha pl. egy korábbi munkamenetből visszatöltött programot olyan helyre mentenél, amelyhez még nincs engedély, a program megkérdezi, és egy mappaválasztó ablakban engedélyezheted. A meghajtó gyökere, a teljes saját (home) mappa és a rendszermappák nem engedélyezhetők; a szimbolikus linkeket a program feloldja, így engedélyezett mappából sem lehet kiszökni. A jóváhagyott mappák listája (`approved-folders.json`) a program belső mappájában van, amelyhez a felület nem fér hozzá. A program nem tölt be külső weboldalt, új ablakot nem nyit, és a behúzott fájl sem cserélheti le a felületet.
 
 ### Adatkezelés
 
