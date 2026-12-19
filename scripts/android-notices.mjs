@@ -5,10 +5,11 @@
 // Kimenet: THIRD-PARTY-ANDROID.md (repó) és android/app/src/main/assets/public/THIRD-PARTY-ANDROID.txt (az APK-ba).
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 
-const root = join(dirname(new URL(import.meta.url).pathname), '..');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const depsFile = process.argv[2] || join(root, 'build', 'android-deps.txt');
 const cache = join(process.env.GRADLE_USER_HOME || join(homedir(), '.gradle'), 'caches', 'modules-2', 'files-2.1');
 
