@@ -8,3 +8,5 @@ android/.gradle/
 android/app/src/main/assets/public/
 android/local.properties
 *.log
+src-tauri/target/
+src-tauri/gen/

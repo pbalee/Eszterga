@@ -7,7 +7,7 @@ import { THEMES, THEME_GROUPS, COLOR_LABELS, COLOR_GROUPS, defaultSettings, defa
 import { interpretMill } from './cnc/mill.js';
 import { MillView, MILL_PRESETS, tipLength, VIEW_LABELS, MT_NAMES } from './ui/millview.js';
 import { MacroGrid } from './ui/macrogrid.js';
-import { createPlatform } from './platform/index.js';
+import { createPlatform, bindTauriWindow, isTauri } from './platform/index.js';
 import { progNumOf } from './platform/common.js';
 import { SAMPLES } from './samples.gen.js';
 import { diffLines, inlineDiff } from './ui/diff.js';
@@ -20,7 +20,7 @@ let UID = 1;
 const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
-const VERSION = '0.6.1';
+const VERSION = '0.6.2';
 
 class App {
   constructor() {
@@ -89,6 +89,7 @@ class App {
     const restored = await this.restoreSession();
     if (location.hash === '#demo' && !restored) this.loadSample();
     if (!this.settings.safetyAck && location.hash !== '#demo') setTimeout(() => this.safetyNotice(true), 300);
+    if (isTauri()) bindTauriWindow(this);
   }
   // CNC-biztonsági figyelmeztetés (első indításkor egyszer, és a Névjegyben)
   static SAFETY_HTML = `<p><b>FIGYELMEZTETÉS – A szimuláció kizárólag tájékoztató jellegű.</b></p>
@@ -104,6 +105,7 @@ class App {
     try { const r = await fetch('THIRD-PARTY-NOTICES.txt'); if (r.ok) txt = await r.text(); } catch { /* */ }
     if (!txt && window.cncNative && window.cncNative.readAppFile) { try { txt = await window.cncNative.readAppFile('THIRD-PARTY-NOTICES.txt'); } catch { /* */ } }
     if (txt) { try { const r = await fetch('THIRD-PARTY-ANDROID.txt'); if (r.ok) txt += '\n\n' + await r.text(); } catch { /* */ } }
+    if (txt && isTauri()) { try { const r = await fetch('THIRD-PARTY-WINDOWS.txt'); if (r.ok) txt += '\n\n' + await r.text(); } catch { /* */ } }
     if (!txt) { try { const x = new XMLHttpRequest(); x.open('GET', 'THIRD-PARTY-NOTICES.txt', false); x.send(); if (x.responseText) txt = x.responseText; } catch { /* */ } }
     const d = this.dialog({ title: 'Külső komponensek és licencek', body: txt ? `<pre class="notices">${esc(txt)}</pre>` : '<p>A licencjegyzék itt nem olvasható be. Megtalálod a program mappájában (THIRD-PARTY-NOTICES.md) és a GitHubon: github.com/pbalee/Eszterga/blob/main/THIRD-PARTY-NOTICES.md</p>', buttons: [['Bezár', 'ok', true]] });
     d.classList.add('wide');
