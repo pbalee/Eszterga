@@ -23,7 +23,7 @@ const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // fájlhivatkozás azonosítója (ugyanaz a fájl, akárhonnan nyitották)
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.6.7';
+const VERSION = '0.6.8';
 
 class App {
   constructor() {
@@ -459,6 +459,7 @@ class App {
       const side = a.slice(-1);
       if (a === 'openL' || a === 'openR') return this.openProgram(side);
       if (a === 'saveL' || a === 'saveR') return this.saveProgram(side);
+      if (a === 'newL' || a === 'newR') return this.newProgram(side);
       if (a === 'refreshL' || a === 'refreshR') return this.refreshAll();
       if (a === 'undoL' || a === 'undoR') return this.editors[side].undo();
       if (a === 'redoL' || a === 'redoR') return this.editors[side].redo();
@@ -650,6 +651,35 @@ class App {
     if (pb) { const where = d.loaded ? this.refDir(d.ref) : ''; pb.innerHTML = where ? `<span>📁 ${esc(where)}/<b>${esc(d.name || '')}</b></span>` : ''; pb.title = where ? where + '/' + (d.name || '') : ''; }
     this.renderTabs(side);
     this.saveSessionSoon();
+  }
+  // új, üres program (vagy alprogram) új fülön; az első mentéskor kérdez helyet és nevet
+  async newProgram(side) {
+    if (!this.activeSides().includes(side)) side = this.activeSides()[0];
+    const used = new Set(SIDES.flatMap(s => this.tabs[s].map(d => d.name)).filter(Boolean));
+    let num = 1; while (used.has('O' + String(num).padStart(4, '0'))) num++;
+    const body = `<label class="row">Programszám / név <input type="text" name="nm" value="O${String(num).padStart(4, '0')}" autocomplete="off"></label>
+      <label class="row">Megjegyzés (a fejlécbe) <input type="text" name="cm" value="" placeholder="pl. KULSO NAGYOLAS" autocomplete="off"></label>
+      <div class="row"><label><input type="radio" name="kind" value="main" checked> Főprogram (M30)</label> &nbsp; <label><input type="radio" name="kind" value="sub"> Alprogram (M99)</label></div>
+      <p class="hint">Új fülön nyílik meg. Az első mentéskor (💾) választod ki a helyét – alprogramot a főprogram mappájába (vagy a gép alprogram-mappájába) mentve a főprogram a ⟳ Frissítés után megtalálja.</p>`;
+    const r = await new Promise(res => {
+      const d = this.dialog({ title: `📄 Új program – ${SIDE_HU[side].toLowerCase()} oldal`, body, buttons: [['Mégse', null], ['Létrehozás', 'ok', true]],
+        onClose: (v, f) => res(v === 'ok' ? { nm: f.elements.nm.value.trim(), cm: f.elements.cm.value.trim(), kind: f.elements.kind.value } : null) });
+      setTimeout(() => { const i = d.querySelector('input[name=nm]'); i.focus(); i.select(); }, 50);
+    });
+    if (!r) return;
+    let name = r.nm || ('O' + String(num).padStart(4, '0'));
+    const m = /^O?(\d{1,5})$/i.exec(name);
+    if (m) name = 'O' + m[1].padStart(4, '0');
+    const oLine = m ? name : (/^O\d+/i.test(name) ? name.toUpperCase() : 'O' + String(num).padStart(4, '0'));
+    const cm = r.cm ? ` (${r.cm.toUpperCase().replace(/[()]/g, '')})` : '';
+    const text = `%\n${oLine}${cm}\n\n${r.kind === 'sub' ? 'M99' : 'M30'}\n%\n`;
+    await this.loadDoc(side, name, text, null);
+    const d = this.docs[side]; d.dirty = true; this.updateName(side);
+    // a kurzor az üres sorba kerül
+    const v = d.editor.view, pos = v.state.doc.line(3).from;
+    v.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
+    setTimeout(() => v.focus(), 60);   // a párbeszédablak bezárása után kapja meg a fókuszt
+    this.status(`Új ${r.kind === 'sub' ? 'alprogram' : 'program'}: ${name} – mentés: 💾 (helyet és nevet kér).`);
   }
   async saveProgram(side) {
     const d = this.docs[side];
