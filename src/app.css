@@ -397,3 +397,16 @@ table.sp-tab td.sp-act button, .sp-dirs button, #spAddDir { margin-left: 4px; pa
 .subv-path { font-size: 10px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
 .subv-path > span { direction: ltr; unicode-bidi: embed; }
 .subv-path:empty { display: none; }
+
+/* forgácsolási számoló */
+.calc-dlg { max-width: 460px; width: calc(100vw - 24px); }
+.cutcalc .cc-mode { display: flex; gap: 16px; margin-bottom: 8px; }
+.cutcalc .cc-grid { display: grid; gap: 4px; }
+.cutcalc .cc-row { display: grid; grid-template-columns: 1fr 7.5em 4.6em; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 4px; }
+.cutcalc .cc-row.hidden { display: none; }
+.cutcalc .cc-row.given { background: color-mix(in srgb, var(--c-uiAccent) 14%, transparent); }
+.cutcalc .cc-row input { width: 100%; text-align: right; font: inherit; font-family: var(--code-font, monospace); font-size: 1.05em; padding: 4px 6px; }
+.cutcalc .cc-u { opacity: .7; font-size: .9em; }
+.cutcalc .cc-out { margin-top: 10px; padding: 6px 8px; border: 1px solid var(--c-uiBorder); border-radius: 4px; }
+.cutcalc .cc-code { font-family: var(--code-font, monospace); font-size: 1.05em; margin-bottom: 6px; word-break: break-word; }
+.cutcalc .cc-btns { display: flex; gap: 6px; }

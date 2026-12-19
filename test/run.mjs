@@ -262,3 +262,25 @@ M30
   assert.ok(p.length >= 3 && p[1] <= 99 && p[2] <= 99, 'a verzió részei legfeljebb 99-ek lehetnek (Android versionCode)');
   console.log('OK – Android versionCode: ' + (p[0] * 10000 + p[1] * 100 + p[2]));
 }
+
+// ---------- forgácsolási számoló ----------
+{
+  const { CutCalc } = await import('../src/ui/calc.js');
+  const c = new CutCalc({ mode: 'mill', v: { D: 10, n: 1, Vc: 100, z: 4, fz: 0.05, f: 1, vf: 1 }, t: { D: 3, Vc: 2, z: 1, fz: 4 } });
+  c.solve('fz');
+  assert.ok(Math.abs(c.v.n - 3183.1) < 0.1, 'n = 1000·Vc/(π·D)');
+  assert.ok(Math.abs(c.v.f - 0.2) < 1e-9 && Math.abs(c.v.vf - 636.6) < 0.1, 'f = z·fz, vf = n·f');
+  c.set('n', 2000);                         // fordulatot írok → a vágósebesség változik (D maradt)
+  assert.ok(Math.abs(c.v.Vc - 62.83) < 0.01 && c.v.D === 10, 'n → Vc');
+  c.set('vf', 800);                         // percenkénti előtolás → fogankénti változik, fogszám marad
+  assert.ok(c.v.z === 4 && Math.abs(c.v.fz - 0.1) < 1e-9, 'vf → fz');
+  c.set('Vc', 200);                         // vágósebesség → fordulat, az átmérő marad
+  assert.ok(c.v.D === 10 && Math.abs(c.v.n - 6366.2) < 0.1, 'Vc → n');
+  assert.ok(Math.abs(c.v.vf - c.v.n * c.v.f) < 1e-6, 'vf = n·f a fordulatváltás után is');
+  c.set('n', 1000);                         // n és Vc egymás után megadva → az átmérő számolódik
+  assert.ok(Math.abs(c.v.D - 63.66) < 0.01, 'n + Vc → D');
+  const t = new CutCalc({ mode: 'lathe', v: { D: 50, n: 1, Vc: 180, z: 1, fz: 0.2, f: 0.2, vf: 1 }, t: { D: 2, Vc: 3, f: 4 } });
+  t.solve('f');
+  assert.ok(Math.abs(t.v.n - 1145.9) < 0.1 && Math.abs(t.v.vf - 229.2) < 0.1, 'esztergálás: n, vf');
+  console.log('OK – forgácsolási számoló');
+}
