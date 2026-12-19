@@ -37,28 +37,31 @@ export class CutCalc {
     this.v = { ...DEF.v, ...s.v };
     this.t = { ...(s.t || {}) };            // kézi beírás „ideje” (nagyobb = frissebb); 0 / hiányzó = számolt
     this.clock = Math.max(0, ...Object.values(this.t)) + 1;
+    this.millZ = s.millZ || (this.mode === 'mill' ? this.v.z : 4) || 4;
     if (this.mode === 'lathe') this.v.z = 1;
   }
-  state() { return { mode: this.mode, v: { ...this.v }, t: { ...this.t } }; }
+  state() { return { mode: this.mode, v: { ...this.v }, t: { ...this.t }, millZ: this.millZ }; }
   set(k, x) {
     if (!(x > 0)) return false;
     this.v[k] = x; this.t[k] = this.clock++;
     this.solve(k);
     return true;
   }
+  // esztergán a fogszám 1; marásra visszaváltva a korábbi marós fogszám jön vissza
   setMode(m) {
-    this.mode = m;
-    if (m === 'lathe') { this.v.z = 1; this.t.z = this.clock++; this.solve('z'); }
+    if (m === this.mode) return;
+    if (m === 'lathe') { this.millZ = this.v.z; this.v.z = 1; }
+    else this.v.z = this.millZ || 4;
+    this.mode = m; this.t.z = this.clock++; this.solve('z');
   }
   // Melyik 4 érték maradjon (a rendszer szabadságfoka 7 − 3 = 4)? A fogszám mindig, utána a most
   // beírt, majd a többi kézzel beírt a frissebbtől a régebbi felé – amíg nem ütköznek (egy összefüggés
   // mindhárom tagját nem tarthatjuk meg) –, végül a számoltak közül a szokásos „adottak”.
   solve(edited) {
-    const given = Object.keys(this.t).filter(k => (this.t[k] || 0) > 0 && k !== edited && k !== 'z').sort((a, b) => this.t[b] - this.t[a]);
+    const given = Object.keys(this.t).filter(k => (this.t[k] || 0) > 0 && k !== edited && k !== 'z' && k !== 'D').sort((a, b) => this.t[b] - this.t[a]);
     const rest = ['D', 'fz', 'f', 'Vc', 'n', 'vf'].filter(k => k !== edited && !given.includes(k));
-    // az átmérő is „alapadat”: csak akkor számolódik, ha közvetlenül egymás után a fordulatot és a vágósebességet adtad meg
-    const dFromNV = (edited === 'n' && given[0] === 'Vc') || (edited === 'Vc' && given[0] === 'n');
-    const order = ['z', edited, ...(dFromNV ? [] : ['D']), ...given, ...rest].filter((k, i, a) => k && a.indexOf(k) === i);
+    // az átmérő és a fogszám „alapadat”: csak akkor változik, ha magát írod át
+    const order = ['z', 'D', edited, ...given, ...rest].filter((k, i, a) => k && a.indexOf(k) === i);
     const keep = [];
     for (const k of order) { if (keep.length >= 4) break; if (CutCalc.consistent([...keep, k])) keep.push(k); }
     // terjesztés: ahol egy összefüggésben két tag ismert, a harmadik kiszámolódik
@@ -91,11 +94,11 @@ export function openCutCalc(app) {
   const rows = FIELDS.map(f => `<label class="cc-row" data-k="${f.k}" title="${f.hint}"><span class="cc-l">${f.label} <b>${f.k === 'Vc' ? 'V<sub>c</sub>' : f.k === 'fz' ? 'f<sub>z</sub>' : f.k === 'vf' ? 'v<sub>f</sub>' : f.k}</b></span>
       <input type="text" inputmode="decimal" autocomplete="off" name="${f.k}"><span class="cc-u">${f.unit}</span></label>`).join('');
   const body = `<div class="cutcalc">
-    <div class="cc-mode"><label><input type="radio" name="ccmode" value="lathe"> Esztergálás</label><label><input type="radio" name="ccmode" value="mill"> Marás / fúrás</label></div>
+    <div class="cc-mode"><label><input type="radio" name="ccmode" value="lathe"><span>◐ Esztergálás</span></label><label><input type="radio" name="ccmode" value="mill"><span>⊕ Marás / fúrás (z, f<sub>z</sub>)</span></label></div>
     <div class="cc-grid">${rows}</div>
     <div class="cc-out"><div class="cc-code" id="ccCode"></div>
       <div class="cc-btns"><button type="button" class="tb" data-cc="copy" title="A kódok másolása a vágólapra">📋 Másolás</button><button type="button" class="tb" data-cc="insert" title="Beszúrás a szerkesztőbe, a kurzorhoz">↵ Beszúrás</button></div></div>
-    <p class="hint">Bármelyik mezőt átírhatod: a többi abból számolódik. A kiemelt mezők a te adataid; mindig a régebben megadott vagy kiszámolt érték változik. Az átmérő és a fogszám marad – az átmérőt akkor számolja ki, ha egymás után a fordulatot és a vágósebességet írod be.<br>
+    <p class="hint">Bármelyik mezőt átírhatod: a többi abból számolódik. A kiemelt mezők a te adataid; mindig a régebben megadott vagy kiszámolt érték változik. Az átmérő és a fogszám mindig marad, amennyit beírtál. Marásnál a fogszámból és a fogankénti előtolásból (f<sub>z</sub>) számolja a fordulatonkéntit és a percenkéntit – vagy fordítva.<br>
     V<sub>c</sub> = π·D·n / 1000 &nbsp;·&nbsp; f = z·f<sub>z</sub> &nbsp;·&nbsp; v<sub>f</sub> = n·f</p></div>`;
   const dlg = app.dialog({ title: '🧮 Forgácsolási számoló', body, buttons: [['Bezár', 'ok', true]], onClose: () => { app.settings.cutCalc = calc.state(); app.saveSettings(); } });
   dlg.classList.add('calc-dlg');

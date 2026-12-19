@@ -277,10 +277,15 @@ M30
   c.set('Vc', 200);                         // vágósebesség → fordulat, az átmérő marad
   assert.ok(c.v.D === 10 && Math.abs(c.v.n - 6366.2) < 0.1, 'Vc → n');
   assert.ok(Math.abs(c.v.vf - c.v.n * c.v.f) < 1e-6, 'vf = n·f a fordulatváltás után is');
-  c.set('n', 1000);                         // n és Vc egymás után megadva → az átmérő számolódik
-  assert.ok(Math.abs(c.v.D - 63.66) < 0.01, 'n + Vc → D');
+  c.set('n', 1000); c.set('Vc', 150); c.set('n', 3000);   // n és Vc váltogatva: az átmérő soha nem változik
+  assert.ok(c.v.D === 10 && Math.abs(c.v.Vc - Math.PI * 10 * 3000 / 1000) < 1e-6, 'D marad, Vc számolódik');
+  c.set('fz', 0.08);                        // marás: fogankéntiből fordulatonkénti és percenkénti
+  assert.ok(Math.abs(c.v.f - 0.32) < 1e-9 && Math.abs(c.v.vf - 960) < 1e-6, 'fz → f, vf');
+  c.set('D', 12);                           // átmérő átírva → fordulat számolódik (a vágósebesség régebbi kézi adat? – a Vc marad, ha frissebb)
+  assert.ok(c.v.D === 12, 'D beírható');
   const t = new CutCalc({ mode: 'lathe', v: { D: 50, n: 1, Vc: 180, z: 1, fz: 0.2, f: 0.2, vf: 1 }, t: { D: 2, Vc: 3, f: 4 } });
   t.solve('f');
   assert.ok(Math.abs(t.v.n - 1145.9) < 0.1 && Math.abs(t.v.vf - 229.2) < 0.1, 'esztergálás: n, vf');
+  t.setMode('mill'); assert.equal(t.v.z, 4, 'marásra váltva a marós fogszám'); t.set('z', 3); t.setMode('lathe'); t.setMode('mill'); assert.equal(t.v.z, 3, 'a marós fogszám megmarad');
   console.log('OK – forgácsolási számoló');
 }
