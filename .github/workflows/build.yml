@@ -57,6 +57,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
+      - name: Maven Central tükör (a központi tároló gyakran 429-cel elutasítja a GitHub-futtatókat)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/tukor.gradle <<'GRADLE'
+          def TUKOR = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          settingsEvaluated { st -> st.pluginManagement.repositories { maven { url = uri(TUKOR) } } }
+          allprojects {
+            buildscript { repositories { maven { url = uri(TUKOR) } } }
+            repositories { maven { url = uri(TUKOR) } }
+          }
+          GRADLE
       - name: Android SDK (a futtatón előtelepítve)
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
