@@ -689,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "eszterga"
-version = "0.6.2"
+version = "0.6.3"
 dependencies = [
  "dirs 6.0.0",
  "dunce",
@@ -697,6 +697,8 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
+ "windows-sys 0.61.2",
+ "wry",
 ]
 
 [[package]]

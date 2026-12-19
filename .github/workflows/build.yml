@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +26,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Windows kompatibilis változat (Electron, saját böngészőmotorral – WebView2 nélküli gépekre)
+        if: runner.os == 'Windows'
+        run: npx electron-builder --win zip --publish never '-c.artifactName=Eszterga-CNC-Editor-${version}-kompatibilis.${ext}'
       - name: Linux AppImage + Arch (pacman) csomag
         if: runner.os == 'Linux'
         run: |
@@ -33,7 +36,7 @@ jobs:
           npx electron-builder --linux AppImage pacman --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: desktop-${{ runner.os }}
+          name: electron-${{ runner.os }}
           path: |
             dist/*.exe
             dist/*.zip
@@ -192,6 +195,11 @@ jobs:
           cp art/*.pacman   rel/Eszterga-CNC-Editor-Arch.pacman
           cp art/*.AppImage rel/Eszterga-CNC-Editor-Linux.AppImage
           cp art/*.apk      rel/Eszterga-CNC-Editor-Android.apk
+          # kompatibilis Windows-változat: egy rendezett mappába csomagolva
+          mkdir -p k/"Eszterga CNC Editor (kompatibilis)"
+          unzip -q art/*kompatibilis.zip -d k/"Eszterga CNC Editor (kompatibilis)"
+          printf 'Eszterga CNC Editor - kompatibilis Windows-valtozat\r\n\r\nInditas: Eszterga CNC Editor.exe (telepites nelkul fut).\r\nEz a valtozat a sajat beepitett bongeszomotorjaval fut, ezert nagyobb, de minden Windows 10/11 gepen elindul (WebView2 nelkul is).\r\nUgyanazt a CNC-Editor mappat hasznalja, mint a kis valtozat.\r\n' > k/"Eszterga CNC Editor (kompatibilis)"/OLVASS-EL.txt
+          (cd k && zip -qr -9 ../rel/Eszterga-CNC-Editor-Windows-kompatibilis.zip "Eszterga CNC Editor (kompatibilis)")
           ls -la rel
       - name: "„legujabb” címke a mostani commitra"
         if: github.ref == 'refs/heads/main'
@@ -208,6 +216,7 @@ jobs:
             Mindig a main ág legutolsó fordítása. Közvetlen linkek:
             - Windows (egyetlen kis .exe, telepítés nélkül, azonnal indul): Eszterga-CNC-Editor-Windows.exe
             - Windows (zip: rendezett mappa az .exe-vel és a licencekkel): Eszterga-CNC-Editor-Windows.zip
+            - Windows kompatibilis (WebView2 nélküli gépekre, nagyobb): Eszterga-CNC-Editor-Windows-kompatibilis.zip
             - Arch Linux: Eszterga-CNC-Editor-Arch.pacman  →  sudo pacman -U Eszterga-CNC-Editor-Arch.pacman
             - Más Linux: Eszterga-CNC-Editor-Linux.AppImage
             - Android: Eszterga-CNC-Editor-Android.apk

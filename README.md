@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.6.2** · Készítő: **pbalee**
+Jelenlegi verzió: **0.6.3** · Készítő: **pbalee**
 
 ---
 
@@ -39,6 +39,7 @@ Minden fájl a **[Legújabb fordítás](https://github.com/pbalee/Eszterga/relea
 |---|---|
 | Windows 10/11 – egy fájl (ajánlott, ~4 MB) | [Eszterga-CNC-Editor-Windows.exe](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.exe) |
 | Windows 10/11 – zip (ugyanez + licencek, leírás) | [Eszterga-CNC-Editor-Windows.zip](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.zip) |
+| Windows – **kompatibilis** (WebView2 nélküli gépekre, ~150 MB) | [Eszterga-CNC-Editor-Windows-kompatibilis.zip](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows-kompatibilis.zip) |
 | Arch Linux | [Eszterga-CNC-Editor-Arch.pacman](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Arch.pacman) |
 | Más Linux | [Eszterga-CNC-Editor-Linux.AppImage](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Linux.AppImage) |
 | Android | [Eszterga-CNC-Editor-Android.apk](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Android.apk) |
@@ -67,7 +68,11 @@ Eszterga CNC Editor/
   THIRD-PARTY-WINDOWS.md
 ```
 
-Ha egy régebbi Windows 10-en hiányozna a WebView2, a program indításkor felajánlja a letöltését (a Microsofttól). A korábbi, nagy méretű (Electron-alapú) Windows-változat programjai és beállításai ugyanott maradnak, az új változat megtalálja őket; csak a megnyitott fülek listája (munkamenet) kezdődik üresen.
+**Ha a gépen nincs WebView2** (pl. céges vagy régebbi, letiltott frissítésű gépen), a kis `.exe` nem tud elindulni. Ilyenkor magyarul kiírja, mi a gond, és felajánlja a letöltési oldalt. Három megoldás van:
+
+1. **Kompatibilis változat** (legegyszerűbb): [Eszterga-CNC-Editor-Windows-kompatibilis.zip](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows-kompatibilis.zip). Ez a saját böngészőmotorját viszi magával, ezért nagyobb (~150 MB, kicsomagolva ~400 MB) és lassabban indul, de minden Windows 10/11 gépen fut, telepítés nélkül. Kicsomagolva egy rendezett mappa: `Eszterga CNC Editor (kompatibilis)\Eszterga CNC Editor.exe`. Ugyanazt a `CNC-Editor` adatmappát használja, mint a kis változat.
+2. **Hordozható WebView2 a program mellett**: ha a kis `.exe` mellett van egy `WebView2` nevű mappa a WebView2 motorral (a Microsoft „Fixed Version” csomagja kibontva, vagy egy másik gépről átmásolt `msedgewebview2.exe`-t tartalmazó mappa), a program azt használja, semmit nem kell telepíteni.
+3. Ha szabad telepíteni: a WebView2 a Microsofttól (developer.microsoft.com/microsoft-edge/webview2) – utána a kis `.exe` is megy. A korábbi, nagy méretű (Electron-alapú) Windows-változat programjai és beállításai ugyanott maradnak, az új változat megtalálja őket; csak a megnyitott fülek listája (munkamenet) kezdődik üresen.
 
 Ha a Windows kék ablakot mutat („A Windows megvédte a számítógépet”): **További információ** → **Futtatás mindenképp** (a program nincs digitálisan aláírva).
 

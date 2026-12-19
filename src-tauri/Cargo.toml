@@ -1,6 +1,6 @@
 [package]
 name = "eszterga"
-version = "0.6.2"
+version = "0.6.3"
 description = "Eszterga CNC Editor – Windows (WebView2)"
 authors = ["pbalee"]
 license = "MIT"
@@ -15,6 +15,10 @@ tauri-plugin-dialog = "2"
 serde_json = "1"
 dunce = "1"
 dirs = "6"
+
+[target.'cfg(windows)'.dependencies]
+wry = "0.58"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
 
 [profile.release]
 opt-level = "s"
