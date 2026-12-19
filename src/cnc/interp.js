@@ -142,7 +142,7 @@ export function interpret(text, opts = {}) {
     const e = {
       line: p.line, prog, n: p.n, segs: [], dur: 0, sync: null, mcodes: [], gcodes: [],
       tool: st.tool, toolName: st.toolName, op: st.op, wcs: st.wcs,
-      callLine: callStack.length ? callStack[0].callLine : null, subProg: prog || null,
+      callLine: callStack.length ? callStack[0].callLine : null, subProg: prog || null, subLocal: prog !== 0 && lines === mainLines, depth: callStack.length,
       F: st.F, S: st.S, spMode: st.spMode, feedMode: st.feedMode, maxRpm: st.maxRpm, motion: st.motion,
       pos0: st.pos ? { ...st.pos } : null, pos1: null, warn: null, dwell: 0,
       ...extra,

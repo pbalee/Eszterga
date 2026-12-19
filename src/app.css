@@ -375,3 +375,14 @@ table.sp-tab td.sp-act button, .sp-dirs button, #spAddDir { margin-left: 4px; pa
 }
 
 .notices { white-space: pre-wrap; font-size: 11px; max-height: 60vh; overflow: auto; background: var(--c-codeBg); color: var(--c-codeText); padding: 8px; border-radius: 4px; }
+
+/* visszavonás / újra gombok */
+.pane-head .ph.hist:disabled { opacity: .3; cursor: default; border-color: transparent; }
+/* futó alprogram megjelenítése a szerkesztő alatt */
+.subview { flex: 0 0 36%; min-height: 90px; display: flex; flex-direction: column; border-top: 3px solid var(--c-uiAccent); background: var(--c-codeBg); }
+.subview.big { flex-basis: 62%; }
+.subview.hidden { display: none; }
+.subv-head { display: flex; align-items: center; gap: 4px; padding: 2px 6px; font-size: 12px; background: var(--c-uiPanel, rgba(127,127,127,.15)); white-space: nowrap; overflow: hidden; }
+.subv-title { overflow: hidden; text-overflow: ellipsis; }
+.subv-title b { color: var(--c-uiAccent); }
+.subv-ed { flex: 1; min-height: 0; }

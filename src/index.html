@@ -73,6 +73,8 @@
       <span class="ph-flex"></span>
       <button class="ph" data-act="openL" title="Megnyitás">📂</button>
       <button class="ph" data-act="saveL" title="Mentés (felülírás)">💾</button>
+      <button class="ph hist" data-act="undoL" id="undoL" title="Visszavonás (Ctrl+Z)" disabled>↶</button>
+      <button class="ph hist" data-act="redoL" id="redoL" title="Újra (Ctrl+Y)" disabled>↷</button>
       <button class="ph" data-act="jumpL" title="Szimuláció ugrása a kurzor sorához">⤓</button>
       <button class="ph" data-act="evalL" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
       <button class="ph" data-act="macroL" title="Makró táblázat (bal)">#</button>
@@ -82,6 +84,13 @@
     </div>
     <div class="tabbar hidden" id="tabsL"></div>
     <div class="editor" id="edL"></div>
+    <div class="subview hidden" id="subvL">
+      <div class="subv-head"><span class="subv-title" id="subvTL"></span><span class="ph-flex"></span>
+        <button class="ph" data-sv="open" title="Az alprogram megnyitása szerkesztésre, új fülön">✎</button>
+        <button class="ph" data-sv="big" title="Nagyobb / kisebb">⇕</button>
+        <button class="ph" data-sv="hide" title="Elrejtés (a következő alprogram-hívásnál újra megjelenik)">✕</button></div>
+      <div class="subv-ed" id="subvEL"></div>
+    </div>
   </section>
 
   <section class="pane sim" id="paneSim">
@@ -141,6 +150,8 @@
       <span class="ph-flex"></span>
       <button class="ph" data-act="openR" title="Megnyitás">📂</button>
       <button class="ph" data-act="saveR" title="Mentés (felülírás)">💾</button>
+      <button class="ph hist" data-act="undoR" id="undoR" title="Visszavonás (Ctrl+Z)" disabled>↶</button>
+      <button class="ph hist" data-act="redoR" id="redoR" title="Újra (Ctrl+Y)" disabled>↷</button>
       <button class="ph" data-act="jumpR" title="Szimuláció ugrása a kurzor sorához">⤓</button>
       <button class="ph" data-act="evalR" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
       <button class="ph" data-act="macroR" title="Makró táblázat (jobb)">#</button>
@@ -150,6 +161,13 @@
     </div>
     <div class="tabbar hidden" id="tabsR"></div>
     <div class="editor" id="edR"></div>
+    <div class="subview hidden" id="subvR">
+      <div class="subv-head"><span class="subv-title" id="subvTR"></span><span class="ph-flex"></span>
+        <button class="ph" data-sv="open" title="Az alprogram megnyitása szerkesztésre, új fülön">✎</button>
+        <button class="ph" data-sv="big" title="Nagyobb / kisebb">⇕</button>
+        <button class="ph" data-sv="hide" title="Elrejtés (a következő alprogram-hívásnál újra megjelenik)">✕</button></div>
+      <div class="subv-ed" id="subvER"></div>
+    </div>
   </section>
 </main>
 

@@ -387,7 +387,7 @@ export function interpretMill(text, opts = {}) {
   };
   const pushEntry = (p, extra) => ({
     line: p.line, prog, n: p.n, segs: [], dur: 0, sync: null, mcodes: [], gcodes: [], ch: o.lower ? 'R' : 'L',
-    callLine: callStack.length ? callStack[0].callLine : null, subProg: prog || null,
+    callLine: callStack.length ? callStack[0].callLine : null, subProg: prog || null, subLocal: prog !== 0 && lines === parsed, depth: callStack.length,
     tool: st.toolActive ? 'T' + st.toolActive : null, toolName: st.toolName, op: st.op,
     F: st.F, S: st.S, feedMode: st.feedMode, motion: st.motion, wcs: st.wcs, abs: st.abs, plane: st.plane,
     css: st.css, millMode: st.millMode, maxS: st.maxS, polar: st.polar,
