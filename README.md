@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.7.1** · Készítő: **pbalee**
+Jelenlegi verzió: **0.7.2** · Készítő: **pbalee**
 
 ---
 
@@ -322,12 +322,12 @@ A szimuláció jobb oldali gombjai:
 
 ### Témák
 
-**41 téma** a 🎨 gombbal, színmintákkal:
+**42 téma** a 🎨 gombbal, színmintákkal:
 
 - **Világos**: Alap (kék), Notepad++, Solarized világos, Catppuccin Latte, GitHub világos, Papír, Homok, Jég, Sakura (rózsaszín), Nagy kontraszt (műhely, erős fény)
 - **Sötét**: Obsidian, VS Code, One Dark, Monokai, Dracula, Nord, Tokyo Night, Catppuccin Mocha, Solarized sötét, Gruvbox, Erdő, Óceán, Grafit (középszürke), Nagy kontraszt sötét (fekete-sárga)
 - **Gépvezérlő hangulat**: Fanuc, Mazatrol, Siemens Sinumerik, Heidenhain, Okuma OSP, Haas, EdgeCAM klasszikus
-- **Retró**: Windows 3.1 (szürke, domború gombok, sötétkék címsorok, türkiz „asztal” a szimulációban), Amiga Workbench 1.3, Commodore 64, DOS / Norton Commander, Retro CRT zöld, Retro CRT borostyán
+- **Retró**: Windows 3.1 (szürke, domború gombok, sötétkék címsorok, türkiz „asztal” a szimulációban), Windows XP (Luna: kék, átmenetes címsorok, piros bezáró gomb, kék-zöld „domboldal” a szimulációban), Amiga Workbench 1.3, Commodore 64, DOS / Norton Commander, Retro CRT zöld, Retro CRT borostyán
 - **Különleges**: Cyberpunk (neon), Synthwave naplemente, Kék tervrajz, Éjszakai (vörös, nem vakít)
 
 A szerkesztő feletti gombok (új, megnyitás, mentés, visszavonás…) saját, egyszínű rajzolt ikonok: mindig a téma betűszínét veszik fel, így sötét témán is jól látszanak, és minden gépen (Windows, Linux, Android) ugyanúgy néznek ki.

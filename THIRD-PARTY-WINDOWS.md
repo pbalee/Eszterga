@@ -1,6 +1,6 @@
 # Windows-változat – külső komponensek (THIRD-PARTY-WINDOWS)
 
-Eszterga CNC Editor 0.7.1, Windows (Tauri). A programba ténylegesen befordított Rust-csomagok (x86_64-pc-windows-msvc célplatform, a Cargo feloldott függőségi gráfjából, a fordításhoz használt eszközök nélkül), a csomagok saját licencfájljainak teljes szövegével. Automatikusan generálva: scripts/rust-notices.mjs.
+Eszterga CNC Editor 0.7.2, Windows (Tauri). A programba ténylegesen befordított Rust-csomagok (x86_64-pc-windows-msvc célplatform, a Cargo feloldott függőségi gráfjából, a fordításhoz használt eszközök nélkül), a csomagok saját licencfájljainak teljes szövegével. Automatikusan generálva: scripts/rust-notices.mjs.
 
 Az MPL-2.0 licencű csomagokat (cssparser, cssparser-macros, dtoa-short, option-ext, selectors) a program változtatás nélkül használja; forráskódjuk nyilvánosan elérhető: https://crates.io/crates/<név>.
 
