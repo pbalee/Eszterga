@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body data-sides="dual">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></symbol><symbol id="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-jump" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-cmp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3L3 7l4 4M3 7h14M17 13l4 4-4 4M21 17H7"/></symbol><symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol><symbol id="i-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></symbol></svg>
 <header class="toolbar">
   <button id="btnMenu" class="tb" title="Menü">☰</button>
   <span class="modesw" id="modeSw" title="Üzemmód">
@@ -75,27 +76,27 @@
       <b class="side-tag">BAL</b>
       <span class="fname" id="nameL">—</span>
       <span class="ph-flex"></span>
-      <button class="ph" data-act="newL" title="Új program (vagy alprogram) létrehozása">📄</button>
-      <button class="ph" data-act="openL" title="Megnyitás">📂</button>
-      <button class="ph" data-act="saveL" title="Mentés (felülírás)">💾</button>
-      <button class="ph hist" data-act="undoL" id="undoL" title="Visszavonás (Ctrl+Z)" disabled>↶</button>
-      <button class="ph hist" data-act="redoL" id="redoL" title="Újra (Ctrl+Y)" disabled>↷</button>
-      <button class="ph" data-act="jumpL" title="Szimuláció ugrása a kurzor sorához">⤓</button>
+      <button class="ph" data-act="newL" title="Új program (vagy alprogram) létrehozása"><svg class="ic"><use href="#i-new"/></svg></button>
+      <button class="ph" data-act="openL" title="Megnyitás"><svg class="ic"><use href="#i-open"/></svg></button>
+      <button class="ph" data-act="saveL" title="Mentés (felülírás)"><svg class="ic"><use href="#i-save"/></svg></button>
+      <button class="ph hist" data-act="undoL" id="undoL" title="Visszavonás (Ctrl+Z)" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button class="ph hist" data-act="redoL" id="redoL" title="Újra (Ctrl+Y)" disabled><svg class="ic"><use href="#i-redo"/></svg></button>
+      <button class="ph" data-act="jumpL" title="Szimuláció ugrása a kurzor sorához"><svg class="ic"><use href="#i-jump"/></svg></button>
       <button class="ph" data-act="evalL" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
       <button class="ph" data-act="macroL" title="Makró táblázat (bal)">#</button>
-      <button class="ph" data-act="refreshL" title="Frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása">⟳</button>
+      <button class="ph" data-act="refreshL" title="Frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása"><svg class="ic"><use href="#i-refresh"/></svg></button>
       <button class="ph" data-act="subL" title="Alprogramok: hívott programok, keresési mappák, betöltés">O+</button>
-      <button class="ph" data-act="cmpL" title="Összehasonlítás egy másik nyitott programmal">⇄</button>
-      <button class="ph close" data-act="closeL" title="Bal program (fül) bezárása">✕</button>
+      <button class="ph" data-act="cmpL" title="Összehasonlítás egy másik nyitott programmal"><svg class="ic"><use href="#i-cmp"/></svg></button>
+      <button class="ph close" data-act="closeL" title="Bal program (fül) bezárása"><svg class="ic"><use href="#i-close"/></svg></button>
     </div>
     <div class="tabbar hidden" id="tabsL"></div>
     <div class="pathbar" id="pathL" title=""></div>
     <div class="editor" id="edL"></div>
     <div class="subview hidden" id="subvL">
       <div class="subv-head"><span class="subv-tt"><span class="subv-title" id="subvTL"></span><span class="subv-path" id="subvPL"></span></span><span class="ph-flex"></span>
-        <button class="ph" data-sv="open" title="Az alprogram megnyitása szerkesztésre, új fülön">✎</button>
-        <button class="ph" data-sv="big" title="Nagyobb / kisebb">⇕</button>
-        <button class="ph" data-sv="hide" title="Elrejtés (a következő alprogram-hívásnál újra megjelenik)">✕</button></div>
+        <button class="ph" data-sv="open" title="Az alprogram megnyitása szerkesztésre, új fülön"><svg class="ic"><use href="#i-edit"/></svg></button>
+        <button class="ph" data-sv="big" title="Nagyobb / kisebb"><svg class="ic"><use href="#i-big"/></svg></button>
+        <button class="ph" data-sv="hide" title="Elrejtés (a következő alprogram-hívásnál újra megjelenik)"><svg class="ic"><use href="#i-close"/></svg></button></div>
       <div class="subv-ed" id="subvEL"></div>
     </div>
   </section>
@@ -155,27 +156,27 @@
       <b class="side-tag">JOBB</b>
       <span class="fname" id="nameR">—</span>
       <span class="ph-flex"></span>
-      <button class="ph" data-act="newR" title="Új program (vagy alprogram) létrehozása">📄</button>
-      <button class="ph" data-act="openR" title="Megnyitás">📂</button>
-      <button class="ph" data-act="saveR" title="Mentés (felülírás)">💾</button>
-      <button class="ph hist" data-act="undoR" id="undoR" title="Visszavonás (Ctrl+Z)" disabled>↶</button>
-      <button class="ph hist" data-act="redoR" id="redoR" title="Újra (Ctrl+Y)" disabled>↷</button>
-      <button class="ph" data-act="jumpR" title="Szimuláció ugrása a kurzor sorához">⤓</button>
+      <button class="ph" data-act="newR" title="Új program (vagy alprogram) létrehozása"><svg class="ic"><use href="#i-new"/></svg></button>
+      <button class="ph" data-act="openR" title="Megnyitás"><svg class="ic"><use href="#i-open"/></svg></button>
+      <button class="ph" data-act="saveR" title="Mentés (felülírás)"><svg class="ic"><use href="#i-save"/></svg></button>
+      <button class="ph hist" data-act="undoR" id="undoR" title="Visszavonás (Ctrl+Z)" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button class="ph hist" data-act="redoR" id="redoR" title="Újra (Ctrl+Y)" disabled><svg class="ic"><use href="#i-redo"/></svg></button>
+      <button class="ph" data-act="jumpR" title="Szimuláció ugrása a kurzor sorához"><svg class="ic"><use href="#i-jump"/></svg></button>
       <button class="ph" data-act="evalR" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
       <button class="ph" data-act="macroR" title="Makró táblázat (jobb)">#</button>
-      <button class="ph" data-act="refreshR" title="Frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása">⟳</button>
+      <button class="ph" data-act="refreshR" title="Frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása"><svg class="ic"><use href="#i-refresh"/></svg></button>
       <button class="ph" data-act="subR" title="Alprogramok: hívott programok, keresési mappák, betöltés">O+</button>
-      <button class="ph" data-act="cmpR" title="Összehasonlítás egy másik nyitott programmal">⇄</button>
-      <button class="ph close" data-act="closeR" title="Jobb program (fül) bezárása">✕</button>
+      <button class="ph" data-act="cmpR" title="Összehasonlítás egy másik nyitott programmal"><svg class="ic"><use href="#i-cmp"/></svg></button>
+      <button class="ph close" data-act="closeR" title="Jobb program (fül) bezárása"><svg class="ic"><use href="#i-close"/></svg></button>
     </div>
     <div class="tabbar hidden" id="tabsR"></div>
     <div class="pathbar" id="pathR" title=""></div>
     <div class="editor" id="edR"></div>
     <div class="subview hidden" id="subvR">
       <div class="subv-head"><span class="subv-tt"><span class="subv-title" id="subvTR"></span><span class="subv-path" id="subvPR"></span></span><span class="ph-flex"></span>
-        <button class="ph" data-sv="open" title="Az alprogram megnyitása szerkesztésre, új fülön">✎</button>
-        <button class="ph" data-sv="big" title="Nagyobb / kisebb">⇕</button>
-        <button class="ph" data-sv="hide" title="Elrejtés (a következő alprogram-hívásnál újra megjelenik)">✕</button></div>
+        <button class="ph" data-sv="open" title="Az alprogram megnyitása szerkesztésre, új fülön"><svg class="ic"><use href="#i-edit"/></svg></button>
+        <button class="ph" data-sv="big" title="Nagyobb / kisebb"><svg class="ic"><use href="#i-big"/></svg></button>
+        <button class="ph" data-sv="hide" title="Elrejtés (a következő alprogram-hívásnál újra megjelenik)"><svg class="ic"><use href="#i-close"/></svg></button></div>
       <div class="subv-ed" id="subvER"></div>
     </div>
   </section>
