@@ -35,7 +35,10 @@ const RAD = Math.PI / 180;
 
 function splitPrograms(parsed) {
   const progs = new Map();
-  parsed.forEach((p, i) => { if (p.prog != null && !progs.has(p.prog)) progs.set(p.prog, i); });
+  parsed.forEach((p, i) => {
+    if (p.prog != null && !progs.has(p.prog)) progs.set(p.prog, i);
+    if (p.progName && !progs.has(p.progName.toUpperCase())) progs.set(p.progName.toUpperCase(), i);   // <O77>, <NEV>
+  });
   return progs;
 }
 
@@ -369,7 +372,7 @@ export function interpretMill(text, opts = {}) {
     const t = o.resolveSub && o.resolveSub(num);
     if (t) {
       const pl = parseProgram(t); const ps = splitPrograms(pl);
-      const rec = { lines: pl, pc: ps.has(num) ? ps.get(num) + 1 : 0, prog: num };
+      const rec = { lines: pl, pc: ps.has(num) ? ps.get(num) + 1 : 0, prog: num };   // num: szám vagy név (<O77>)
       externals.set(num, rec); return rec;
     }
     return null;
@@ -659,14 +662,15 @@ export function interpretMill(text, opts = {}) {
     if (ms.includes(98)) {
       const pw = p.words.find(x => x.a === 'P');
       const pTxt = pw ? exprToString(pw.e) : '';
-      let P = Math.round(w.P ?? -1), L = Math.round(w.L ?? 1);
-      if (w.P == null) {
+      let P = p.callName || Math.round(w.P ?? -1), L = Math.round(w.L ?? 1);
+      const pLabel = typeof P === 'string' ? `<${P}>` : `O${String(P).padStart(4, '0')}`;
+      if (w.P == null && !p.callName) {
         warn(p.line, pw ? `M98 P${pTxt}: a változó üres – nincs alprogramszám (kihagyva)` : 'M98 P nélkül – kihagyva', 'warn');
         entry.warn = 'M98: üres alprogramszám';
       } else {
-      if (P > 9999) { const rep = Math.floor(P / 10000); P %= 10000; if (rep > 0) L = rep; }
+      if (typeof P === 'number' && P > 9999) { const rep = Math.floor(P / 10000); P %= 10000; if (rep > 0) L = rep; }
       const sub = findSub(P);
-      if (!sub) { subsMissing.add(P); warn(prog === 0 ? p.line : (entry.callLine ?? p.line), `M98 P${P}: az O${String(P).padStart(4, '0')} alprogram nem található – kihagyva`, 'warn'); entry.warn = `O${String(P).padStart(4, '0')} kihagyva`; }
+      if (!sub) { subsMissing.add(P); warn(prog === 0 ? p.line : (entry.callLine ?? p.line), `M98 ${typeof P === 'string' ? pLabel : 'P' + P}: az ${typeof P === 'string' ? pLabel : 'O' + String(P).padStart(4, '0')} alprogram nem található – kihagyva`, 'warn'); entry.warn = `${typeof P === 'string' ? pLabel : 'O' + String(P).padStart(4, '0')} kihagyva`; }
       else {
         const cl = prog === 0 ? p.line : callStack[0]?.callLine;
         callStack.push({ lines, pc, prog, localDepth: localStack.length, callLine: cl });

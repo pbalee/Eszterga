@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.6.9**-es verzióra.
+Érvényes a **0.6.10**-es verzióra.
 
 ---
 
@@ -60,6 +60,7 @@ Egy kis, saját **kifejezés-értelmező** (számológép), ami a Fanuc Custom M
 - műveleti sorrend: először a zárójelek és a függvények, aztán `*` `/` `MOD`, aztán `+` `-`, aztán az összehasonlítások (`EQ` `NE` `GT` `GE` `LT` `LE`), végül a logikai `AND`, majd `OR` `XOR` – így az `IF [#1 GT 5 AND #2 EQ 0]` a várt módon működik;
 - függvények: `SIN COS TAN ATAN ASIN ACOS SQRT ABS ROUND FIX FUP LN EXP BIN BCD`…;
 - változó a változóban: `#[#1+100]`;
+- előjeles zárójeles érték a címek után: `Z-[#110+2]`;
 - **üres** változó (`#0`, értékadás nélküli `#`) külön kezelve, ahogy a vezérlőn: számolásban 0-nak számít (üres + 5 = 5), de az `EQ` / `NE` összehasonlításban az üres nem azonos a 0-val – és a program jelzi, ha egy változót érték nélkül olvas.
 
 A kifejezést előbb egy kis fává alakítja (pl. `[#501+1]*COS[30]` → szorzás(összeadás(#501, 1), COS(30))), majd ezt a fát értékeli ki. Ugyanezt a fát használja az **fx** ablak is: onnan tudja megmutatni a részeredményeket belülről kifelé.
