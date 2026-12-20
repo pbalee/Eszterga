@@ -28,7 +28,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.7.4';
+const VERSION = '0.7.5';
 
 class App {
   constructor() {
@@ -282,9 +282,27 @@ class App {
     const mode = this.modeOf(this.machine());
     const inp = $('#machineIn');
     if (document.activeElement !== inp) inp.value = this.machine().name;
-    $('#sidesLbl').textContent = (SIDE_OPTS.find(o => o.k === sidesKey(this.machine())) || SIDE_OPTS[2]).short;
+    this.fillViewLbl();
     document.querySelectorAll('#modeSw button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
     document.body.dataset.mtype = this.isMill() ? 'mill' : 'lathe';
+  }
+  // a nézetválasztó felirata (üzemmódonként más a tartalma)
+  fillViewLbl() {
+    const lbl = $('#sidesLbl'); if (!lbl) return;
+    const opts = this.viewOpts(), cur = opts.find(o => o.on && o.short);
+    lbl.textContent = cur ? cur.short : (this.isMill() ? 'Szabad nézet' : 'Nézet');
+  }
+  // üzemmódonként a választható nézetek: eszterga – revolverek és kép; marás – nézetirány; esztergamarás – kivitel + nézetirány
+  viewOpts() {
+    const m = this.machine(), mode = this.modeOf(m);
+    if (mode === 'lathe') { const k = sidesKey(m); return SIDE_OPTS.map(o => ({ ...o, on: o.k === k, run: () => { m.sides = o.sides; m.orient = o.orient; this.views.forEach(v => { v.fitted = false; }); this.afterMachineChange(); } })); }
+    const pre = this.mview ? this.mview.preset : null;
+    const view = (k, label, short) => ({ k, label, short, on: pre === k, run: () => { this.mview.setPreset(k); m.viewPreset = k; this.updateMillPresetUi(); this.saveSettings(); } });
+    if (mode === 'mill') return [view('iso', '3D (térbeli)', '3D'), view('top', 'Felülnézet (X–Y)', 'Felülnézet'), view('front', 'Elölnézet (X–Z)', 'Elölnézet'), view('side', 'Oldalnézet (Y–Z)', 'Oldalnézet'), view('lathe', 'Esztergarajz (Z vízszintes, X fel)', 'Esztergarajz')];
+    const vert = !!(m.mt && m.mt.orient === 'v');
+    const kiv = (o, label) => ({ k: 'kiv-' + o, label, kind: 'kiv', on: (o === 'v') === vert, run: () => { m.mt = { ...(m.mt || {}), orient: o }; this.mview.setPreset(m.viewPreset || (o === 'v' ? 'iso' : 'lathe')); this.afterMachineChange(); this.updateMillPresetUi(); } });
+    return [kiv('h', 'Vízszintes kivitel (Z vízszintes)'), kiv('v', 'Függőleges kivitel (Z felfelé)'), { sep: true },
+      view('lathe', 'Esztergarajz (Z jobbra, X fel)', 'Esztergarajz'), view('iso', '3D (térbeli)', '3D'), view('top', vert ? 'Felülnézet (X–Y)' : 'Felülről (Z–Y)', 'Felülről'), view('side', vert ? 'Oldalnézet (Y–Z)' : 'Homlok felől (X–Y)', vert ? 'Oldalnézet' : 'Homlok felől')];
   }
   // gépnév-lista (az adott üzemmód gépei)
   showMachineList(filter = '') {
@@ -361,6 +379,7 @@ class App {
     $('#millPreset').classList.toggle('closed', !!v.viewPadClosed);
     const fs = $('#millFrame'); if (fs) fs.value = v.millFrame || 'part';
     const ob = $('#btnOrbit'); if (ob && this.mview) ob.classList.toggle('on', !!this.mview.orbit);
+    this.fillViewLbl();
   }
 
   // ---------- Felület események ----------
@@ -411,22 +430,19 @@ class App {
       e.preventDefault();
       const box = $('#sidesList');
       if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
-      const cur = sidesKey(this.machine());
-      box.innerHTML = SIDE_OPTS.map(o => `<button type="button" data-k="${o.k}" class="${o.k === cur ? 'on' : ''}">${esc(o.label)}</button>`).join('');
+      const opts = this.viewOpts();
+      box.innerHTML = opts.map((o, i) => o.sep ? '<hr>' : `<button type="button" data-i="${i}" class="${o.on ? 'on' : ''}">${o.kind === 'kiv' ? (o.on ? '● ' : '○ ') : ''}${esc(o.label)}</button>`).join('');
       box.classList.remove('hidden');
-      box.querySelectorAll('[data-k]').forEach(b => b.onmousedown = ev => {
+      box.querySelectorAll('[data-i]').forEach(b => b.onmousedown = ev => {
         ev.preventDefault(); box.classList.add('hidden');
-        const o = SIDE_OPTS.find(x => x.k === b.dataset.k), m = this.machine();
-        m.sides = o.sides; m.orient = o.orient;
-        this.views.forEach(v => { v.fitted = false; });
-        this.afterMachineChange(); this.saveSettings();
+        opts[+b.dataset.i].run(); this.fillViewLbl(); this.saveSettings();
       });
     };
     $('#btnToggleSim').onclick = () => { const v = this.settings.view; v.hideSim = !v.hideSim; if (v.hideSim) v.hideCode = false; this.applyLayout(); this.saveSettings(); };
     $('#btnToggleCode').onclick = () => { const v = this.settings.view; v.hideCode = !v.hideCode; if (v.hideCode) v.hideSim = false; this.applyLayout(); this.saveSettings(); };
     document.querySelectorAll('.tabsw button').forEach(b => b.onclick = () => { this.settings.view.codeTab = b.dataset.tab; this.applyLayout(); });
     document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => this.setMode(b.dataset.mode));
-    document.querySelectorAll('#millPreset button[data-p]').forEach(b => b.onclick = () => { this.mview.setPreset(b.dataset.p); this.updateMillPresetUi(); });
+    document.querySelectorAll('#millPreset button[data-p]').forEach(b => b.onclick = () => { this.mview.setPreset(b.dataset.p); this.machine().viewPreset = b.dataset.p; this.updateMillPresetUi(); this.saveSettings(); });
     document.querySelectorAll('#millPreset button[data-roll]').forEach(b => b.onclick = () => { this.mview.rollBy(+b.dataset.roll); this.updateMillPresetUi(); });
     $('#vpToggle').onclick = () => { this.settings.view.viewPadClosed = !this.settings.view.viewPadClosed; this.updateMillPresetUi(); this.saveSettings(); };
     $('#millFrame').onchange = e => { this.settings.view.millFrame = e.target.value; this.mview.clearOverlays(); this.mview.fit(); this.saveSettings(); };
@@ -537,6 +553,13 @@ class App {
   }
   async afterMachineChange() {
     const t = this.time;
+    // marón / esztergamarón a géphez megjegyzett nézet
+    const mm = this.machine();
+    if (this.mview && this.isMill() && this._viewMachine !== mm.id) {
+      const want = mm.viewPreset || (mm.kinType === 'millturn' && !(mm.mt && mm.mt.orient === 'v') ? 'lathe' : 'iso');
+      if (this.mview.preset !== want) { this.mview.setPreset(want); this.updateMillPresetUi(); }
+    }
+    this._viewMachine = mm.id;
     this.fillMachineSel();
     for (const s of SIDES) if (!this.activeSides().includes(s)) this.docs[s].res = null;
     this.applyLayout();
