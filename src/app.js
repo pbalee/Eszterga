@@ -14,6 +14,7 @@ import { SAMPLES } from './samples.gen.js';
 import { diffLines, inlineDiff } from './ui/diff.js';
 import { CompareView } from './ui/cmpview.js';
 import { evalExpr, exprToString, subExprs } from './cnc/expr.js';
+import { stockOf, checkRapidsMulti, rapidWarnings } from './cnc/stock.js';
 
 const SESSION_KEY = 'cnc-editor-session';
 let UID = 1;
@@ -25,7 +26,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.6.11';
+const VERSION = '0.6.12';
 
 class App {
   constructor() {
@@ -744,8 +745,9 @@ class App {
     }
     if (this.isMill()) { const lt = this.settings.machines.find(x => x.type !== 'mill'); if (lt) { this.settings.machine = lt.id; this.fillMachineSel(); } }
     const m = this.machine();
-    if (m.sides !== 'dual') { m.sides = 'dual'; this.fillMachineSel(); this.applyLayout(); }
-    else this.applyLayout();
+    // egyrevolveres gépen egy tengely-mintaprogram, a gép beállítása nem változik
+    if (m.sides !== 'dual') { this.applyLayout(); const sd = this.activeSides()[0]; return this.loadDoc(sd, 'O1100 (példa, tengely)', SAMPLES.H, { type: 'sample', name: 'O1100' }); }
+    this.applyLayout();
     this.loadDoc('L', 'O1000 (példa, bal)', SAMPLES.L, { type: 'sample', name: 'O1000' });
     this.loadDoc('R', 'O1000 (példa, jobb)', SAMPLES.R, { type: 'sample', name: 'O1000' });
   }
@@ -820,6 +822,18 @@ class App {
     // diagnosztika a szerkesztőkbe
     const dual = sides.length === 2 && this.timeline && this.timeline.dual;
     this.zeroIssues = dual ? this.checkZero(this.docs.L.res, this.docs.R.res) : [];
+    // opcionális nyersdarab: gyorsjárat az anyagba (csak esztergán)
+    const stk = !this.isMill() && !this.isMT() ? stockOf(this.machine()) : null;
+    for (const s of SIDES) {
+      const d = this.docs[s]; d.stockWarn = [];
+      if (d.res) for (const e of d.res.trace) for (const sg of e.segs) if (sg.crash) delete sg.crash;
+    }
+    if (stk && this.timeline) {
+      const chs = sides.filter(s => this.docs[s].res && this.timeline.ch[s]).map(s => ({ side: s, trace: this.docs[s].res.trace, t0: this.timeline.ch[s].t0 }));
+      const hits = checkRapidsMulti(chs, stk);
+      for (const h of hits) h.e.segs[h.seg].crash = true;
+      for (const s of sides) this.docs[s].stockWarn = rapidWarnings(hits.filter(h => h.side === s));
+    }
     let nWarn = 0;
     for (const s of SIDES) {
       const d = this.docs[s];
@@ -834,7 +848,7 @@ class App {
       });
       const tw = (this.timeline?.warnings || []).filter(w => w['line' + s] != null || (two && w.lineR != null)).map(w => ({ line: w['line' + s] ?? w.lineR, msg: w.msg, kind: 'error' }));
       const zw = this.zeroIssues.filter(z => z['line' + s] != null).map(z => ({ line: z['line' + s], msg: z.msg, kind: 'error' }));
-      const warnings = [...d.res.warnings, ...(two ? d.res2.warnings : []), ...tw, ...zw];
+      const warnings = [...d.res.warnings, ...(two ? d.res2.warnings : []), ...tw, ...zw, ...(d.stockWarn || [])];
       nWarn += warnings.length;
       d.editor.setDiagnostics({ sync, warnings });
     }
@@ -1811,6 +1825,12 @@ class App {
         <label class="row">Gép típusa <select name="mType">${opt('lathe', this.modeOf(m), 'Eszterga (1 vagy 2 revolver)')}${opt('mill', this.modeOf(m), 'Marógép / megmunkálóközpont (5 tengely, A/C)')}${opt('mt', this.modeOf(m), 'Esztergamaró (X Y Z, B fej, C orsó)')}</select></label>
         ${m.type === 'mill' ? this.millSettingsHtml(m, opt) : `
         <label class="row">Revolverek <select name="mSides">${opt('dual', m.sides, 'Két revolver (bal + jobb)')}${opt('L', m.sides, 'Egy revolver – bal oldalon')}${opt('R', m.sides, 'Egy revolver – jobb oldalon')}</select></label>
+        <label class="row">Nézet <select name="mOrient">${opt('h', m.orient || 'v', 'Vízszintes: Z jobbra, X felfelé (egy revolvernél)')}${opt('v', m.orient || 'v', 'Függőleges: X oldalra, Z felfelé')}</select></label>
+        <h4>Nyersdarab (nem kötelező)</h4>
+        <p class="hint">Alakos előgyártmánynál hagyd kikapcsolva. Bekapcsolva a nézetben megjelenik, és a program szól, ha egy gyorsjárat (G0) a még le nem esztergált anyagba menne.</p>
+        <label class="row">Nyersdarab használata<input type="checkbox" name="stOn" ${m.stock && m.stock.on ? 'checked' : ''}></label>
+        <div class="xz"><span>Ø</span><input type="number" step="0.1" name="stD" value="${m.stock?.d || ''}"><span>Hossz</span><input type="number" step="0.1" name="stL" value="${m.stock?.l || ''}"></div>
+        <div class="xz" style="margin-top:4px"><span>Furat Ø</span><input type="number" step="0.1" name="stDi" value="${m.stock?.di || ''}" placeholder="0 = tömör"><span>Homlok Z</span><input type="number" step="0.1" name="stZ" value="${m.stock?.z ?? ''}" placeholder="0"></div>
         <h4>Referenciapontok (G28) – munkadarab koordinátában</h4>
         <div class="xz"><span>Bal X Ø</span><input type="number" step="0.001" name="refLx" value="${m.refL ? m.refL.x : ''}"><span>Z</span><input type="number" step="0.001" name="refLz" value="${m.refL ? m.refL.z : ''}"></div>
         <div class="xz" style="margin-top:4px"><span>Jobb X Ø</span><input type="number" step="0.001" name="refRx" value="${m.refR ? m.refR.x : ''}"><span>Z</span><input type="number" step="0.001" name="refRz" value="${m.refR ? m.refR.z : ''}"></div>
@@ -2002,6 +2022,8 @@ class App {
       return;
     }
     m.sides = E.mSides.value;
+    if (E.mOrient) m.orient = E.mOrient.value;
+    if (E.stOn) { const nv = n => { const v = parseFloat(String(E[n].value).replace(',', '.')); return isFinite(v) ? v : 0; }; m.stock = { on: E.stOn.checked, d: nv('stD'), l: nv('stL'), di: nv('stDi'), z: nv('stZ') }; }
     const ref = (x, z) => { const a = parseFloat(E[x].value), b = parseFloat(E[z].value); return isFinite(a) && isFinite(b) ? { x: a, z: b } : null; };
     m.refL = ref('refLx', 'refLz'); m.refR = ref('refRx', 'refRz');
     m.rapid = parseFloat(E.rapid.value) || 20000; m.toolChange = parseFloat(E.toolChange.value) || 0;
@@ -2035,6 +2057,7 @@ class App {
     for (const s of this.activeSides()) {
       const d = this.docs[s]; if (!d.res) continue;
       for (const w of d.res.warnings) items.push({ s, line: w.line, msg: w.msg });
+      for (const w of d.stockWarn || []) items.push({ s, line: w.line, msg: w.msg });
     }
     for (const w of this.timeline?.warnings || []) items.push({ s: w.lineL != null ? 'L' : 'R', line: w.lineL ?? w.lineR, msg: w.msg });
     const dlg = this.dialog({
@@ -2143,6 +2166,8 @@ function mergeSettings(def, s) {
     if (out.machine === Object.keys(RENAME).find(k => RENAME[k] === nn)) out.machine = nn;
     for (const k in (out.lastMachine || {})) if (RENAME[out.lastMachine[k]] === nn) out.lastMachine[k] = nn;
   }
+  // régebbi beállításfájl: a vízszintes (egyrevolveres) eszterga a lista elejére; a kiválasztott gép nem változik
+  if (!s.hLatheAdded) { const h = def.machines.find(m => m.type === 'lathe' && m.orient === 'h'); if (h && !out.machines.some(x => x.id === h.id)) out.machines.unshift(h); out.hLatheAdded = true; }
   // régebbi beállításfájl: a függőleges esztergamaró hozzáadása egyszer
   if (!s.mtvAdded) { for (const m of def.machines) if (m.kinType === 'millturn' && m.mt.orient === 'v' && !out.machines.some(x => x.id === m.id)) out.machines.push(m); out.mtvAdded = true; }
   // régebbi beállításfájl: az esztergamaró hozzáadása egyszer

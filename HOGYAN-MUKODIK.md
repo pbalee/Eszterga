@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.6.11**-es verzióra.
+Érvényes a **0.6.12**-es verzióra.
 
 ---
 
@@ -30,6 +30,7 @@ A CNC-s rész (értelmező, makrószámolás, kinematika, ciklusok, rajzolás) t
         │
         ▼
  5. Idővonal ................... timeline.js  két csatorna, szinkronkódok
+                                 stock.js     gyorsjárat a nyersdarabba (opcionális)
         │
         ▼
  6. Rajzolás ................... simview.js (2D), millview.js (3D)
@@ -128,6 +129,8 @@ A pozíciót **gépkoordinátában** követi, a nullpontok (`G54…`, `G54.1 P�
 
 Ami nem egyértelmű vagy nem szimulált, azt a program **nem hagyja szó nélkül**: a kódban pirossal / sárgán aláhúzza, és a „⚠ figyelmeztetés” listába teszi. Például: érték nélkül olvasott változó, hiányzó alprogram, R-rel megadott ív, ami nem jön ki, nem szimulált ciklus (G74–G76, G83–G89), eltérő nullpont a két oldal között, szinkronkód pár nélkül.
 
+**Gyorsjárat a nyersdarabba** (`src/cnc/stock.js`, csak esztergán, csak ha a gépnél be van kapcsolva a nyersdarab): a darab keresztmetszetét a program egy finom rácsra bontja (sugár × Z). A két revolver mondatait az idővonal szerinti sorrendben veszi; minden előtolásos pont a szerszám szabad oldala felé – Z+ irányban, sugárirányban pedig arra, amerre a sorban kevesebb anyag maradt (külső esztergálásnál kifelé, furatnál befelé) – leválasztja az anyagot. Ha egy G0 szakasz ezután még anyagos cellán halad át, az hiba. A modell szándékosan bőkezű: inkább maradjon el egy figyelmeztetés, mint hogy fölöslegesen riasszon.
+
 ## 5. Idővonal (`src/cnc/timeline.js`)
 
 Két csatornánál (bal és jobb revolver, vagy felső fej és alsó revolver) mindkettőnek **saját órája** van. A program addig lépteti őket, amíg mindkettő egy **szinkronkódhoz** (esztergán M500–M599, esztergamarón M950–M999) nem ér; ott a gyorsabbik **megvárja** a másikat, és együtt mennek tovább. Így áll elő a közös idő, és ezért látszik a csúszkán, hogy egy adott pillanatban melyik szerszám hol jár.
@@ -136,9 +139,9 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 
 ## 6. Rajzolás (`src/ui/simview.js`, `src/ui/millview.js`)
 
-- **Eszterga (2D)**: a bal revolver a bal oldalon (tükrözve), a jobb a jobbon, Z felfelé. Az ívek pontokra bontva, a vonalstílus a mozgás típusa szerint (G0 piros szaggatott, G1 zöld, G28/G53 szürke pontozott).
+- **Eszterga (2D)**: vízszintes nézetben (egy revolver) Z jobbra, X felfelé; függőlegesben a bal revolver a bal oldalon (tükrözve), a jobb a jobbon, Z felfelé. Egyetlen leképezés (`P(oldal, r, z)`) és annak megfordítása (`toWorld`) dönti el, hol jelenik meg egy pont – a mérés, a kijelölés és a nagyítás is ezen megy át. Az ívek pontokra bontva, a vonalstílus a mozgás típusa szerint (G0 piros szaggatott, G1 zöld, G28/G53 szürke pontozott).
 - **Marás, esztergamarás (3D)**: a pontokat néhány **forgatási képlet** (balra-jobbra fordítás, döntés, 90°-os elforgatás) a képernyő síkjára vetíti – ennyi az egész „3D-motor”. A nézetgombok csak ezeket a szögeket állítják be. A szerszám teste a szerszámtábla szerinti átmérővel, hosszal és csúcs alakkal rajzolódik: a test körgyűrűinek vetületét a program egy burkoló sokszöggel köti össze.
-- A böngészőmotor beépített 2D rajzolóját (canvas) használja: nincs grafikus kártyás 3D-motor és nincs anyagleválasztás – ezért gyors és ezért kicsi.
+- A böngészőmotor beépített 2D rajzolóját (canvas) használja: nincs grafikus kártyás 3D-motor, és a rajz nem mutat anyagleválasztást (a nyersdarab-ellenőrzés csak a háttérben számol) – ezért gyors és ezért kicsi.
 
 ## 7. A felület többi része
 
