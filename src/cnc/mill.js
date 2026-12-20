@@ -28,6 +28,7 @@ export const MILL_DEFAULTS = {
   lower: false,                        // alsó revolver csatorna (G109 L2)
 };
 
+const progLabelOf = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const AX5 = { mill: ['x', 'y', 'z', 'a', 'c'], millturn: ['x', 'y', 'z', 'b', 'c'] };
 const ZERO = () => ({ x: 0, y: 0, z: 0, a: 0, b: 0, c: 0 });
 const G65_ARGS = { A: 1, B: 2, C: 3, I: 4, J: 5, K: 6, D: 7, E: 8, F: 9, H: 11, M: 13, Q: 17, R: 18, S: 19, T: 20, U: 21, V: 22, W: 23, X: 24, Y: 25, Z: 26 };
@@ -74,6 +75,7 @@ export function interpretMill(text, opts = {}) {
   const externals = new Map();
   const assignLog = new Map();
   const readsEmpty = new Map(); // változó -> első sor, ahol érték nélkül olvasták
+  let selfAssign = null;        // az éppen értéket kapó változó (#n=#n+1 számlálóhoz)
   let alarm = null;
   let partLen = 0;
 
@@ -106,7 +108,8 @@ export function interpretMill(text, opts = {}) {
       if (n === 3000) return null;
       const v = common.get(n);
       if (v === undefined || v === null) {
-        if (!readsEmpty.has(n)) readsEmpty.set(n, { line: curLine, prog: curProg });
+        // számláló (#801=#801+1): az üres érték itt 0-nak számít, ez nem hiányzó adat
+        if (!readsEmpty.has(n) && n !== selfAssign) readsEmpty.set(n, { line: curLine, prog: curProg });
         return null;
       }
       return v;
@@ -423,7 +426,8 @@ export function interpretMill(text, opts = {}) {
       const s = p.stmt; const me = pushEntry(p, { kind: 'macro' });
       try {
         if (s.type === 'assign') {
-          const n = Math.round(ev(s.target)), v = ev(s.value);
+          const n = Math.round(ev(s.target)); selfAssign = n;
+          let v; try { v = ev(s.value); } finally { selfAssign = null; }
           if (n === 3000 || (n >= 3006 && n <= 3006)) {
             alarm = { code: v, msg: p.comment || '', line: p.line, prog, callLine: me.callLine };
             me.alarm = alarm; me.m1 = { ...st.m }; trace.push(me);
@@ -665,7 +669,15 @@ export function interpretMill(text, opts = {}) {
       let P = p.callName || Math.round(w.P ?? -1), L = Math.round(w.L ?? 1);
       const pLabel = typeof P === 'string' ? `<${P}>` : `O${String(P).padStart(4, '0')}`;
       if (w.P == null && !p.callName) {
-        warn(p.line, pw ? `M98 P${pTxt}: a változó üres – nincs alprogramszám (kihagyva)` : 'M98 P nélkül – kihagyva', 'warn');
+        // honnan jött az üres érték? (pl. #100=#600, és a #600 nincs megadva)
+        const vn = pw && pw.e && pw.e.v && pw.e.v.num, al = vn != null ? assignLog.get(vn) : null;
+        let why = '';
+        if (al) {
+          const src = String(al.raw || '').replace(/\([^)]*\)/g, '').trim();
+          const empt = [...src.matchAll(/#(\d+)/g)].map(m => +m[1]).filter(k => k !== vn && readsEmpty.has(k));
+          why = ` – ${al.prog ? progLabelOf(al.prog) + ' ' : ''}${al.line + 1}. sor: ${src}` + (empt.length ? `, de a ${empt.map(k => '#' + k).join(', ')} nincs megadva → add meg a makró táblázatban (Kezdőérték)` : '');
+        }
+        warn(p.line, pw ? `M98 P${pTxt}: a változó üres, nincs alprogramszám (kihagyva)${why}` : 'M98 P nélkül – kihagyva', 'warn');
         entry.warn = 'M98: üres alprogramszám';
       } else {
       if (typeof P === 'number' && P > 9999) { const rep = Math.floor(P / 10000); P %= 10000; if (rep > 0) L = rep; }

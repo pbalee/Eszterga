@@ -31,6 +31,10 @@ export function tokenizeLine(text, sync = { min: 500, max: 599 }) {
       let j = i + 1; while (j < n && /[0-9]/.test(text[j])) j++;
       out.push({ from: i, to: j, cls: 'var' }); i = j; continue;
     }
+    if (c === '<') {            // Mazak programnév / névvel hívás: <O77>, M98<ALPROG>
+      let j = text.indexOf('>', i); j = j < 0 ? n : j + 1;
+      out.push({ from: i, to: j, cls: 'prog' }); i = j; continue;
+    }
     if ('[]=+-*/,'.includes(c)) {
       out.push({ from: i, to: i + 1, cls: 'op' }); i++; continue;
     }

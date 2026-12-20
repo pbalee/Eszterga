@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.6.10** · Készítő: **pbalee**
+Jelenlegi verzió: **0.6.11** · Készítő: **pbalee**
 
 ---
 
@@ -219,6 +219,8 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - **Mazak programnév** (`<O0071.G>`), egymásba ágyazott megjegyzés (`(KES ( R0.8))`).
 - **Névvel hívott alprogram**: `M98<O77>`, `M98 <ALPROG>` – a fájlt a neve vagy a fejléce (`<O77>`) alapján keresi, ugyanúgy, mint a számmal hívottat.
 - **Előjeles zárójeles kifejezés** a címek után: `Z-[#110+2]`, `J-[10-#3]`.
+- **Számlálók** (`#801=#801+1`): az üres kezdőérték itt 0-nak számít, ezért nem jelzi hiányzó adatként.
+- Ha egy alprogramszámot változóból hív (`M98 P#100`), és az üres, a figyelmeztetés megmondja, honnan kapta az értékét, és melyik változót kell kitölteni.
 - **Érték nélküli tengely** referencia- és gépkoordinátás mozgásnál (Mazak): `G91 G28 X Y`, `G53 G90 A C` (= 0).
 - **Nézet**: vízszintes kivitelnél a Z vízszintes (jobbra), az X felfelé, mint egy esztergarajzon (*Eszterga* = Z–X elölről, *Felül* = Z–Y, *Homlok* = X–Y a homlok felől, *Tokmány* = a tokmány felől, *Hátul*, *Alul* és 4 izometrikus). **Függőleges kivitelnél** (Z felfelé, X jobbra, Y befelé – forgóasztalos esztergálás-marás, ellenorsó és alsó revolver nélkül) a megszokott maró nézetek. A **munkadarab** nézet a C elforgatást visszaforgatja. Nyersdarab-henger megadható (Ø × hossz).
 - **Kivitel** a gép beállításaiban: *Vízszintes* vagy *Függőleges* – a programozás ugyanaz, csak a nézet és a gép felépítése más.
