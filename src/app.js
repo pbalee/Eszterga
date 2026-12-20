@@ -28,7 +28,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.7.3';
+const VERSION = '0.7.4';
 
 class App {
   constructor() {
@@ -282,7 +282,7 @@ class App {
     const mode = this.modeOf(this.machine());
     const inp = $('#machineIn');
     if (document.activeElement !== inp) inp.value = this.machine().name;
-    $('#sidesSel').value = this.machine().sides;
+    $('#sidesLbl').textContent = (SIDE_OPTS.find(o => o.k === sidesKey(this.machine())) || SIDE_OPTS[2]).short;
     document.querySelectorAll('#modeSw button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
     document.body.dataset.mtype = this.isMill() ? 'mill' : 'lathe';
   }
@@ -368,7 +368,7 @@ class App {
     const menu = $('#menu');
     $('#btnMenu').onclick = (e) => { e.stopPropagation(); menu.classList.toggle('hidden'); };
     document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.classList.add('hidden'); });
-    document.addEventListener('pointerdown', e => { if (!$('#mCombo').contains(e.target)) $('#machineList').classList.add('hidden'); });
+    document.addEventListener('pointerdown', e => { if (!$('#mCombo').contains(e.target)) $('#machineList').classList.add('hidden'); if (!$('#sidesCombo').contains(e.target)) $('#sidesList').classList.add('hidden'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#machineList').classList.add('hidden'); });
     document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { menu.classList.add('hidden'); this.action(b.dataset.act); }));
     // telefonon a ritkább fejléc-gombok egy „⋯” menüben
@@ -406,7 +406,22 @@ class App {
     });
     mIn.addEventListener('blur', () => setTimeout(() => { $('#machineList').classList.add('hidden'); if (mIn.value.trim() !== this.machine().name) this.applyMachineName(mIn.value); }, 120));
     $('#machineDrop').onmousedown = e => { e.preventDefault(); const box = $('#machineList'); if (box.classList.contains('hidden')) this.showMachineList(''); else box.classList.add('hidden'); };
-    $('#sidesSel').onchange = e => { this.machine().sides = e.target.value; this.afterMachineChange(); };
+    // revolverek + nézet: saját lenyíló lista (a rendszer választóablaka helyett)
+    $('#sidesBtn').onmousedown = e => {
+      e.preventDefault();
+      const box = $('#sidesList');
+      if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+      const cur = sidesKey(this.machine());
+      box.innerHTML = SIDE_OPTS.map(o => `<button type="button" data-k="${o.k}" class="${o.k === cur ? 'on' : ''}">${esc(o.label)}</button>`).join('');
+      box.classList.remove('hidden');
+      box.querySelectorAll('[data-k]').forEach(b => b.onmousedown = ev => {
+        ev.preventDefault(); box.classList.add('hidden');
+        const o = SIDE_OPTS.find(x => x.k === b.dataset.k), m = this.machine();
+        m.sides = o.sides; m.orient = o.orient;
+        this.views.forEach(v => { v.fitted = false; });
+        this.afterMachineChange(); this.saveSettings();
+      });
+    };
     $('#btnToggleSim').onclick = () => { const v = this.settings.view; v.hideSim = !v.hideSim; if (v.hideSim) v.hideCode = false; this.applyLayout(); this.saveSettings(); };
     $('#btnToggleCode').onclick = () => { const v = this.settings.view; v.hideCode = !v.hideCode; if (v.hideCode) v.hideSim = false; this.applyLayout(); this.saveSettings(); };
     document.querySelectorAll('.tabsw button').forEach(b => b.onclick = () => { this.settings.view.codeTab = b.dataset.tab; this.applyLayout(); });
@@ -2191,6 +2206,16 @@ function toHex(c) {
   if (/^#[0-9a-f]{6}$/i.test(c)) return c;
   const ctx = document.createElement('canvas').getContext('2d'); ctx.fillStyle = c; return ctx.fillStyle;
 }
+// revolverek + nézet választó: sima (vízszintes) eszterga vagy két revolveres (függőleges) gép
+const SIDE_OPTS = [
+  { k: 'h-L', sides: 'L', orient: 'h', short: 'Sima eszterga', label: 'Sima eszterga (bal revolver)' },
+  { k: 'h-R', sides: 'R', orient: 'h', short: 'Sima (jobb rev.)', label: 'Sima eszterga (jobb revolver)' },
+  { k: 'dual', sides: 'dual', orient: 'v', short: 'Két revolver', label: 'Két revolver' },
+  { k: 'v-L', sides: 'L', orient: 'v', short: 'Csak bal', label: 'Két revolver – csak a bal' },
+  { k: 'v-R', sides: 'R', orient: 'v', short: 'Csak jobb', label: 'Két revolver – csak a jobb' },
+];
+const sidesKey = (m) => (m.sides === 'dual' ? 'dual' : ((m.orient === 'h' ? 'h-' : 'v-') + m.sides));
+
 function mergeSettings(def, s) {
   const out = { ...def, ...s };
   out.view = { ...def.view, ...(s.view || {}) };

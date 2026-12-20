@@ -20,11 +20,10 @@
       <span class="mlist hidden" id="machineList"></span>
     </span>
   </label>
-  <select id="sidesSel" class="lathe-only" title="Revolverek">
-    <option value="dual">Két revolver</option>
-    <option value="L">Csak bal</option>
-    <option value="R">Csak jobb</option>
-  </select>
+  <span class="mcombo lathe-only" id="sidesCombo" title="Revolverek és nézet: sima (vízszintes) eszterga vagy két revolveres gép">
+    <button type="button" id="sidesBtn"><span id="sidesLbl">Két revolver</span><svg class="ic"><use href="#i-down"/></svg></button>
+    <span class="mlist hidden" id="sidesList"></span>
+  </span>
   <span class="tb-sep"></span>
   <button id="btnOpenL" class="tb side-L" title="Bal revolver program megnyitása">📂 Bal</button>
   <button id="btnOpenR" class="tb side-R lathe-only" title="Jobb revolver program megnyitása">📂 Jobb</button>
