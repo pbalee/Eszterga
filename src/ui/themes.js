@@ -389,6 +389,15 @@ Object.assign(THEMES, {
     simText: '#fdf0ff', boxBg: '#2e1f47', boxText: '#fdf0ff', measure: '#fede5d', future: '#3d2a5c', sync: '#ff8b39',
   }),
 });
+THEMES.winxp = mk('Windows XP (Luna)', 'token', 'Consolas, "Lucida Console", "Courier New", monospace', {
+  uiBg: '#ece9d8', uiPanel: '#ece9d8', uiText: '#000000', uiAccent: '#316ac5', uiBorder: '#7f9db9',
+  codeBg: '#ffffff', codeText: '#000000', gutterBg: '#ece9d8', gutterText: '#808080', simLine: '#316ac5', selLine: '#c1d2ee',
+  n: '#808080', g0: '#c00000', g1: '#007a00', g23: '#0000ff', gref: '#808080', g: '#00007f', m: '#800080', msync: '#ffffff', msyncBg: '#e07b00',
+  t: '#007f7f', s: '#7f4f00', f: '#7f4f00', ax: '#000000', p: '#7f4f00', var: '#0000a0', kw: '#0000ff', op: '#000000', cmt: '#808080', num: '#000000', prog: '#c00000',
+  simBg1: '#2a6ad8', simBg2: '#5aa832', rapid: '#ff3b30', feed: '#ffffff', arc: '#ffe600', ref: '#d8e4f8', axis: '#cfe0ff', zero: '#ffffff', tool: '#ff9a1f',
+  simText: '#ffffff', boxBg: '#ffffe1', boxText: '#000000', measure: '#ffe600', future: '#7fa7e0', sync: '#ffb000',
+});
+THEMES.winxp.simLineText = '#ffffff';
 THEMES.win31.simLineText = '#ffffff';
 THEMES.amiga.simLineText = '#000022';
 THEMES.dos.simLineText = '#000000';
@@ -400,7 +409,7 @@ export const THEME_GROUPS = [
   ['Világos', ['alap', 'npp', 'solarLight', 'latte', 'github', 'paper', 'sand', 'ice', 'sakura', 'contrast']],
   ['Sötét', ['dark', 'vscode', 'onedark', 'monokai', 'dracula', 'nord', 'tokyo', 'mocha', 'solarDark', 'gruvbox', 'forest', 'ocean', 'graphite', 'hcDark']],
   ['Gépvezérlő hangulat', ['fanuc', 'mazatrol', 'sinumerik', 'heidenhain', 'okuma', 'haas', 'edgecam']],
-  ['Retró', ['win31', 'amiga', 'c64', 'dos', 'crtGreen', 'crtAmber']],
+  ['Retró', ['win31', 'winxp', 'amiga', 'c64', 'dos', 'crtGreen', 'crtAmber']],
   ['Különleges', ['cyberpunk', 'sunset', 'blueprint', 'night']],
 ];
 
