@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.6.12** · Készítő: **pbalee**
+Jelenlegi verzió: **0.6.13** · Készítő: **pbalee**
 
 ---
 
@@ -306,12 +306,15 @@ A szimuláció jobb oldali gombjai:
 
 ### Témák
 
-**29 téma** a 🎨 gombbal, színmintákkal:
+**41 téma** a 🎨 gombbal, színmintákkal:
 
-- **Világos**: Alap (kék), Notepad++, Solarized világos, Catppuccin Latte, GitHub világos, Papír, Nagy kontraszt (műhely, erős fény)
-- **Sötét**: Obsidian, VS Code, One Dark, Monokai, Dracula, Nord, Tokyo Night, Catppuccin Mocha, Solarized sötét, Gruvbox
+- **Világos**: Alap (kék), Notepad++, Solarized világos, Catppuccin Latte, GitHub világos, Papír, Homok, Jég, Sakura (rózsaszín), Nagy kontraszt (műhely, erős fény)
+- **Sötét**: Obsidian, VS Code, One Dark, Monokai, Dracula, Nord, Tokyo Night, Catppuccin Mocha, Solarized sötét, Gruvbox, Erdő, Óceán, Grafit (középszürke), Nagy kontraszt sötét (fekete-sárga)
 - **Gépvezérlő hangulat**: Fanuc, Mazatrol, Siemens Sinumerik, Heidenhain, Okuma OSP, Haas, EdgeCAM klasszikus
-- **Különleges**: Cyberpunk (neon), Kék tervrajz, Retro CRT zöld, Retro CRT borostyán, Éjszakai (vörös, nem vakít)
+- **Retró**: Windows 3.1 (szürke, domború gombok, sötétkék címsorok, türkiz „asztal” a szimulációban), Amiga Workbench 1.3, Commodore 64, DOS / Norton Commander, Retro CRT zöld, Retro CRT borostyán
+- **Különleges**: Cyberpunk (neon), Synthwave naplemente, Kék tervrajz, Éjszakai (vörös, nem vakít)
+
+A szerkesztő feletti gombok (új, megnyitás, mentés, visszavonás…) saját, egyszínű rajzolt ikonok: mindig a téma betűszínét veszik fel, így sötét témán is jól látszanak, és minden gépen (Windows, Linux, Android) ugyanúgy néznek ki.
 
 Minden szín egyenként is állítható: ⚙ Beállítások → **Színek** (kód háttér, szimuláció háttér, vonalak, betűk).
 

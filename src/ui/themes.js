@@ -289,12 +289,119 @@ THEMES.blueprint.simLineText = '#ffffff';
 THEMES.crtGreen.simLineText = '#ccffcc';
 THEMES.crtAmber.simLineText = '#fff0cc';
 
+// ---- retró és hangulat témák ----
+const SANS31 = '"Fixedsys Excelsior", Fixedsys, "Courier New", Courier, monospace';
+Object.assign(THEMES, {
+  win31: mk('Windows 3.1 (a vicc kedvéért)', 'token', SANS31, {
+    uiBg: '#c0c0c0', uiPanel: '#c0c0c0', uiText: '#000000', uiAccent: '#000080', uiBorder: '#000000',
+    codeBg: '#ffffff', codeText: '#000000', gutterBg: '#c0c0c0', gutterText: '#000000', simLine: '#000080', selLine: '#c0c0c0',
+    n: '#808080', g0: '#800000', g1: '#008000', g23: '#000080', gref: '#808080', g: '#000000', m: '#800080', msync: '#ffffff', msyncBg: '#808000',
+    t: '#008080', s: '#000000', f: '#000000', ax: '#000000', p: '#000000', var: '#008080', kw: '#000080', op: '#000000', cmt: '#808080', num: '#000000', prog: '#800000',
+    simBg1: '#008080', simBg2: '#008080', rapid: '#ff0000', feed: '#ffff00', arc: '#00ffff', ref: '#c0c0c0', axis: '#ffffff', zero: '#ffffff', tool: '#ff00ff',
+    simText: '#ffffff', boxBg: '#ffffff', boxText: '#000000', measure: '#ffff00', future: '#004040', sync: '#ffff00',
+  }),
+  amiga: mk('Amiga Workbench 1.3', 'token', '"Topaz", "Courier New", monospace', {
+    uiBg: '#0055aa', uiPanel: '#0055aa', uiText: '#ffffff', uiAccent: '#ff8800', uiBorder: '#000022',
+    codeBg: '#0055aa', codeText: '#ffffff', gutterBg: '#003f80', gutterText: '#aaccff', simLine: '#ff8800', selLine: '#1a6fc0',
+    n: '#aaccff', g0: '#ff8800', g1: '#ffffff', g23: '#ffffff', gref: '#aaccff', g: '#ffffff', m: '#ff8800', msync: '#000022', msyncBg: '#ff8800',
+    t: '#ffcc88', s: '#ffffff', f: '#ffffff', ax: '#ffffff', p: '#ffffff', var: '#ffcc88', kw: '#ff8800', op: '#ffffff', cmt: '#99bbee', num: '#ffffff', prog: '#ff8800',
+    simBg1: '#0055aa', simBg2: '#0055aa', rapid: '#ff8800', feed: '#ffffff', arc: '#ffffff', ref: '#000022', axis: '#000022', zero: '#ffffff', tool: '#ff8800',
+    simText: '#ffffff', boxBg: '#ffffff', boxText: '#0055aa', measure: '#ff8800', future: '#2a6db5', sync: '#ff8800',
+  }),
+  c64: mk('Commodore 64', 'token', '"Courier New", Courier, monospace', {
+    uiBg: '#7869c4', uiPanel: '#40318d', uiText: '#a5a5ff', uiAccent: '#a5a5ff', uiBorder: '#7869c4',
+    codeBg: '#40318d', codeText: '#a5a5ff', gutterBg: '#352879', gutterText: '#7869c4', simLine: '#7869c4', selLine: '#4c3fa0',
+    n: '#7869c4', g0: '#ff7777', g1: '#a5a5ff', g23: '#77ffff', gref: '#7869c4', g: '#ffffff', m: '#eeee77', msync: '#40318d', msyncBg: '#eeee77',
+    t: '#ffb777', s: '#eeee77', f: '#eeee77', ax: '#a5a5ff', p: '#eeee77', var: '#77ffff', kw: '#ffffff', op: '#a5a5ff', cmt: '#7869c4', num: '#a5a5ff', prog: '#ffffff',
+    simBg1: '#40318d', simBg2: '#40318d', rapid: '#ff7777', feed: '#aaff66', arc: '#77ffff', ref: '#7869c4', axis: '#7869c4', zero: '#ffffff', tool: '#eeee77',
+    simText: '#a5a5ff', boxBg: '#352879', boxText: '#a5a5ff', measure: '#eeee77', future: '#5546a8', sync: '#eeee77',
+  }),
+  dos: mk('DOS / Norton Commander (kék-cián)', 'token', '"Courier New", Courier, monospace', {
+    uiBg: '#0000aa', uiPanel: '#00aaaa', uiText: '#ffffff', uiAccent: '#ffff55', uiBorder: '#55ffff',
+    codeBg: '#0000aa', codeText: '#55ffff', gutterBg: '#000080', gutterText: '#aaaaaa', simLine: '#00aaaa', selLine: '#0000d0',
+    n: '#aaaaaa', g0: '#ff5555', g1: '#55ff55', g23: '#ffffff', gref: '#aaaaaa', g: '#ffffff', m: '#ffff55', msync: '#000000', msyncBg: '#ffff55',
+    t: '#ff55ff', s: '#ffff55', f: '#ffff55', ax: '#55ffff', p: '#ffff55', var: '#55ff55', kw: '#ffffff', op: '#55ffff', cmt: '#aaaaaa', num: '#55ffff', prog: '#ffff55',
+    simBg1: '#000000', simBg2: '#000000', rapid: '#ff5555', feed: '#55ff55', arc: '#55ffff', ref: '#aaaaaa', axis: '#5555ff', zero: '#ffffff', tool: '#ffff55',
+    simText: '#55ffff', boxBg: '#00aaaa', boxText: '#000000', measure: '#ffff55', future: '#222266', sync: '#ffff55',
+  }),
+  forest: mk('Erdő (zöld-barna, sötét)', 'token', MONO, {
+    uiBg: '#1b2418', uiPanel: '#26331f', uiText: '#e4e8d4', uiAccent: '#8fbf4d', uiBorder: '#3d4f31',
+    codeBg: '#1f2a1b', codeText: '#dfe5cc', gutterBg: '#1a2316', gutterText: '#7f8f6a', simLine: '#3b4a26', selLine: '#2d3b24',
+    n: '#7f8f6a', g0: '#e07a5f', g1: '#a7c957', g23: '#6fb3b8', gref: '#8a8f7a', g: '#d4a373', m: '#e9c46a', msync: '#1f2a1b', msyncBg: '#e9c46a',
+    t: '#f4a261', s: '#e9c46a', f: '#e9c46a', ax: '#dfe5cc', p: '#e9c46a', var: '#6fb3b8', kw: '#a7c957', op: '#dfe5cc', cmt: '#7f8f6a', num: '#d4a373', prog: '#e9c46a',
+    simBg1: '#121a10', simBg2: '#2b3a22', rapid: '#e07a5f', feed: '#a7c957', arc: '#6fb3b8', ref: '#7f8f6a', axis: '#5f6f4a', zero: '#f2f5e6', tool: '#f4a261',
+    simText: '#e4e8d4', boxBg: '#26331f', boxText: '#e4e8d4', measure: '#e9c46a', future: '#34432a', sync: '#f4a261',
+  }),
+  ocean: mk('Óceán (mélykék-türkiz)', 'token', MONO, {
+    uiBg: '#06222e', uiPanel: '#0b3242', uiText: '#d6f1f5', uiAccent: '#2ec4b6', uiBorder: '#164a5e',
+    codeBg: '#08293a', codeText: '#d6f1f5', gutterBg: '#062030', gutterText: '#5f8ea0', simLine: '#0f4f5f', selLine: '#0d3c50',
+    n: '#5f8ea0', g0: '#ff6b6b', g1: '#2ec4b6', g23: '#7fdbff', gref: '#5f8ea0', g: '#b8b8ff', m: '#ffd166', msync: '#08293a', msyncBg: '#ffd166',
+    t: '#ff9f80', s: '#ffd166', f: '#ffd166', ax: '#d6f1f5', p: '#ffd166', var: '#7fdbff', kw: '#2ec4b6', op: '#d6f1f5', cmt: '#5f8ea0', num: '#b8b8ff', prog: '#ffd166',
+    simBg1: '#031a24', simBg2: '#0b3a4e', rapid: '#ff6b6b', feed: '#2ec4b6', arc: '#7fdbff', ref: '#5f8ea0', axis: '#2a6a80', zero: '#ffffff', tool: '#ffd166',
+    simText: '#d6f1f5', boxBg: '#0b3242', boxText: '#d6f1f5', measure: '#ffd166', future: '#154a5c', sync: '#ff9f80',
+  }),
+  graphite: mk('Grafit (középszürke, narancs)', 'token', MONO, {
+    uiBg: '#5a5f66', uiPanel: '#4a4f56', uiText: '#f2f2f2', uiAccent: '#ff8c1a', uiBorder: '#6e747c',
+    codeBg: '#3c4046', codeText: '#ececec', gutterBg: '#4a4f56', gutterText: '#b5bac2', simLine: '#6a5638', selLine: '#4f555d',
+    n: '#b5bac2', g0: '#ff7b72', g1: '#9be38a', g23: '#8cc8ff', gref: '#b5bac2', g: '#ffb366', m: '#ffd27f', msync: '#3c4046', msyncBg: '#ff8c1a',
+    t: '#ffa3d1', s: '#ffd27f', f: '#ffd27f', ax: '#ececec', p: '#ffd27f', var: '#8ff0e0', kw: '#ff8c1a', op: '#ececec', cmt: '#a8adb5', num: '#ececec', prog: '#ff8c1a',
+    simBg1: '#2f3237', simBg2: '#50555c', rapid: '#ff7b72', feed: '#9be38a', arc: '#8cc8ff', ref: '#b5bac2', axis: '#8a9098', zero: '#ffffff', tool: '#ff8c1a',
+    simText: '#f2f2f2', boxBg: '#3c4046', boxText: '#f2f2f2', measure: '#ffd27f', future: '#5f646b', sync: '#ff8c1a',
+  }),
+  hcDark: mk('Nagy kontraszt sötét (fekete-sárga)', 'token', '"Courier New", Courier, monospace', {
+    uiBg: '#000000', uiPanel: '#000000', uiText: '#ffffff', uiAccent: '#ffff00', uiBorder: '#ffffff',
+    codeBg: '#000000', codeText: '#ffffff', gutterBg: '#000000', gutterText: '#ffff00', simLine: '#0000c0', selLine: '#303030',
+    n: '#c0c0c0', g0: '#ff4040', g1: '#00ff00', g23: '#00ffff', gref: '#c0c0c0', g: '#ffffff', m: '#ffff00', msync: '#000000', msyncBg: '#ffff00',
+    t: '#ff80ff', s: '#ffff00', f: '#ffff00', ax: '#ffffff', p: '#ffff00', var: '#00ffff', kw: '#ffff00', op: '#ffffff', cmt: '#c0c0c0', num: '#ffffff', prog: '#ffff00',
+    simBg1: '#000000', simBg2: '#000000', rapid: '#ff4040', feed: '#00ff00', arc: '#00ffff', ref: '#c0c0c0', axis: '#ffffff', zero: '#ffffff', tool: '#ffff00',
+    simText: '#ffffff', boxBg: '#000000', boxText: '#ffff00', measure: '#ff80ff', future: '#404040', sync: '#ffff00',
+  }),
+  sakura: mk('Sakura (rózsaszín, világos)', 'token', MONO, {
+    uiBg: '#fdf0f3', uiPanel: '#f8dfe6', uiText: '#4a2a35', uiAccent: '#d6336c', uiBorder: '#e9bccb',
+    codeBg: '#fffafb', codeText: '#4a2a35', gutterBg: '#f8e6eb', gutterText: '#b07f90', simLine: '#ffe1ea', selLine: '#f3d3dd',
+    n: '#b07f90', g0: '#c2255c', g1: '#2b8a3e', g23: '#1c7ed6', gref: '#9a8a90', g: '#862e9c', m: '#d9480f', msync: '#ffffff', msyncBg: '#d6336c',
+    t: '#ae3ec9', s: '#a35a00', f: '#a35a00', ax: '#4a2a35', p: '#a35a00', var: '#0c8599', kw: '#d6336c', op: '#4a2a35', cmt: '#b07f90', num: '#4a2a35', prog: '#c2255c',
+    simBg1: '#fffafb', simBg2: '#fbe4ea', rapid: '#e03131', feed: '#2b8a3e', arc: '#1c7ed6', ref: '#b8a3ab', axis: '#d6336c', zero: '#4a2a35', tool: '#ae3ec9',
+    simText: '#4a2a35', boxBg: '#ffffff', boxText: '#4a2a35', measure: '#d6336c', future: '#ecd2da', sync: '#d9480f',
+  }),
+  sand: mk('Homok (meleg világos)', 'token', MONO, {
+    uiBg: '#efe4cf', uiPanel: '#e3d4b6', uiText: '#3d2f1d', uiAccent: '#b5651d', uiBorder: '#c9b58f',
+    codeBg: '#faf3e3', codeText: '#3d2f1d', gutterBg: '#ebdec3', gutterText: '#9a8460', simLine: '#f6dfa8', selLine: '#ead9b8',
+    n: '#9a8460', g0: '#b23a20', g1: '#4f7a28', g23: '#2c6e91', gref: '#9a8460', g: '#7a4a9a', m: '#b5651d', msync: '#ffffff', msyncBg: '#b5651d',
+    t: '#9c3d6b', s: '#7a5200', f: '#7a5200', ax: '#3d2f1d', p: '#7a5200', var: '#2a7a72', kw: '#b5651d', op: '#3d2f1d', cmt: '#9a8460', num: '#3d2f1d', prog: '#b23a20',
+    simBg1: '#fbf5e8', simBg2: '#e8d8b6', rapid: '#c0392b', feed: '#4f7a28', arc: '#2c6e91', ref: '#a8956f', axis: '#8a6d3b', zero: '#3d2f1d', tool: '#9c3d6b',
+    simText: '#3d2f1d', boxBg: '#fffaf0', boxText: '#3d2f1d', measure: '#b5651d', future: '#dccba6', sync: '#b5651d',
+  }),
+  ice: mk('Jég (hideg világos)', 'token', MONO, {
+    uiBg: '#eaf3f8', uiPanel: '#d6e7f1', uiText: '#18324a', uiAccent: '#0077b6', uiBorder: '#aecbdc',
+    codeBg: '#f7fbfd', codeText: '#18324a', gutterBg: '#e2eef5', gutterText: '#7b97ab', simLine: '#d0ecff', selLine: '#dce9f2',
+    n: '#7b97ab', g0: '#d62839', g1: '#2a9d8f', g23: '#0077b6', gref: '#8aa1b1', g: '#5e60ce', m: '#e76f51', msync: '#ffffff', msyncBg: '#0077b6',
+    t: '#7209b7', s: '#8a5a00', f: '#8a5a00', ax: '#18324a', p: '#8a5a00', var: '#00838f', kw: '#0077b6', op: '#18324a', cmt: '#7b97ab', num: '#18324a', prog: '#d62839',
+    simBg1: '#ffffff', simBg2: '#d8ecf7', rapid: '#d62839', feed: '#2a9d8f', arc: '#0077b6', ref: '#9fb4c3', axis: '#48cae4', zero: '#18324a', tool: '#7209b7',
+    simText: '#18324a', boxBg: '#ffffff', boxText: '#18324a', measure: '#e76f51', future: '#c5dbe8', sync: '#e76f51',
+  }),
+  sunset: mk('Synthwave naplemente', 'token', MONO, {
+    uiBg: '#241734', uiPanel: '#2e1f47', uiText: '#fdf0ff', uiAccent: '#ff7edb', uiBorder: '#4b2f6e',
+    codeBg: '#262335', codeText: '#f4eeff', gutterBg: '#211a30', gutterText: '#8a74b0', simLine: '#4a2a5e', selLine: '#34294f',
+    n: '#8a74b0', g0: '#fe4450', g1: '#72f1b8', g23: '#36f9f6', gref: '#8a74b0', g: '#ff7edb', m: '#fede5d', msync: '#262335', msyncBg: '#ff8b39',
+    t: '#ff8b39', s: '#fede5d', f: '#fede5d', ax: '#f4eeff', p: '#fede5d', var: '#36f9f6', kw: '#ff7edb', op: '#f4eeff', cmt: '#848bbd', num: '#f97e72', prog: '#fede5d',
+    simBg1: '#120b22', simBg2: '#5a1e55', rapid: '#fe4450', feed: '#72f1b8', arc: '#36f9f6', ref: '#8a74b0', axis: '#ff7edb', zero: '#fede5d', tool: '#ff8b39',
+    simText: '#fdf0ff', boxBg: '#2e1f47', boxText: '#fdf0ff', measure: '#fede5d', future: '#3d2a5c', sync: '#ff8b39',
+  }),
+});
+THEMES.win31.simLineText = '#ffffff';
+THEMES.amiga.simLineText = '#000022';
+THEMES.dos.simLineText = '#000000';
+THEMES.c64.simLineText = '#ffffff';
+THEMES.hcDark.simLineText = '#ffffff';
+
 // csoportok a témaválasztóhoz
 export const THEME_GROUPS = [
-  ['Világos', ['alap', 'npp', 'solarLight', 'latte', 'github', 'paper', 'contrast']],
-  ['Sötét', ['dark', 'vscode', 'onedark', 'monokai', 'dracula', 'nord', 'tokyo', 'mocha', 'solarDark', 'gruvbox']],
+  ['Világos', ['alap', 'npp', 'solarLight', 'latte', 'github', 'paper', 'sand', 'ice', 'sakura', 'contrast']],
+  ['Sötét', ['dark', 'vscode', 'onedark', 'monokai', 'dracula', 'nord', 'tokyo', 'mocha', 'solarDark', 'gruvbox', 'forest', 'ocean', 'graphite', 'hcDark']],
   ['Gépvezérlő hangulat', ['fanuc', 'mazatrol', 'sinumerik', 'heidenhain', 'okuma', 'haas', 'edgecam']],
-  ['Különleges', ['cyberpunk', 'blueprint', 'crtGreen', 'crtAmber', 'night']],
+  ['Retró', ['win31', 'amiga', 'c64', 'dos', 'crtGreen', 'crtAmber']],
+  ['Különleges', ['cyberpunk', 'sunset', 'blueprint', 'night']],
 ];
 
 // az EdgeCAM témában a futó sor sötétkék, szöveg fehér
