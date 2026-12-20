@@ -55,7 +55,9 @@
   <button data-act="toLibL">Bal mentése a könyvtárba</button>
   <button data-act="toLibR">Jobb mentése a könyvtárba</button>
   <hr>
+  <button data-act="renum">N# Mondatszámok újraszámozása / törlése…</button>
   <button data-act="macroL"># Makró táblázat…</button>
+      <button class="ph rare" data-act="renumL" title="Mondatszámok (N) újraszámozása vagy törlése a hivatkozások megtartásával">N#</button>
   <button data-act="subL">O+ Alprogramok (bal / marás)…</button>
   <button data-act="subR">O+ Alprogramok (jobb)…</button>
   <hr>
@@ -64,6 +66,7 @@
   <hr>
   <button data-act="sample">Példa betöltése (kitalált esztergaprogram)</button>
   <button data-act="calc">🧮 Forgácsolási számoló…</button>
+  <button data-act="tools">⏱ Szerszámlista, ciklusidő, beállítólap…</button>
   <button data-act="ref">⌖ Referenciapontok…</button>
   <button data-act="settings">⚙ Beállítások…</button>
   <button data-act="about">ℹ Névjegy</button>
@@ -76,17 +79,18 @@
       <b class="side-tag">BAL</b>
       <span class="fname" id="nameL">—</span>
       <span class="ph-flex"></span>
-      <button class="ph" data-act="newL" title="Új program (vagy alprogram) létrehozása"><svg class="ic"><use href="#i-new"/></svg></button>
+      <button class="ph rare" data-act="newL" title="Új program (vagy alprogram) létrehozása"><svg class="ic"><use href="#i-new"/></svg></button>
       <button class="ph" data-act="openL" title="Megnyitás"><svg class="ic"><use href="#i-open"/></svg></button>
       <button class="ph" data-act="saveL" title="Mentés (felülírás)"><svg class="ic"><use href="#i-save"/></svg></button>
       <button class="ph hist" data-act="undoL" id="undoL" title="Visszavonás (Ctrl+Z)" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
       <button class="ph hist" data-act="redoL" id="redoL" title="Újra (Ctrl+Y)" disabled><svg class="ic"><use href="#i-redo"/></svg></button>
-      <button class="ph" data-act="jumpL" title="Szimuláció ugrása a kurzor sorához"><svg class="ic"><use href="#i-jump"/></svg></button>
-      <button class="ph" data-act="evalL" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
-      <button class="ph" data-act="macroL" title="Makró táblázat (bal)">#</button>
-      <button class="ph" data-act="refreshL" title="Frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása"><svg class="ic"><use href="#i-refresh"/></svg></button>
-      <button class="ph" data-act="subL" title="Alprogramok: hívott programok, keresési mappák, betöltés">O+</button>
-      <button class="ph" data-act="cmpL" title="Összehasonlítás egy másik nyitott programmal"><svg class="ic"><use href="#i-cmp"/></svg></button>
+      <button class="ph rare" data-act="jumpL" title="Szimuláció ugrása a kurzor sorához"><svg class="ic"><use href="#i-jump"/></svg></button>
+      <button class="ph rare" data-act="evalL" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
+      <button class="ph rare" data-act="macroL" title="Makró táblázat (bal)">#</button>
+      <button class="ph rare" data-act="refreshL" title="Frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása"><svg class="ic"><use href="#i-refresh"/></svg></button>
+      <button class="ph rare" data-act="subL" title="Alprogramok: hívott programok, keresési mappák, betöltés">O+</button>
+      <button class="ph rare" data-act="cmpL" title="Összehasonlítás egy másik nyitott programmal"><svg class="ic"><use href="#i-cmp"/></svg></button>
+      <button class="ph more" data-more="L" title="További műveletek">⋯</button>
       <button class="ph close" data-act="closeL" title="Bal program (fül) bezárása"><svg class="ic"><use href="#i-close"/></svg></button>
     </div>
     <div class="tabbar hidden" id="tabsL"></div>
@@ -137,7 +141,7 @@
       <button id="btnNext" title="Következő mondat (F10)">▕▶</button>
       <button id="btnEnd" title="Végére">⏭</button>
       <input id="scrub" type="range" min="0" max="10000" value="0">
-      <span id="timeLbl" class="time">0.0 / 0.0 s</span>
+      <span id="timeLbl" class="time" data-act="tools" title="Szerszámlista és ciklusidő szerszámonként (kattints)">0.0 / 0.0 s</span>
       <label class="chk" title="M0 / M1 programozott és opcionális stop: megáll a lejátszás"><input type="checkbox" id="chkStop"> M0/M1</label>
       <select id="millFrame" class="mill-only" title="Koordináta-rendszer a rajzon">
         <option value="part">Munkadarab</option><option value="prog">Program (G54…)</option><option value="mach">Gép</option>
@@ -156,17 +160,19 @@
       <b class="side-tag">JOBB</b>
       <span class="fname" id="nameR">—</span>
       <span class="ph-flex"></span>
-      <button class="ph" data-act="newR" title="Új program (vagy alprogram) létrehozása"><svg class="ic"><use href="#i-new"/></svg></button>
+      <button class="ph rare" data-act="newR" title="Új program (vagy alprogram) létrehozása"><svg class="ic"><use href="#i-new"/></svg></button>
       <button class="ph" data-act="openR" title="Megnyitás"><svg class="ic"><use href="#i-open"/></svg></button>
       <button class="ph" data-act="saveR" title="Mentés (felülírás)"><svg class="ic"><use href="#i-save"/></svg></button>
       <button class="ph hist" data-act="undoR" id="undoR" title="Visszavonás (Ctrl+Z)" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
       <button class="ph hist" data-act="redoR" id="redoR" title="Újra (Ctrl+Y)" disabled><svg class="ic"><use href="#i-redo"/></svg></button>
-      <button class="ph" data-act="jumpR" title="Szimuláció ugrása a kurzor sorához"><svg class="ic"><use href="#i-jump"/></svg></button>
-      <button class="ph" data-act="evalR" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
-      <button class="ph" data-act="macroR" title="Makró táblázat (jobb)">#</button>
-      <button class="ph" data-act="refreshR" title="Frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása"><svg class="ic"><use href="#i-refresh"/></svg></button>
-      <button class="ph" data-act="subR" title="Alprogramok: hívott programok, keresési mappák, betöltés">O+</button>
-      <button class="ph" data-act="cmpR" title="Összehasonlítás egy másik nyitott programmal"><svg class="ic"><use href="#i-cmp"/></svg></button>
+      <button class="ph rare" data-act="jumpR" title="Szimuláció ugrása a kurzor sorához"><svg class="ic"><use href="#i-jump"/></svg></button>
+      <button class="ph rare" data-act="evalR" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
+      <button class="ph rare" data-act="macroR" title="Makró táblázat (jobb)">#</button>
+      <button class="ph rare" data-act="renumR" title="Mondatszámok (N) újraszámozása vagy törlése a hivatkozások megtartásával">N#</button>
+      <button class="ph rare" data-act="refreshR" title="Frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása"><svg class="ic"><use href="#i-refresh"/></svg></button>
+      <button class="ph rare" data-act="subR" title="Alprogramok: hívott programok, keresési mappák, betöltés">O+</button>
+      <button class="ph rare" data-act="cmpR" title="Összehasonlítás egy másik nyitott programmal"><svg class="ic"><use href="#i-cmp"/></svg></button>
+      <button class="ph more" data-more="R" title="További műveletek">⋯</button>
       <button class="ph close" data-act="closeR" title="Jobb program (fül) bezárása"><svg class="ic"><use href="#i-close"/></svg></button>
     </div>
     <div class="tabbar hidden" id="tabsR"></div>

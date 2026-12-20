@@ -329,3 +329,40 @@ M30
   assert.deepEqual(wb.map(x => x.line), [5], 'a kifúrt Ø104-ben szabad a gyorsjárat, a Ø120 már az anyagban van');
   console.log('OK – opcionális nyersdarab, gyorsjárat az anyagba');
 }
+
+// ---- esztergaciklusok (G70–G76, G90/G92/G94) ----
+{
+  const r = interpret(readFileSync(new URL('./ciklusok.nc', import.meta.url), 'utf8'), {});
+  assert.deepEqual(r.warnings, [], 'a ciklusos példaprogram figyelmeztetés nélkül fut');
+  const by = (l) => r.trace.find(e => e.line === l - 1 && e.segs.length);
+  const g71 = by(7), g70 = by(19), g75 = by(25), g76 = by(30), g74 = by(35);
+  assert.ok(g71.segs.length > 20, 'G71: több fogás');
+  const feeds = g71.segs.filter(s => s.type === 'feed');
+  assert.ok(feeds.filter(s => s.to.z < -3 && s.to.z > -29).every(s => s.to.r >= 15.2 - 1e-6), 'G71: a Ø30-as szakaszon a ráhagyás (U0.4 → 0.2 sugárban) megmarad');
+  assert.ok(feeds.some(s => Math.abs(s.to.r - 15.2) < 1e-6), 'G71: az utolsó fogás a ráhagyásos kontúron');
+  assert.ok(Math.abs(g71.segs.at(-1).to.r - 32) < 1e-9 && Math.abs(g71.segs.at(-1).to.z - 2) < 1e-9, 'G71 a kezdőpontba tér vissza');
+  assert.ok(g70.segs.some(s => Math.abs(s.to.r - 15) < 1e-9 && Math.abs(s.to.z + 30) < 1e-9), 'G70: a Ø30 / Z-30 kontúrpont');
+  assert.ok(Math.min(...g75.segs.map(s => s.to.r)) === 17, 'G75: X34-ig szúr');
+  assert.ok(Math.min(...g74.segs.map(s => s.to.z)) === -20, 'G74: Z-20-ig fúr');
+  const g76deep = Math.min(...g76.segs.map(s => s.to.r));
+  assert.ok(Math.abs(g76deep - 14.08) < 1e-9, 'G76: a menet töve X28.16');
+  assert.equal(g76.segs.length % 4, 0, 'G76: fogásonként 4 mozgás');
+  assert.ok(r.trace.filter(e => e.note && e.note.startsWith('G90')).length === 3, 'G90 modális: 3 fogás');
+  console.log('OK – esztergaciklusok (G70–G76, G90/G94)');
+}
+
+// ---- N újraszámozás, határérték-figyelmeztetések ----
+{
+  const { renumber } = await import('../src/cnc/renumber.js');
+  const t = '%\nO7(PROBA)\nG0X10.Z5.\nG71U2.R0.5\nN5G71P100Q200U0.4F0.2 (P1 Q2)\nN100G0X5.\nG1Z-5.\nN200X10.\nIF[#1EQ1]GOTO200\nG70P100Q200\nM30\n%';
+  const a = renumber(t, { mode: 'all' });
+  assert.ok(a.text.includes('N30G71P40Q60U0.4F0.2 (P1 Q2)'), 'G71 P/Q átírva, a megjegyzés nem');
+  assert.ok(a.text.includes('GOTO60') && a.text.includes('G70P40Q60'), 'GOTO és G70 átírva');
+  assert.ok(a.text.startsWith('%\nO7(PROBA)\nN10'), 'a fejléc nem kap számot');
+  const r = renumber(t, { mode: 'remove' });
+  assert.ok(!r.text.includes('N5') && r.text.includes('N100G0') && r.text.includes('N200X10.'), 'törlésnél a hivatkozott N-ek maradnak');
+  const w = interpret('G0G99X50Z5\nG96S200M3\nG1X0F0.2\nG1Z-5F20\nG98G1X40F0.1\nM30', {}).warnings.map(x => x.msg).join('|');
+  assert.ok(/G96 fordulatkorlát/.test(w) && /F20 mm\/fordulat/.test(w) && /F0\.1 mm\/perc/.test(w), 'G96 korlát, gyanús F');
+  assert.deepEqual(interpret('G0G99X50Z5\nG50S2000\nG96S200M3\nG1X0F0.2\nM30', {}).warnings, [], 'G50 S-sel nincs G96-figyelmeztetés');
+  console.log('OK – N újraszámozás, határérték-figyelmeztetések');
+}

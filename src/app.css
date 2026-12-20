@@ -450,3 +450,29 @@ body[data-theme="win31"] .pane-head :is(.side-tag, .fname) { color: #fff !import
 body[data-theme="win31"] .pane-head .tabsw button { color: #fff; }
 body[data-theme="win31"] .pane-head .tabsw button.on { background: #fff; color: #000080; }
 body[data-theme="win31"] .pane-head .ph { margin: 0; padding: 1px 2px; min-width: 20px; height: 22px; }
+
+/* ---------- Szerszámlista, beállítólap ---------- */
+.tl-table { border-collapse: collapse; width: 100%; margin: 4px 0 10px; font-size: 12px; }
+.tl-table th, .tl-table td { border: 1px solid var(--c-uiBorder); padding: 3px 6px; text-align: left; vertical-align: top; }
+.tl-table th { background: var(--c-uiPanel); position: sticky; top: 0; }
+.tl-table tr[data-t] { cursor: pointer; }
+.tl-table tr[data-t]:hover td { background: var(--c-uiAccent); color: var(--on-accent, #fff); }
+#timeLbl[data-act] { cursor: pointer; text-decoration: underline dotted; }
+#printSheet { display: none; }
+@media print {
+  html, body.printing { height: auto !important; overflow: visible !important; background: #fff !important; zoom: 1 !important; }
+  body.printing > *:not(#printSheet) { display: none !important; }
+  body.printing #printSheet { display: block !important; }
+}
+
+/* ---------- Telefon: egyszerűbb szerkesztőfejléc ---------- */
+.pane-head .ph.more { display: none; font-weight: bold; }
+.phmenu { position: fixed; z-index: 70; min-width: 220px; background: var(--c-uiBg); color: var(--c-uiText); border: 1px solid var(--c-uiBorder); border-radius: 4px; box-shadow: 0 6px 24px rgba(0,0,0,.3); display: flex; flex-direction: column; padding: 4px; }
+.phmenu button { display: flex; align-items: center; gap: 8px; text-align: left; background: none; border: 0; padding: 9px 10px; border-radius: 3px; color: inherit; }
+.phmenu button:hover { background: var(--c-uiAccent); color: var(--on-accent, #fff); }
+.phmenu .ic { width: 16px; height: 16px; flex: none; }
+.phmenu .ph-ic { min-width: 16px; text-align: center; font-weight: bold; }
+@media (max-width: 820px) {
+  .pane-head .ph.rare { display: none; }
+  .pane-head .ph.more { display: inline-flex; }
+}

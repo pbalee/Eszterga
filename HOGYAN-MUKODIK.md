@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.6.13**-as verzióra.
+Érvényes a **0.7.0**-s verzióra.
 
 ---
 
@@ -23,6 +23,7 @@ A CNC-s rész (értelmező, makrószámolás, kinematika, ciklusok, rajzolás) t
         │
         ▼
  3. Virtuális vezérlő .......... interp.js    (eszterga)
+                                 lathecycles.js  esztergaciklusok (G70–G76, G90/G92/G94)
                                  mill.js      (maró, esztergamaró)
         │   modális állapot, változók, ugrások, alprogramok, ciklusok
         ▼
@@ -30,7 +31,8 @@ A CNC-s rész (értelmező, makrószámolás, kinematika, ciklusok, rajzolás) t
         │
         ▼
  5. Idővonal ................... timeline.js  két csatorna, szinkronkódok
-                                 stock.js     gyorsjárat a nyersdarabba (opcionális)
+                                 stock.js     nyersdarab: anyagleválasztás, gyorsjárat az anyagba
+                                 checks.js    határértékek (G96 korlát, gyanús F, ref. pont)
         │
         ▼
  6. Rajzolás ................... simview.js (2D), millview.js (3D)
@@ -100,16 +102,26 @@ Minden mozgó mondatból egy vagy több **szakasz** lesz:
 - ívnél a középpont, a sugár és a szög (az `R` vagy az `I J K` alapján, a munkasíkban);
 - **idő** = út / előtolás. `G95`-nél az előtolás mm/ford × fordulat; `G96`-nál a fordulat az **aktuális átmérőn** számolva (n = Vc·1000 / (π·D)), a `G50` / `G92 S` korláttal; a gyorsjárat és a szerszámcsere ideje a gép beállításaiból.
 
-### Esztergaciklusok (esztergamarón)
+### Esztergaciklusok (`src/cnc/lathecycles.js`)
 
-A `G71 / G271` (hossz-nagyolás) és `G72 / G272` (homlok-nagyolás) ciklusoknál a program:
+A ciklusok pályáját egy közös modul számolja; az esztergán (`interp.js`) és az esztergamarón (`mill.js`) ugyanazt használják. A modul csak geometriát ad vissza („gyorsjárat ide, előtolás oda”), az időt és a rajzot az értelmező számolja belőle.
 
-1. kiolvassa a P…Q mondatok kontúrját (egyenesek, ívek),
+A `G71` (hossz-nagyolás) és `G72` (homlok-nagyolás) ciklusoknál a program:
+
+1. kiolvassa a P…Q mondatok kontúrját (egyenesek, ívek pontokra bontva),
 2. hozzáadja a ráhagyást (U, W),
-3. kiszámolja a fogásokat a megadott mélységgel (U vagy W): a kezdőpontból gyorsjárattal a fogásra, előtolással a kontúrig, 45°-os visszahúzás (R), majd gyorsjárattal vissza a kezdő Z-be (homloknál X-be),
-4. végül a ráhagyással végigmegy a kontúron.
+3. kiszámolja a fogásokat a megadott mélységgel: minden szinten megkeresi, hol van még anyag a kontúr és a kezdőpont között (zsebben több szakasz is lehet), a kezdőpontból gyorsjárattal a fogásra, előtolással a kontúrig, 45°-os visszahúzás (R), majd gyorsjárattal vissza,
+4. végül a ráhagyással végigmegy a kontúron, és visszaáll a kezdőpontba.
 
-A `G70 / G270` simítás a P…Q kontúrt járja végig. A `G33` menetvágás egyenes, a fordulathoz kötött előtolással.
+A ciklus után a végrehajtás a Q mondat utáni sorral folytatódik (a kontúr mondatai nem futnak le még egyszer).
+
+- `G73`: a kontúr többször, az első fogásnál a teljes eltolással (U, W az első mondatban), fogásonként egyre közelebb, végül a ráhagyással.
+- `G70`: a P…Q kontúr úgy, ahogy programozva van (az ottani F-ekkel), majd vissza a kezdőpontba.
+- `G74` / `G75`: csipegetés Z-ben (homlok, fúrás) illetve X-ben (beszúrás), minden fogás után R visszahúzással, a másik tengely mentén eltolva. A P és Q tizedespont nélkül mikron.
+- `G76`: menetvágás; az n-edik fogás mélysége Δd·√n (legalább a megadott legkisebb fogás), a menetmélységig, utána a simító fogások. A fogásokon az előtolás = menetemelkedés fordulatonként.
+- `G90` / `G94` / `G92`: egyfogásos, modális ciklusok – a következő csak X-et (vagy Z-t) tartalmazó mondat ugyanazt a ciklust ismétli más méretre, amíg G0/G1/G2/G3 nem jön.
+
+A `G33` menetvágás (esztergamarón) egyenes, a fordulathoz kötött előtolással.
 
 ### Esztergamaró: tengelyek és forgatások
 
@@ -127,7 +139,9 @@ A pozíciót **gépkoordinátában** követi, a nullpontok (`G54…`, `G54.1 P�
 
 ## 4. Figyelmeztetések
 
-Ami nem egyértelmű vagy nem szimulált, azt a program **nem hagyja szó nélkül**: a kódban pirossal / sárgán aláhúzza, és a „⚠ figyelmeztetés” listába teszi. Például: érték nélkül olvasott változó, hiányzó alprogram, R-rel megadott ív, ami nem jön ki, nem szimulált ciklus (G74–G76, G83–G89), eltérő nullpont a két oldal között, szinkronkód pár nélkül.
+Ami nem egyértelmű vagy nem szimulált, azt a program **nem hagyja szó nélkül**: a kódban pirossal / sárgán aláhúzza, és a „⚠ figyelmeztetés” listába teszi. Például: érték nélkül olvasott változó, hiányzó alprogram, R-rel megadott ív, ami nem jön ki, nem szimulált ciklus (pl. G83–G89 fúróciklusok), eltérő nullpont a két oldal között, szinkronkód pár nélkül.
+
+**Határértékek** (`src/cnc/checks.js`): a lefutott pályán a program megnézi, hogy G96 alatt van-e fordulatkorlát (G50 S) – ha nincs, és a szerszám kis átmérőre megy, kiszámolja, mekkora lenne ott a fordulat; hogy az előtolás illik-e a módhoz (fordulatonként 2 mm fölött, percenként 5 mm alatt gyanús); és hogy esztergán a szerszám nem megy-e a G28 referenciaponton túlra (ott a gép mozgástartományának a vége).
 
 **Gyorsjárat a nyersdarabba** (`src/cnc/stock.js`, csak esztergán, csak ha a gépnél be van kapcsolva a nyersdarab): a darab keresztmetszetét a program egy finom rácsra bontja (sugár × Z). A két revolver mondatait az idővonal szerinti sorrendben veszi; minden előtolásos pont a szerszám szabad oldala felé – Z+ irányban, sugárirányban pedig arra, amerre a sorban kevesebb anyag maradt (külső esztergálásnál kifelé, furatnál befelé) – leválasztja az anyagot. Ha egy G0 szakasz ezután még anyagos cellán halad át, az hiba. A modell szándékosan bőkezű: inkább maradjon el egy figyelmeztetés, mint hogy fölöslegesen riasszon.
 
@@ -141,16 +155,19 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 
 - **Eszterga (2D)**: vízszintes nézetben (egy revolver) Z jobbra, X felfelé; függőlegesben a bal revolver a bal oldalon (tükrözve), a jobb a jobbon, Z felfelé. Egyetlen leképezés (`P(oldal, r, z)`) és annak megfordítása (`toWorld`) dönti el, hol jelenik meg egy pont – a mérés, a kijelölés és a nagyítás is ezen megy át. Az ívek pontokra bontva, a vonalstílus a mozgás típusa szerint (G0 piros szaggatott, G1 zöld, G28/G53 szürke pontozott).
 - **Marás, esztergamarás (3D)**: a pontokat néhány **forgatási képlet** (balra-jobbra fordítás, döntés, 90°-os elforgatás) a képernyő síkjára vetíti – ennyi az egész „3D-motor”. A nézetgombok csak ezeket a szögeket állítják be. A szerszám teste a szerszámtábla szerinti átmérővel, hosszal és csúcs alakkal rajzolódik: a test körgyűrűinek vetületét a program egy burkoló sokszöggel köti össze.
-- A böngészőmotor beépített 2D rajzolóját (canvas) használja: nincs grafikus kártyás 3D-motor, és a rajz nem mutat anyagleválasztást (a nyersdarab-ellenőrzés csak a háttérben számol) – ezért gyors és ezért kicsi.
+- **Anyag (eszterga, ha be van kapcsolva a nyersdarab)**: a nyersdarab keresztmetszete egy finom rács; minden cellához feljegyzi, mikor választotta le a szerszám. Rajzoláskor csak összehasonlítja a cellák idejét a lejátszás idejével, és soronként összevont téglalapokkal festi meg, ami még megvan – ezért a lejátszás közben is gyors.
+- A böngészőmotor beépített 2D rajzolóját (canvas) használja: nincs grafikus kártyás 3D-motor – ezért gyors és ezért kicsi.
 
 ## 7. A felület többi része
 
 - **Szerkesztő**: a [CodeMirror 6](https://codemirror.net) szövegszerkesztőre épül (sorszámok, keresés, visszavonás). A G/M kódok színezése, a szinkron- és hibasorok jelölése, a futó sor kiemelése saját kiegészítés.
 - **Makró táblázat, szerszámtábla, fx ablak, összehasonlítás**: saját kód. Az összehasonlítás a „leghosszabb közös részsorozat” (LCS) módszerrel párosítja a sorokat, mint a `diff` programok.
+- **Szerszámlista és beállítólap** (`src/ui/toollist.js`): a lefutott pályát szerszámonként (egymás utáni, azonos T-jű mondatok) összesíti az idővonal idejeivel. A beállítólap egy egyszerű HTML lap; nyomtatáskor a program minden mást elrejt (nyomtatási stíluslap), a szimuláció képét a rajzvászonból veszi.
+- **Mondatszámok** (`src/cnc/renumber.js`): soronként cseréli az N-t, és egy régi→új táblázattal átírja a hivatkozásokat (GOTO, G70–G73 P/Q, M99 P) – a zárójeles megjegyzésekhez nem nyúl.
 - **Fájlkezelés** (`src/platform/`): ugyanaz a program három „platform-réteggel” fut:
   - **Windows**: [Tauri](https://tauri.app) – egy kis Rust program, ami a Windows beépített böngészőmotorjában (WebView2) jeleníti meg a felületet, és a fájlokat közvetlenül olvassa és írja (bájthűen, ISO-8859-1 kódolással);
   - **Linux**: [Electron](https://www.electronjs.org) – a fájlokat közvetlenül olvassa és írja (bájthűen, ISO-8859-1 kódolással, hogy az ékezetes megjegyzések ne sérüljenek);
-  - **Android**: [Capacitor](https://capacitorjs.com) + egy saját Java bővítmény (`CncFsPlugin.java`), ami az Android tárhely-hozzáférési rendszerén (SAF) keresztül éri el a memóriakártyát és a pendrive-ot. Egy tallózott fájl mappáját a program úgy találja meg, hogy a fájl azonosítóját (pl. `primary:[Eszt]/2055/BAL/O0001`) egy korábban engedélyezett felsőbb mappához viszonyítja;
+  - **Android**: [Capacitor](https://capacitorjs.com) + egy saját Java bővítmény (`CncFsPlugin.java`), ami az Android tárhely-hozzáférési rendszerén (SAF) keresztül éri el a memóriakártyát és a pendrive-ot. Egy tallózott fájl mappáját a program úgy találja meg, hogy a fájl azonosítóját (pl. `primary:CNC/PELDA/BAL/O0001`) egy korábban engedélyezett felsőbb mappához viszonyítja;
   - **böngésző**: a tesztekhez.
 
 ## Miért ilyen kicsi?
@@ -176,8 +193,8 @@ A program maga szöveg és matematika: a lefordított kód kb. **570 KB**.
 
 ## Ellenőrzés
 
-A `test/run.mjs` önellenőrzés minden fordítás előtt lefut, és ismert eredményekhez méri a szimulációt: szinkronidők, ívközéppontok, makróciklusok, osztókör, `#3000` riasztás, G96 fordulat és idő, polár hatlap, C osztás, B tengely, G68 forgatás, G71/G72 nagyolás (gyorsjárat soha nem megy az anyagba), ellenorsó, két csatorna szinkronja. Ha bármelyik eltér, a GitHub nem készít új letöltést.
+A `test/run.mjs` önellenőrzés minden fordítás előtt lefut, és ismert eredményekhez méri a szimulációt: szinkronidők, ívközéppontok, makróciklusok, osztókör, `#3000` riasztás, G96 fordulat és idő, polár hatlap, C osztás, B tengely, G68 forgatás, G71/G72 nagyolás (gyorsjárat soha nem megy az anyagba), esztergaciklusok (G70–G76, G90/G94), nyersdarab-ellenőrzés, N-újraszámozás, határérték-figyelmeztetések, ellenorsó, két csatorna szinkronja. Ha bármelyik eltér, a GitHub nem készít új letöltést.
 
 ## Korlátok
 
-A szimuláció a **dokumentált** Fanuc / Mazak EIA szabályokat és a valós programokon szerzett tapasztalatot követi, nem a gyári vezérlőszoftvert. Gépi paraméterektől függő apróságokban (pl. egyes ciklusok pontos útja, alapértelmezett módok) eltérhet a valódi géptől. Anyagleválasztást és ütközésvizsgálatot nem végez. A nem szimulált funkciók listája a [README Korlátok](README.md#korlátok) részében.
+A szimuláció a **dokumentált** Fanuc / Mazak EIA szabályokat és a valós programokon szerzett tapasztalatot követi, nem a gyári vezérlőszoftvert. Gépi paraméterektől függő apróságokban (pl. egyes ciklusok pontos útja, alapértelmezett módok) eltérhet a valódi géptől. Az anyagleválasztás egyszerűsített (a szerszám alakja nélkül), ütközést csak a gyorsjárat és a nyersdarab között vizsgál. A nem szimulált funkciók listája a [README Korlátok](README.md#korlátok) részében.

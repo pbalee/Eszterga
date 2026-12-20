@@ -510,15 +510,35 @@ export class SimView {
     lines.forEach((l, i) => ctx.fillText(l, bx + padX, by + 4 + lh * (i + 0.8)));
     ctx.restore();
   }
-  // opcionális nyersdarab: halvány, szaggatott keresztmetszet (oldalanként a megjelenített fél)
+  // opcionális nyersdarab: a még meglévő anyag az aktuális időpontban (satírozott), a nyers körvonal szaggatottan
   drawStock(C) {
     const st = stockOf(this.app.machine()); if (!st) return;
+    const sim = this.app.stockSim && this.app.stockSim.st.R === st.R && this.app.stockSim.st.z1 === st.z1 && this.app.stockSim.st.z0 === st.z0 ? this.app.stockSim : null;
+    const T = this.app.time;
     const ctx = this.ctx; ctx.save();
-    ctx.strokeStyle = C.simText || '#fff'; ctx.fillStyle = C.simText || '#fff'; ctx.lineWidth = 1;
+    const col = C.simText || '#fff';
     for (const s of this.sides) {
+      if (sim) {
+        ctx.fillStyle = col; ctx.globalAlpha = 0.2;
+        const { nr, nz, hr, hz, T: RT } = sim;
+        ctx.beginPath();
+        for (let j = 0; j < nz; j++) {
+          let i = 0;
+          while (i < nr) {
+            while (i < nr && RT[j * nr + i] <= T) i++;
+            if (i >= nr) break;
+            const i0 = i; while (i < nr && RT[j * nr + i] > T) i++;
+            const a = this.P(s, st.Ri + i0 * hr, st.z0 + j * hz), b = this.P(s, st.Ri + i * hr, st.z0 + (j + 1) * hz);
+            const x = Math.floor(Math.min(a[0], b[0])), y = Math.floor(Math.min(a[1], b[1]));
+            ctx.rect(x, y, Math.ceil(Math.max(a[0], b[0])) - x, Math.ceil(Math.max(a[1], b[1])) - y);
+          }
+        }
+        ctx.fill();
+      }
       const q = [this.P(s, st.Ri, st.z0), this.P(s, st.R, st.z0), this.P(s, st.R, st.z1), this.P(s, st.Ri, st.z1)];
       ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
-      ctx.globalAlpha = 0.07; ctx.fill(); ctx.globalAlpha = 0.4; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+      if (!sim) { ctx.globalAlpha = 0.07; ctx.fillStyle = col; ctx.fill(); }
+      ctx.globalAlpha = 0.4; ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.restore();
   }
