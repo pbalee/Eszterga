@@ -1,7 +1,9 @@
 // Fanuc jellegű esztergaprogram értelmező (G kódrendszer A)
 // Koordináták belül: r = sugár (X/2), z. A kijelzés mindig átmérőben.
 import { parseProgram } from './parse.js';
+import { contourOf, roughCycle, patternCycle, finishCycle, peckCycle, threadCycle, simpleCycle, microns } from './lathecycles.js';
 import { evalExpr, exprToString } from './expr.js';
+import { limitWarnings } from './checks.js';
 
 export const DEFAULTS = {
   rapid: 20000,          // gyorsjárat mm/perc
@@ -83,7 +85,7 @@ export function interpret(text, opts = {}) {
   const st = {
     pos: ref ? { ...ref } : null,
     motion: 0, feedMode: 99, spMode: 97, F: 0, S: 0, maxRpm: 0, rpm: 0,
-    tool: null, toolName: null, op: null, wcs: 54, inc: false, spindle: false, coolant: false,
+    tool: null, toolName: null, op: null, wcs: 54, inc: false, spindle: false, coolant: false, fixed: null,
   };
 
   // Hívási verem: {lines, pc, prog, repeat, startPc}
@@ -219,6 +221,97 @@ export function interpret(text, opts = {}) {
     st.pos = { ...to };
   };
 
+  // ---------- esztergaciklusok ----------
+  const findN = (n) => { for (let k = pc; k < lines.length; k++) if (lines[k].n === n) return k; for (let k = 0; k < pc; k++) if (lines[k].n === n) return k; return -1; };
+  const cycSt = {};
+  const execMoves = (e, mv, lead) => {
+    const F0 = st.F, FM = st.feedMode;
+    for (const m of mv) {
+      if (m.t === 'rapid') addLine(e, { r: m.r, z: m.z }, SEG_RAPID);
+      else if (m.t === 'thread') { st.feedMode = 99; st.F = lead || F0; addLine(e, { r: m.r, z: m.z }, SEG_FEED); st.feedMode = FM; st.F = F0; }
+      else { if (m.f != null) st.F = m.f; addLine(e, { r: m.r, z: m.z }, SEG_FEED); }
+    }
+  };
+  const tgtOf = (w, A, prev) => ({
+    r: w.X != null ? w.X / 2 : w.U != null ? A.r + w.U / 2 : prev ? prev.r : A.r,
+    z: w.Z != null ? w.Z : w.W != null ? A.z + w.W : prev ? prev.z : A.z,
+  });
+  const pq = (w, p, g) => {
+    const iP = findN(Math.round(w.P)), iQ = findN(Math.round(w.Q));
+    if (iP < 0 || iQ < 0) { warn(p.line, `G${g}: N${Math.round(w.P)} / N${Math.round(w.Q)} nem található`, 'error'); return null; }
+    return { iP, iQ, prof: contourOf(lines, iP, iQ, st.pos, ev, { arcFlip: o.arcFlip, motion: 0 }) };
+  };
+  // igaz, ha a mondatot ciklusként kezelte (ilyenkor nincs külön tengelymozgás)
+  const runCycle = (g, w, p, e) => {
+    const has = (...a) => a.some(k => w[k] != null);
+    const A = st.pos;
+    if (g === 90 || g === 92 || g === 94) {
+      if (!has('X', 'Z', 'U', 'W')) {
+        if (g === 92 && w.S != null) st.maxRpm = w.S;
+        return false;                                   // G90 = abszolút mód, G92 S = fordulatkorlát
+      }
+      if (g === 92 && w.F == null && !(st.fixed && st.fixed.g === 92)) { warn(p.line, 'G92 X/Z F nélkül: koordináta-beállítás, nem szimulált', 'warn'); return true; }
+      if (!A) return false;
+      const prev = st.fixed && st.fixed.g === g ? st.fixed : null;
+      const tgt = tgtOf(w, A, prev);
+      const Rr = w.R ?? (prev ? prev.R : 0);
+      const lead = g === 92 ? (w.F ?? (prev ? prev.lead : st.F)) : null;
+      st.fixed = { g, r: tgt.r, z: tgt.z, R: Rr, lead };
+      execMoves(e, simpleCycle(g, A, tgt, Rr), lead);
+      e.note = e.note || (g === 90 ? 'G90 hossz-esztergáló ciklus' : g === 94 ? 'G94 homlokciklus' : `G92 menetvágás (emelkedés ${lead})`);
+      return true;
+    }
+    if (!A) { warn(p.line, `G${g}: nincs kiinduló pont`, 'warn'); return true; }
+    if (g === 71 || g === 72) {
+      if (w.P == null || w.Q == null) { cycSt[g] = { d: (g === 71 ? w.U : w.W ?? w.U) ?? cycSt[g]?.d ?? 1, e: w.R ?? cycSt[g]?.e ?? 0.5 }; return true; }
+      const c = pq(w, p, g); if (!c) return true;
+      const cs = cycSt[g] || { d: w.D != null ? microns(w.D) : 1, e: 0.5 };
+      execMoves(e, roughCycle(c.prof, A, { face: g === 72, d: cs.d, e: cs.e, u: (w.U ?? 0) / 2, w: w.W ?? 0 }));
+      e.note = e.note || `G${g} ${g === 71 ? 'hossz' : 'homlok'}nagyoló ciklus (fogás ${cs.d} mm)`;
+      if (c.iP === pc) pc = c.iQ + 1;
+      return true;
+    }
+    if (g === 73) {
+      if (w.P == null || w.Q == null) { cycSt[73] = { i: w.U ?? 0, k: w.W ?? 0, n: w.R ?? 1 }; return true; }
+      const c = pq(w, p, g); if (!c) return true;
+      const cs = cycSt[73] || { i: 0, k: 0, n: 1 };
+      execMoves(e, patternCycle(c.prof, A, { ...cs, u: (w.U ?? 0) / 2, w: w.W ?? 0 }));
+      e.note = e.note || `G73 alakmásoló ciklus (${Math.round(cs.n)} fogás)`;
+      if (c.iP === pc) pc = c.iQ + 1;
+      return true;
+    }
+    if (g === 70) {
+      if (w.P == null || w.Q == null) { warn(p.line, 'G70 P/Q nélkül', 'warn'); return true; }
+      const c = pq(w, p, g); if (!c) return true;
+      execMoves(e, finishCycle(c.prof, A));
+      e.note = e.note || 'G70 simító ciklus';
+      return true;
+    }
+    if (g === 74 || g === 75) {
+      if (!has('X', 'Z', 'U', 'W')) { cycSt[g] = { e: w.R ?? 0.5 }; return true; }
+      const tgt = tgtOf(w, A);
+      const P = microns(w.P), Q = microns(w.Q);
+      const ee = cycSt[g] ? cycSt[g].e : 0.5;
+      execMoves(e, g === 74 ? peckCycle(A, tgt, { axis: 'z', peck: Q, step: P, e: ee }) : peckCycle(A, tgt, { axis: 'r', peck: P, step: Q, e: ee }));
+      e.note = e.note || (g === 74 ? 'G74 homlok-csipegető ciklus' : 'G75 beszúró ciklus');
+      return true;
+    }
+    if (g === 76) {
+      if (!has('X', 'Z', 'U', 'W')) {
+        const P = Math.round(w.P ?? 0);
+        cycSt[76] = { m: Math.max(1, Math.floor(P / 10000)), dMin: microns(w.Q) ?? 0, fin: w.R ?? 0 };
+        return true;
+      }
+      const cs = cycSt[76] || { m: 1, dMin: 0, fin: 0 };
+      const tgt = tgtOf(w, A);
+      const lead = w.F ?? st.F;
+      execMoves(e, threadCycle(A, { root: tgt.r, zEnd: tgt.z, i: w.R ?? 0, k: microns(w.P) ?? 0, dFirst: microns(w.Q) ?? 0, dMin: cs.dMin, fin: cs.fin, m: cs.m }), lead);
+      e.note = e.note || `G76 menetvágó ciklus (emelkedés ${lead})`;
+      return true;
+    }
+    return false;
+  };
+
   while (!ended) {
     if (pc >= lines.length) {
       if (callStack.length) { const f = callStack.pop(); ({ lines, pc, prog } = f); vars.localStack.length > f.localDepth && (vars.localStack.length = f.localDepth); continue; }
@@ -310,7 +403,7 @@ export function interpret(text, opts = {}) {
     const entry = pushEntry(p, { kind: 'block', gcodes: gs, mcodes: ms, wv: { ...w } });
 
     // Modális G kódok
-    let g28 = false, g53 = false, g4 = false, g50 = false, g65 = false, g30 = false, g10 = false;
+    let g28 = false, g53 = false, g4 = false, g50 = false, g65 = false, g30 = false, g10 = false, cyc = null;
     for (const g of gs) {
       const gi = Math.round(g * 10) / 10;
       switch (gi) {
@@ -329,9 +422,7 @@ export function interpret(text, opts = {}) {
         case 54: case 55: case 56: case 57: case 58: case 59: st.wcs = gi; break;
         case 18: case 17: case 19: case 40: case 41: case 42: case 80: case 21: case 20: case 69: case 68: case 113: case 112: break;
         case 70: case 71: case 72: case 73: case 74: case 75: case 76: case 90: case 92: case 94:
-          warn(p.line, `G${gi} ciklus még nem szimulált – a pálya itt hiányos lehet`, 'warn');
-          entry.warn = `G${gi} ciklus nem szimulált`;
-          break;
+          cyc = gi; break;
         default: break;
       }
     }
@@ -384,7 +475,12 @@ export function interpret(text, opts = {}) {
 
     // Mozgások
     const hasAxis = ['X', 'Z', 'U', 'W'].some(a => w[a] != null);
-    if (g4) {
+    // esztergaciklusok (G70–G76, G90/G92/G94); a G90/G92/G94 modális: a következő X/Z-s mondat is ciklus
+    if (gs.some(g => [0, 1, 2, 3].includes(Math.round(g * 10) / 10))) st.fixed = null;
+    if (cyc == null && st.fixed && hasAxis && !g28 && !g30 && !g53 && !g50 && !g10 && !g65 && !g4) cyc = st.fixed.g;
+    const cycDone = cyc != null && runCycle(cyc, w, p, entry);
+    if (cycDone) { /* a ciklus mozgásai már a bejegyzésben */ }
+    else if (g4) {
       const t = w.P != null ? w.P / 1000 : (w.X ?? w.U ?? 0);
       entry.dwell = t; entry.dur += t;
     } else if (g28 || g30) {
@@ -418,7 +514,7 @@ export function interpret(text, opts = {}) {
         lines = sub.lines; pc = sub.pc; prog = sub.prog;
         continue;
       }
-    } else if (hasAxis && !g50 && !g10) {
+    } else if (hasAxis && !g50 && !g10 && cyc == null) {
       if (!st.pos) {
         // nincs kiinduló pont: az első pozíció a kezdet
         const tgt = { r: (w.X ?? 0) / 2, z: w.Z ?? 0 };
@@ -480,6 +576,9 @@ export function interpret(text, opts = {}) {
       }
     }
   }
+
+  // határérték-figyelmeztetések (G96 korlát nélkül, gyanús F, referenciaponton túl)
+  for (const x of limitWarnings(trace, { lathe: true, ref })) warn(x.line, x.msg, x.kind);
 
   // Összesítés
   let t = 0;

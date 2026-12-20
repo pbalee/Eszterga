@@ -14,7 +14,9 @@ import { SAMPLES } from './samples.gen.js';
 import { diffLines, inlineDiff } from './ui/diff.js';
 import { CompareView } from './ui/cmpview.js';
 import { evalExpr, exprToString, subExprs } from './cnc/expr.js';
-import { stockOf, checkRapidsMulti, rapidWarnings } from './cnc/stock.js';
+import { stockOf, simulateStock, rapidWarnings } from './cnc/stock.js';
+import { openToolList } from './ui/toollist.js';
+import { renumber } from './cnc/renumber.js';
 
 const SESSION_KEY = 'cnc-editor-session';
 let UID = 1;
@@ -26,7 +28,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.6.13';
+const VERSION = '0.7.0';
 
 class App {
   constructor() {
@@ -369,6 +371,25 @@ class App {
     document.addEventListener('pointerdown', e => { if (!$('#mCombo').contains(e.target)) $('#machineList').classList.add('hidden'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#machineList').classList.add('hidden'); });
     document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { menu.classList.add('hidden'); this.action(b.dataset.act); }));
+    // telefonon a ritkább fejléc-gombok egy „⋯” menüben
+    document.querySelectorAll('.pane-head .ph.more').forEach(b => b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      document.querySelectorAll('.phmenu').forEach(x => x.remove());
+      const pm = document.createElement('div'); pm.className = 'phmenu';
+      for (const r of b.parentElement.querySelectorAll('.ph.rare')) {
+        const it = document.createElement('button'); it.type = 'button';
+        const icon = r.querySelector('svg') ? r.innerHTML : `<span class="ph-ic">${r.textContent}</span>`;
+        it.innerHTML = icon + '<span>' + (r.title || '').split(/[:(]/)[0].trim() + '</span>';
+        it.onclick = () => { pm.remove(); r.click(); };
+        pm.appendChild(it);
+      }
+      document.body.appendChild(pm);
+      const rc = b.getBoundingClientRect();
+      pm.style.top = Math.min(rc.bottom + 2, window.innerHeight - pm.offsetHeight - 4) + 'px';
+      pm.style.left = Math.max(4, Math.min(rc.right - pm.offsetWidth, window.innerWidth - pm.offsetWidth - 4)) + 'px';
+      const off = (e2) => { if (!pm.contains(e2.target)) { pm.remove(); document.removeEventListener('pointerdown', off, true); } };
+      setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
+    }));
     $('#btnOpenL').onclick = () => this.action('openL');
     $('#btnOpenR').onclick = () => this.action('openR');
     $('#btnLib').onclick = () => this.action('lib');
@@ -442,6 +463,30 @@ class App {
       else if (e.key === 'Escape') { if (this.mode !== 'info') this.setMode('info'); this.allViews().forEach(v => v.clearOverlays()); this.selection = { L: null, R: null }; SIDES.forEach(s => this.docs[s].editor.setPickLine(null, false)); this.renderViews(); }
     });
   }
+  // N mondatszámok újraszámozása / törlése (visszavonható, Ctrl+Z)
+  renumberDialog(side) {
+    const d = this.docs[side]; if (!d || !d.editor) return;
+    const two = this.activeSides().length === 2;
+    const dlg = this.dialog({
+      title: 'N mondatszámok',
+      body: `${two ? `<label class="row">Program <select name="rSide"><option value="L"${side === 'L' ? ' selected' : ''}>Bal</option><option value="R"${side === 'R' ? ' selected' : ''}>Jobb</option></select></label>` : ''}
+        <label class="row">Művelet <select name="rMode"><option value="all">Újraszámozás – minden mondat</option><option value="existing">Újraszámozás – csak ahol már van N</option><option value="remove">N-ek törlése</option></select></label>
+        <label class="row">Kezdő szám <input type="number" name="rStart" value="10" min="0"></label>
+        <label class="row">Lépés <input type="number" name="rStep" value="10" min="1"></label>
+        <p class="hint">A hivatkozások (GOTO, G70–G73 P/Q, M99 P) együtt változnak; törlésnél a hivatkozott N-ek megmaradnak. A program fejléce (O…), a megjegyzések és a % sorok nem kapnak számot. Visszavonható: Ctrl+Z.</p>`,
+      buttons: [['Mégse', null], ['Végrehajtás', 'ok', true]],
+      onClose: (v, f) => {
+        if (v !== 'ok') return;
+        const E = f.elements; const s = two ? E.rSide.value : side; const dd = this.docs[s];
+        const r = renumber(dd.editor.getText(), { mode: E.rMode.value, start: Math.max(0, parseInt(E.rStart.value, 10) || 10), step: Math.max(1, parseInt(E.rStep.value, 10) || 10) });
+        if (!r.changed) { this.status('Nincs változás.'); return; }
+        const v2 = dd.editor.view; v2.dispatch({ changes: { from: 0, to: v2.state.doc.length, insert: r.text } });
+        this.onEdit(s);
+        this.status(`${r.changed} mondat módosítva.` + (r.missing.length ? ` Figyelem: nem létező N-re mutató hivatkozás: ${r.missing.join(', ')}` : ''));
+      },
+    });
+    return dlg;
+  }
   focusSide() {
     const a = document.activeElement;
     if (a && $('#paneR').contains(a)) return 'R';
@@ -507,6 +552,9 @@ class App {
       if (a === 'ref') return this.openRefDialog();
       if (a === 'sample') return this.loadSample();
       if (a === 'calc') return openCutCalc(this);
+      if (a === 'tools') return openToolList(this);
+      if (a === 'renumL' || a === 'renumR') return this.renumberDialog(side);
+      if (a === 'renum') return this.renumberDialog(this.focusSide());
       if (a === 'about') return this.about();
       if (a === 'fontDown') return this.setFontSize(-1);
       if (a === 'fontUp') return this.setFontSize(+1);
@@ -828,9 +876,11 @@ class App {
       const d = this.docs[s]; d.stockWarn = [];
       if (d.res) for (const e of d.res.trace) for (const sg of e.segs) if (sg.crash) delete sg.crash;
     }
+    this.stockSim = null;
     if (stk && this.timeline) {
       const chs = sides.filter(s => this.docs[s].res && this.timeline.ch[s]).map(s => ({ side: s, trace: this.docs[s].res.trace, t0: this.timeline.ch[s].t0 }));
-      const hits = checkRapidsMulti(chs, stk);
+      this.stockSim = simulateStock(chs, stk);
+      const hits = this.stockSim ? this.stockSim.hits : [];
       for (const h of hits) h.e.segs[h.seg].crash = true;
       for (const s of sides) this.docs[s].stockWarn = rapidWarnings(hits.filter(h => h.side === s));
     }

@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.6.13** · Készítő: **pbalee**
+Jelenlegi verzió: **0.7.0** · Készítő: **pbalee**
 
 ---
 
@@ -20,7 +20,7 @@ Jelenlegi verzió: **0.6.13** · Készítő: **pbalee**
 - [Telepítés és futtatás](#telepítés-és-futtatás) – [Windows](#windows) · [Arch Linux](#arch-linux) · [Android](#android)
 - [Első lépések](#első-lépések)
 - [A felület](#a-felület)
-- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Alprogramok](#alprogramok) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
+- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Szerszámlista, beállítólap](#szerszámlista-ciklusidő-beállítólap) · [Mondatszámok](#mondatszámok-n) · [Alprogramok](#alprogramok) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
 - [Gépek és beállítások](#gépek-és-beállítások)
 - [Adatmappa](#adatmappa)
 - [Billentyűk és mozdulatok](#billentyűk-és-mozdulatok)
@@ -143,7 +143,7 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 └──────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-A fejléc alatt apró betűvel látszik, **melyik mappában van** a szerkesztőben látható program (pl. `📁 Belső tár/CNC/2055/BAL/O0001`; hosszú útvonalnál az eleje rövidül). Androidon a tárhely neve olvasható alakban jelenik meg (*Belső tár*, *SD / USB*, *Letöltések*).
+A fejléc alatt apró betűvel látszik, **melyik mappában van** a szerkesztőben látható program (pl. `📁 Belső tár/CNC/PELDA/BAL/O0001`; hosszú útvonalnál az eleje rövidül). Androidon a tárhely neve olvasható alakban jelenik meg (*Belső tár*, *SD / USB*, *Letöltések*).
 
 Kódpanel fejléc gombjai:
 
@@ -158,12 +158,13 @@ Kódpanel fejléc gombjai:
 | # | makró táblázat |
 | ⟳ | **frissítés**: az alprogramok újraolvasása a lemezről (a kézzel betöltötteké is), a makrók és a szimuláció újraszámolása – ha valami nem frissült magától (a makró táblázatban is van ⟳ Frissítés gomb) |
 | O+ | alprogramok panel (hívott alprogramok, keresési mappák, betöltés) |
+| N# | mondatszámok (N) újraszámozása vagy törlése – lásd [Mondatszámok](#mondatszámok-n) |
 | ⇄ | összehasonlítás egy másik nyitott programmal |
 | ✕ | a fül bezárása |
 
 Marón és esztergamarón egy kódpanel van (a felső fej és az alsó revolver programja egy fájlban, G109 L1 / L2), a szimuláció 3D nézet. Jobb alul a **Nézet** panel gyorsgombjai: **Eszterga** (esztergarajz: Z vízszintesen jobbra, X felfelé – bármelyik gépen), **Felül, Alul, Elöl, Hátul, Bal, Jobb**, négy **izometrikus** nézet (↗ ↖ ↘ ↙), és **⟲ / ⟳**: a nézet elforgatása 90°-kal a képernyő síkjában. Vízszintes esztergamarón a Jobb / Bal gomb **Homlok** / **Tokmány** felirattal. A „Nézet ▾” gombbal a panel összecsukható. A lejátszó mellett a **Munkadarab / Program / Gép** koordináta-választó.
 
-Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BAL / JOBB** gombbal váltasz a két program között. Fekvő tájolásban egymás mellé kerülnek. A **Kód** / **Szim** gombbal bármelyik elrejthető.
+Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, visszavonás, újra, bezárás) látszanak, a többi a **⋯** gomb menüjében van. Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BAL / JOBB** gombbal váltasz a két program között. Fekvő tájolásban egymás mellé kerülnek. A **Kód** / **Szim** gombbal bármelyik elrejthető.
 
 ---
 
@@ -182,8 +183,10 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 ### Esztergaszimuláció
 
 - G0 / G1 / G2 / G3 (R és I/K), U/W növekményes, G28 (U0 W0), G53, G96/G97, G50 S, G98/G99, G4, G10 L2, M98/M99, G65, makrók (`#`, `IF…GOTO`, `IF…THEN`, `WHILE…DO…END`, függvények).
+- **Esztergaciklusok** (Fanuc): **G71** hossz- és **G72** homloknagyolás (kétmondatos alak, zsebekkel is), **G73** alakmásoló, **G70** simítás, **G74** homlok-csipegetés / fúrás, **G75** beszúrás csipegetve, **G76** többfogásos menetvágás (fogásonként csökkenő mélység, simító fogások), valamint az egyszerű, modális **G90** (hossz), **G94** (homlok) és **G92** (menet) ciklus. A P/Q a G74–G76-ban tizedespont nélkül mikronban (pl. `Q2000` = 2 mm), mint a vezérlőn.
 - **Két nézet**: egyrevolveres gépen alapból **vízszintes**, mint egy esztergarajzon (Z+ jobbra, X+ felfelé); két revolvernél **függőleges**: bal revolver a bal oldalon (X+ balra, tükrözve), jobb a jobb oldalon, Z+ felfelé. A G54 nullpont jelölve. Gépenként átállítható (⚙ → Gép → Nézet).
-- **Nyersdarab – nem kötelező** (alapból kikapcsolva, alakos előgyártmánynál nem kell): ⚙ → Gép → *Nyersdarab használata*, Ø × hossz, furat Ø, homlok Z. Bekapcsolva halványan látszik a nézetben, és ha egy **gyorsjárat (G0) a még le nem esztergált anyagba** menne, a sort pirossal jelöli, a mozgást vastag piros vonallal rajzolja, és a ⚠ listába teszi. A leválasztott anyagot egyszerű modell követi (a szerszám szabad oldala felé mindent leválasztottnak vesz, két revolvernél időrendben mindkettőét) – inkább maradjon el egy figyelmeztetés, mint hogy fölöslegesen riasszon.
+- **Nyersdarab – nem kötelező** (alapból kikapcsolva, alakos előgyártmánynál nem kell): ⚙ → Gép → *Nyersdarab használata*, Ø × hossz, furat Ø, homlok Z. Bekapcsolva a nézetben **látszik a még meglévő anyag**: lejátszás közben fogy, ahogy a szerszám leválasztja – így ránézésre kiderül, ha valahol anyag maradt. Ha egy **gyorsjárat (G0) a még le nem esztergált anyagba** menne, a sort pirossal jelöli, a mozgást vastag piros vonallal rajzolja, és a ⚠ listába teszi. A leválasztott anyagot egyszerű modell követi (a szerszám szabad oldala felé mindent leválasztottnak vesz, két revolvernél időrendben mindkettőét) – inkább maradjon el egy figyelmeztetés, mint hogy fölöslegesen riasszon.
+- **Figyelmeztet**, ha a G96 állandó vágósebességhez nincs fordulatkorlát (G50 S) és kis átmérőn elszállna a fordulat, ha az előtolás gyanús (fordulatonként F25 – talán F0.25? –, percenként F0.2 – hiányzik a G99?), vagy ha a szerszám a G28 referenciaponton túlra menne.
 - **Két program párhuzamosan, időarányosan**: az M500–M599 szinkronkódoknál a gyorsabb oldal megvárja a másikat; a szinkronpontok a pályán is látszanak.
 - Egy programnál a szinkronkódok átugorva, a kódban sávozott figyelmeztetéssel.
 - **M0/M1 stop** pipa (alapból kikapcsolva): bekapcsolva a lejátszás megáll M00 / M01-nél.
@@ -229,7 +232,20 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - Állítható még: marómód / esztergamód M-kódjai, B és C forgásirány, G2/G3 csere, fordulatkorlát.
 - Példa: ☰ → **Példa betöltése** (kitalált O2000: esztergálás, polár hatlap, radiális és homlok furatok).
 
-Még nem szimulált: G74–G76 / G274–G276 ciklusok, fúróciklusok (G83–G89), hengerpalást-interpoláció (G7.1), TCP, a darabátadás (az ellenorsó mozgása csak időt ad).
+Az esztergaciklusok közül a G70–G76 (G270–G276) mind szimulált. Még nem szimulált: fúróciklusok (G83–G89), hengerpalást-interpoláció (G7.1), TCP, a darabátadás (az ellenorsó mozgása csak időt ad).
+
+### Szerszámlista, ciklusidő, beállítólap
+
+☰ → **Szerszámlista, ciklusidő, beállítólap…** (vagy kattints az idő kijelzésére a lejátszó mellett):
+- csatornánként (bal / jobb revolver, felső fej / alsó revolver) **minden szerszám**: első sor, kezdés ideje, **ideje**, ebből a forgácsolás, fordulat (S vagy Vc), előtolás, esztergán a megmunkált tartomány (Ø és Z);
+- a sorra kattintva a szimuláció a szerszám első mondatára ugrik;
+- **🖨 Beállítólap nyomtatása**: egy A4-es lap a géppel, dátummal, ciklusidővel, nullpontokkal, nyersdarabbal, szerszámlistával, a szerszámpálya képével és üres sorokkal a megjegyzéseknek. **Beállítólap mentése (HTML)**: ugyanez fájlba – telefonon ezt érdemes használni (böngészőből nyomtatható vagy PDF-be menthető).
+
+Az idők a szimuláció becslései (gyorsjárat, előtolás és szerszámcsere ideje a gép beállításai szerint).
+
+### Mondatszámok (N)
+
+☰ → **Mondatszámok újraszámozása / törlése…** (vagy a szerkesztő fejlécében az **N#** gomb): újraszámozás minden mondatra vagy csak a meglévő N-ekre (kezdő szám, lépés), illetve az N-ek törlése. A hivatkozások (GOTO, G70–G73 P/Q, M99 P) együtt változnak, törlésnél a hivatkozott N-ek megmaradnak. Ctrl+Z-vel visszavonható.
 
 ### Alprogramok
 
@@ -392,12 +408,11 @@ CNC-Editor/
 
 ## Korlátok
 
-Nem teljes CAM-szimulátor: anyagleválasztást és ütközésvizsgálatot nem végez.
+Nem teljes CAM-szimulátor: az anyagleválasztás csak esztergán és egyszerűsítve látszik (a szerszám alakja nélkül), ütközést csak a gyorsjárat és a nyersdarab között vizsgál.
 
 Még nem szimulált (a kódban figyelmeztetéssel jelölve):
-- esztergán a G70–G76 és G90/G92/G94 ciklusok,
 - marón a G73–G89 fúróciklusok és a döntött sík / TCP (G68.2, G43.4),
-- esztergamarón a G74–G76 ciklusok, G83–G89 fúróciklusok, G7.1 hengerpalást-interpoláció, TCP; a G71/G72 (G271/G272) nagyolás egyszerűsítve, fogásonként; a darabátadás (az ellenorsó W mozgása) csak időt ad,
+- esztergamarón a G83–G89 fúróciklusok, G7.1 hengerpalást-interpoláció, TCP; a G71/G72 (G271/G272) nagyolás egyszerűsítve, fogásonként; a darabátadás (az ellenorsó W mozgása) csak időt ad,
 - a G41/G42 sugárkorrekció (a programozott kontúr látszik).
 
 Esztergamarón a G53 mozgások (szerszámcsere-hely) helye a beállításokban megadott G53 nullponttól függ – ha a program nem adja meg a nullpont-eltolást, ezek a szürke pontozott vonalak csak tájékoztató jellegűek; a megmunkálás helye ettől független.
@@ -427,6 +442,10 @@ Felépítés:
 ```
 src/cnc/interp.js     eszterga értelmező
 src/cnc/mill.js       maró és esztergamaró értelmező (Fanuc / Mazak, A/C és B/C kinematika, G68, G12.1, G71)
+src/cnc/lathecycles.js esztergaciklusok (G70–G76, G90/G92/G94)
+src/cnc/stock.js      nyersdarab: anyagleválasztás, gyorsjárat az anyagba
+src/cnc/checks.js     határérték-figyelmeztetések
+src/cnc/renumber.js   N mondatszámok újraszámozása / törlése
 src/cnc/expr.js       makró kifejezések (Custom Macro B)
 src/cnc/timeline.js   két revolver közös idővonala, szinkron
 src/cnc/macroinfo.js  makró nevek és javasolt értékek a megjegyzésekből
@@ -435,6 +454,7 @@ src/ui/simview.js     eszterga pályarajz
 src/ui/millview.js    maró 3D nézet, arányos szerszám
 src/ui/macrogrid.js   makró táblázat, szerszámtábla
 src/ui/diff.js        összehasonlítás
+src/ui/toollist.js    szerszámlista, ciklusidő, beállítólap
 src/ui/themes.js      témák
 src/platform/         fájlkezelés: böngésző / Electron / Tauri (Windows) / Android (SAF)
 electron/             Linux asztali ablak (Electron)

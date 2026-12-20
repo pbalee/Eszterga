@@ -4,6 +4,8 @@
 // (esztergamarón az X belül sugár).
 import { parseProgram } from './parse.js';
 import { evalExpr, exprToString } from './expr.js';
+import { patternCycle, peckCycle, threadCycle, microns } from './lathecycles.js';
+import { limitWarnings } from './checks.js';
 
 export const MILL_DEFAULTS = {
   control: 'fanuc',            // 'fanuc' | 'mazak'
@@ -358,12 +360,46 @@ export function interpretMill(text, opts = {}) {
       go('rapid', face ? toWork(st.m).x : S0.x, face ? S0.z : toWork(st.m).z); go('rapid', S0.x, S0.z);
       e.note = e.note || `${face ? 'Homlok' : 'Hossz'} nagyoló ciklus (${prof.length - 1} kontúrpont, fogás ${d} mm)`;
     } else {
-      if (kind === 'contour') warn(p.line, 'G73 ciklus: csak a kontúr látszik', 'warn');
-      for (const [x, z] of prof.slice(1)) go('feed', x, z);
-      go('rapid', S0.x, toWork(st.m).z); go('rapid', S0.x, S0.z);
+      if (kind === 'contour') {
+        const cs = st.c73 || { i: 0, k: 0, n: 1 };
+        const mv = patternCycle(prof.map(([x, z]) => ({ r: x, z })), { r: S0.x, z: S0.z }, { i: sc('x', cs.i), k: cs.k, n: cs.n, u: (w.U ?? 0) * (st.xd ? 0.5 : 1), w: w.W ?? 0 });
+        for (const m of mv) go(m.t === 'rapid' ? 'rapid' : 'feed', m.r, m.z);
+      } else {
+        for (const [x, z] of prof.slice(1)) go('feed', x, z);
+        go('rapid', S0.x, toWork(st.m).z); go('rapid', S0.x, S0.z);
+      }
     }
     // a P..Q mondatokat a ciklus után átugorjuk (ha közvetlenül a ciklus után állnak)
     if (iP === pc) pc = iQ + 1;
+  };
+
+  // G73 első mondat, G74 / G75 (csipegetés), G76 (menet) – közös számítás a lathecycles.js-ből
+  const latheCyc = (e, kind, w, p) => {
+    const has = ['X', 'Z', 'U', 'W'].some(a => w[a] != null);
+    if (kind === 'contour') { st.c73 = { i: w.U ?? 0, k: w.W ?? 0, n: w.R ?? 1 }; return; }
+    if (!has) {
+      if (kind === 'g76') { const P = Math.round(w.P ?? 0); st.c76 = { m: Math.max(1, Math.floor(P / 10000)), dMin: microns(w.Q) ?? 0, fin: w.R ?? 0 }; }
+      else st['c' + kind] = { e: w.R ?? 0.5 };
+      return;
+    }
+    const cur = toWork(st.m), A = { r: cur.x, z: cur.z };
+    const tgt = { r: w.X != null ? sc('x', w.X) : w.U != null ? A.r + sc('x', w.U) : A.r, z: w.Z != null ? w.Z : w.W != null ? A.z + w.W : A.z };
+    const go = (type, r, z) => { const t = toWork(st.m); t.x = r; t.z = z; mkSeg(e, type, st.m, toMach(t)); };
+    let mv, lead = null;
+    if (kind === 'g76') {
+      const cs = st.c76 || { m: 1, dMin: 0, fin: 0 }; lead = w.F ?? st.F;
+      mv = threadCycle(A, { root: tgt.r, zEnd: tgt.z, i: w.R ?? 0, k: microns(w.P) ?? 0, dFirst: microns(w.Q) ?? 0, dMin: cs.dMin, fin: cs.fin, m: cs.m });
+      e.note = e.note || `G76 menetvágó ciklus (emelkedés ${lead})`;
+    } else {
+      const ee = (st['c' + kind] || { e: 0.5 }).e, P = microns(w.P), Q = microns(w.Q);
+      mv = kind === 'g74' ? peckCycle(A, tgt, { axis: 'z', peck: Q, step: P, e: ee }) : peckCycle(A, tgt, { axis: 'r', peck: P, step: Q, e: ee });
+      e.note = e.note || (kind === 'g74' ? 'G74 homlok-csipegető ciklus' : 'G75 beszúró ciklus');
+    }
+    const F0 = st.F, FM = st.feedMode;
+    for (const m of mv) {
+      if (m.t === 'thread') { st.F = lead; st.feedMode = 95; go('feed', m.r, m.z); st.F = F0; st.feedMode = FM; }
+      else go(m.t, m.r, m.z);
+    }
   };
 
   // ----- program-végrehajtás -----
@@ -496,8 +532,9 @@ export function interpretMill(text, opts = {}) {
           case 73: case 273: cycle = 'contour'; break;
           case 13.1: case 113: st.polar = false; break;
           case 7.1: case 107: warn(p.line, `G${g} hengerpalást-interpoláció még nem szimulált`, 'warn'); break;
-          case 74: case 75: case 76: case 274: case 275: case 276:
-            warn(p.line, `G${g} esztergaciklus még nem szimulált`, 'warn'); entry.warn = `G${g} ciklus nem szimulált`; break;
+          case 74: case 274: cycle = 'g74'; break;
+          case 75: case 275: cycle = 'g75'; break;
+          case 76: case 276: cycle = 'g76'; break;
           case 83: case 84: case 85: case 86: case 87: case 88: case 89:
             warn(p.line, `G${g} fúróciklus még nem szimulált`, 'warn'); entry.warn = `G${g} ciklus nem szimulált`; break;
           case 80: case 40.1: case 41.1: case 42.1: case 122: case 123: break;
@@ -583,7 +620,9 @@ export function interpretMill(text, opts = {}) {
       const n = Math.hypot(...ax); const R = (w.R ?? 0) * RAD;
       st.rot = n > 0 && Math.abs(R) > 1e-12 ? { c: [sc('x', w.X ?? 0), w.Y ?? 0, w.Z ?? 0], k: ax.map(v => v / n), R } : null;
     }
-    if (MT && cycle && (w.P != null || (cycle !== 'rough' && cycle !== 'face'))) {
+    if (MT && (cycle === 'g74' || cycle === 'g75' || cycle === 'g76' || (cycle === 'contour' && (w.P == null || w.Q == null)))) {
+      latheCyc(entry, cycle, w, p); hasAxis = false;
+    } else if (MT && cycle && (w.P != null || (cycle !== 'rough' && cycle !== 'face'))) {
       if (w.P == null || w.Q == null) { if (cycle !== 'rough' && cycle !== 'face') warn(p.line, `G${gs.find(g => g >= 70)} P/Q nélkül`, 'warn'); }
       else { turnCycle(entry, cycle, w, p); hasAxis = false; }
     } else if (MT && (cycle === 'rough' || cycle === 'face')) {
@@ -766,6 +805,7 @@ export function interpretMill(text, opts = {}) {
   for (const t of externals.values()) for (const q of t.lines) for (const m of (q.raw || '').matchAll(/#\s*(\d+)/g)) usedVars.add(parseInt(m[1], 10));
   const subsCalled = [...new Set(trace.filter(e => e.subCall != null).map(e => e.subCall))];
   // használt nullpontok (eltolások) összegzése
+  for (const x of limitWarnings(trace, { lathe: false })) warn(x.line, x.msg, x.kind);
   const zero = {};
   for (const e of trace) if (e.segs.some(s => s.type !== 'ref')) {
     const k = wcsName(e.wcs); if (!zero[k]) zero[k] = { wcs: e.wcs, off: offOf(e.wcs), line: e.prog === 0 ? e.line : e.callLine };
