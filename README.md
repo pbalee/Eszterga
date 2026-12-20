@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.6.11** · Készítő: **pbalee**
+Jelenlegi verzió: **0.6.12** · Készítő: **pbalee**
 
 ---
 
@@ -182,7 +182,8 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 ### Esztergaszimuláció
 
 - G0 / G1 / G2 / G3 (R és I/K), U/W növekményes, G28 (U0 W0), G53, G96/G97, G50 S, G98/G99, G4, G10 L2, M98/M99, G65, makrók (`#`, `IF…GOTO`, `IF…THEN`, `WHILE…DO…END`, függvények).
-- Bal revolver a bal oldalon (X+ balra, tükrözve), jobb a jobb oldalon, Z+ felfelé, a G54 nullpont jelölve.
+- **Két nézet**: egyrevolveres gépen alapból **vízszintes**, mint egy esztergarajzon (Z+ jobbra, X+ felfelé); két revolvernél **függőleges**: bal revolver a bal oldalon (X+ balra, tükrözve), jobb a jobb oldalon, Z+ felfelé. A G54 nullpont jelölve. Gépenként átállítható (⚙ → Gép → Nézet).
+- **Nyersdarab – nem kötelező** (alapból kikapcsolva, alakos előgyártmánynál nem kell): ⚙ → Gép → *Nyersdarab használata*, Ø × hossz, furat Ø, homlok Z. Bekapcsolva halványan látszik a nézetben, és ha egy **gyorsjárat (G0) a még le nem esztergált anyagba** menne, a sort pirossal jelöli, a mozgást vastag piros vonallal rajzolja, és a ⚠ listába teszi. A leválasztott anyagot egyszerű modell követi (a szerszám szabad oldala felé mindent leválasztottnak vesz, két revolvernél időrendben mindkettőét) – inkább maradjon el egy figyelmeztetés, mint hogy fölöslegesen riasszon.
 - **Két program párhuzamosan, időarányosan**: az M500–M599 szinkronkódoknál a gyorsabb oldal megvárja a másikat; a szinkronpontok a pályán is látszanak.
 - Egy programnál a szinkronkódok átugorva, a kódban sávozott figyelmeztetéssel.
 - **M0/M1 stop** pipa (alapból kikapcsolva): bekapcsolva a lejátszás megáll M00 / M01-nél.
@@ -324,14 +325,14 @@ Méretek: ⚙ Beállítások → **Betűméret a szerkesztőben** (vagy gyorsan:
 
 | | Eszterga | Marógép | Esztergamaró |
 |---|---|---|---|
-| Típus | egy vagy két revolver (bal / jobb) | Fanuc vagy Mazak EIA vezérlés | vízszintes vagy függőleges kivitel; Mazak EIA vagy Fanuc |
+| Típus | egy vagy két revolver (bal / jobb), nézet (vízszintes / függőleges) | Fanuc vagy Mazak EIA vezérlés | vízszintes vagy függőleges kivitel; Mazak EIA vagy Fanuc |
 | Referenciapont | bal / jobb G28 (munkadarab-koordinátában, X átmérőben) | G28 és G30 P2 (gépkoordinátában) | G28 és G30 P2; G53 nullpont (szerszámcsere-hely) a G54-hez képest – felső fej és alsó revolver |
 | Kódok | szinkron M-kód tartomány | – | marómód / esztergamód M-kódjai (alap: M200, M300 / M202, M302), fő- / ellenorsó (M901 / M902), szinkron (M950–M999), W = ellenorsó tengely |
 | Tengelyek | G2/G3 irány oldalanként | A tengely forgáspontja, A/C forgásirány | X átmérő / sugár, B0 iránya, B és C forgásirány, G2/G3 csere |
-| Darab | – | – | nyersdarab (Ø × hossz, homlok Z), ellenorsó koordinátarendszerei, kész darab hossza (0 = a leszúrásból) |
+| Darab | nyersdarab (nem kötelező: Ø × hossz, furat Ø, homlok Z) – gyorsjárat-ellenőrzés | – | nyersdarab (Ø × hossz, homlok Z), ellenorsó koordinátarendszerei, kész darab hossza (0 = a leszúrásból) |
 | Szimuláció | gyorsjárat, szerszámcsere ideje | gyorsjárat, forgó tengely gyorsjárat, szerszámcsere ideje, szerszámtábla változói | ugyanaz, mint a marógépnél, + fordulatkorlát |
 
-Gyári gépek: *Eszterga 1*, *Eszterga 2*, *Maró Fanuc*, *Maró EIA*, *Esztergamaró*, *Függőleges esztergamaró* – mind átnevezhető, a beállításaik szabadon módosíthatók.
+Gyári gépek: *Vízszintes eszterga* (egy revolver, ez az alapértelmezett), *Két revolveres eszterga*, *Maró Fanuc*, *Maró EIA*, *Esztergamaró*, *Függőleges esztergamaró* – mind átnevezhető, a beállításaik szabadon módosíthatók. Korábbi telepítésnél a *Vízszintes eszterga* a lista elejére kerül, a kiválasztott gép nem változik.
 
 Új gép: a Gép mezőbe írt új névvel (átveszi a mostani gép beállításait), vagy a Beállításokban az **Új** gombbal. Törlés: Beállítások → **Töröl** (a programfájlok megmaradnak).
 

@@ -308,16 +308,16 @@ export function defaultSettings() {
     lineMode: null,          // null = a téma szerint ('motion' | 'token')
     font: null,
     fontSize: 14,
-    machine: 'Eszterga 1',
+    machine: 'Vízszintes eszterga',
     machines: [
-      defaultMachine('Eszterga 1', 'dual'),
-      defaultMachine('Eszterga 2', 'dual'),
+      defaultMachine('Vízszintes eszterga', 'L', 'h'),
+      defaultMachine('Két revolveres eszterga', 'dual'),
       defaultMillMachine('Maró Fanuc', 'fanuc'),
       defaultMillMachine('Maró EIA', 'mazak'),
       defaultMillTurnMachine('Esztergamaró'),
       defaultMillTurnMachine('Függőleges esztergamaró', 'v'),
     ],
-    millAdded: true, mtAdded: true, mtvAdded: true,
+    millAdded: true, mtAdded: true, mtvAdded: true, hLatheAdded: true,
     view: { layout: 'split', showFuture: true, showLabels: true, hideSim: false, hideCode: false, linkZoom: false, codeTab: 'L', millFrame: 'part', millPreset: 'iso' },
     sim: { speed: 5, optStop: false },
     recent: [],
@@ -354,9 +354,10 @@ export function defaultMillTurnMachine(id, orient = 'h') {
   };
 }
 
-export function defaultMachine(id, sides = 'dual') {
+// orient: 'v' = függőleges kép (X oldalra, Z felfelé – két revolveres gép), 'h' = vízszintes (Z jobbra, X felfelé – egy revolver)
+export function defaultMachine(id, sides = 'dual', orient = 'v') {
   return {
-    id, name: id, type: 'lathe', sides,     // 'dual' | 'L' | 'R'
+    id, name: id, type: 'lathe', sides, orient,     // sides: 'dual' | 'L' | 'R'
     singleShow: 'R',         // egyoldalas gépnél melyik oldalon jelenjen meg
     refL: null, refR: null,  // {x (átmérő), z}
     rapid: 20000, toolChange: 2,

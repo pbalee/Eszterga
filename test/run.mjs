@@ -308,3 +308,24 @@ M30
   assert.ok(r.trace.some(e => e.m1 && Math.abs(e.m1.z + 5) < 1e-9), 'Z-[2+3] = -5 az alprogramban');
   console.log('OK – Z-[…] kifejezés, M98<NÉV> alprogramhívás');
 }
+
+// ---- opcionális nyersdarab: gyorsjárat az anyagba ----
+{
+  const { stockOf, checkRapids, rapidWarnings } = await import('../src/cnc/stock.js');
+  assert.equal(stockOf({ stock: { on: false, d: 60, l: 100 } }), null, 'kikapcsolva nincs nyersdarab');
+  assert.equal(stockOf({}), null);
+  const st = stockOf({ stock: { on: true, d: 60, l: 100, z: 0 } });
+  const tengely = readFileSync(new URL('../samples/pelda/tengely.nc', import.meta.url), 'utf8');
+  const ok = interpret(tengely, {});
+  assert.deepEqual(rapidWarnings(checkRapids(ok.trace, st)), [], 'a minta tengelyprogram nem fut gyorsjárattal az anyagba');
+  // a beszúró gyorsjárata a megmunkált Ø40-es vállon kívül maradjon, de a nyers Ø60-on belül van → nem szabad riasztania
+  const bad = interpret('G0X100.Z5.\nG0X40.Z-20.\nG1X30.F0.1\nM30', {});
+  const w = rapidWarnings(checkRapids(bad.trace, st));
+  assert.equal(w.length, 1, 'G0 X40 Z-20 a tömör Ø60-as anyagba megy');
+  assert.equal(w[0].line, 1);
+  const bore = stockOf({ stock: { on: true, d: 300, di: 100, l: 60, z: 60 } });
+  const b = interpret('G0X104.Z64.\nG1Z1.F0.3\nX100.\nG0Z64.\nG0X102.Z30.\nG0X120.Z30.\nM30', {});
+  const wb = rapidWarnings(checkRapids(b.trace, bore));
+  assert.deepEqual(wb.map(x => x.line), [5], 'a kifúrt Ø104-ben szabad a gyorsjárat, a Ø120 már az anyagban van');
+  console.log('OK – opcionális nyersdarab, gyorsjárat az anyagba');
+}
