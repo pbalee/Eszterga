@@ -292,7 +292,7 @@ THEMES.crtAmber.simLineText = '#fff0cc';
 // ---- retró és hangulat témák ----
 const SANS31 = '"Fixedsys Excelsior", Fixedsys, "Courier New", Courier, monospace';
 Object.assign(THEMES, {
-  win31: mk('Windows 3.1 (a vicc kedvéért)', 'token', SANS31, {
+  win31: mk('Windows 3.1', 'token', SANS31, {
     uiBg: '#c0c0c0', uiPanel: '#c0c0c0', uiText: '#000000', uiAccent: '#000080', uiBorder: '#000000',
     codeBg: '#ffffff', codeText: '#000000', gutterBg: '#c0c0c0', gutterText: '#000000', simLine: '#000080', selLine: '#c0c0c0',
     n: '#808080', g0: '#800000', g1: '#008000', g23: '#000080', gref: '#808080', g: '#000000', m: '#800080', msync: '#ffffff', msyncBg: '#808000',
