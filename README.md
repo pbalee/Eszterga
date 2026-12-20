@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.6.9** · Készítő: **pbalee**
+Jelenlegi verzió: **0.6.10** · Készítő: **pbalee**
 
 ---
 
@@ -217,6 +217,9 @@ Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BA
 - **Fő- és ellenorsó**: **M901 / M902** választja ki (állítható), illetve a beállításokban megadott koordinátarendszer(ek) (pl. G55). Az ellenorsós műveletek a munkadarab nézetben a darab másik végén (tükrözve, a kész darab hosszával eltolva) látszanak. A darab hosszát a főorsón végzett leszúrásból (esztergálás a tengelyig) magától kiszámolja; ha nincs leszúrás, a beállításokban adható meg.
 - **Szerszámhívás**: `T001.01 T021 M6` (szerszám + következő), `T0101`, `T002000` – M6 nélkül is vált.
 - **Mazak programnév** (`<O0071.G>`), egymásba ágyazott megjegyzés (`(KES ( R0.8))`).
+- **Névvel hívott alprogram**: `M98<O77>`, `M98 <ALPROG>` – a fájlt a neve vagy a fejléce (`<O77>`) alapján keresi, ugyanúgy, mint a számmal hívottat.
+- **Előjeles zárójeles kifejezés** a címek után: `Z-[#110+2]`, `J-[10-#3]`.
+- **Érték nélküli tengely** referencia- és gépkoordinátás mozgásnál (Mazak): `G91 G28 X Y`, `G53 G90 A C` (= 0).
 - **Nézet**: vízszintes kivitelnél a Z vízszintes (jobbra), az X felfelé, mint egy esztergarajzon (*Eszterga* = Z–X elölről, *Felül* = Z–Y, *Homlok* = X–Y a homlok felől, *Tokmány* = a tokmány felől, *Hátul*, *Alul* és 4 izometrikus). **Függőleges kivitelnél** (Z felfelé, X jobbra, Y befelé – forgóasztalos esztergálás-marás, ellenorsó és alsó revolver nélkül) a megszokott maró nézetek. A **munkadarab** nézet a C elforgatást visszaforgatja. Nyersdarab-henger megadható (Ø × hossz).
 - **Kivitel** a gép beállításaiban: *Vízszintes* vagy *Függőleges* – a programozás ugyanaz, csak a nézet és a gép felépítése más.
 - **G53 nullpont**: ha a program nem adja meg a nullpont-eltolást, a G53 X0 Y0 Z0 (szerszámcsere-hely) helye a G54-hez képest állítható (felső fej és alsó revolver külön) – csak a rajzot befolyásolja.

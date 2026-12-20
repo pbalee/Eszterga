@@ -22,8 +22,10 @@ const $ = s => document.querySelector(s);
 const SIDES = ['L', 'R'];
 const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // fájlhivatkozás azonosítója (ugyanaz a fájl, akárhonnan nyitották)
+// program címke: szám → O0034, név → <O77>
+const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.6.9';
+const VERSION = '0.6.10';
 
 class App {
   constructor() {
@@ -1017,13 +1019,16 @@ class App {
   // hívott programszámok egy szövegben (M98 P…, G65 P…; M98 P30004 = 3× O0004)
   callNums(text) {
     const nums = new Set();
-    for (const mm of String(text || '').toUpperCase().replace(/\([^)]*\)/g, '').matchAll(/(?:M98|G65)\s*P\s*0*(\d+)/g)) { let n = parseInt(mm[1], 10); if (n > 9999) n = n % 10000; nums.add(n); }
+    const t = String(text || '').toUpperCase().replace(/\([^)]*\)/g, '');
+    for (const mm of t.matchAll(/(?:M98|G65)\s*P\s*0*(\d+)/g)) { let n = parseInt(mm[1], 10); if (n > 9999) n = n % 10000; nums.add(n); }
+    for (const mm of t.matchAll(/(?:M98|G65)\s*<\s*([^<>]*?)\s*>/g)) nums.add(mm[1]);   // Mazak: M98<O77>
     return nums;
   }
   // az adott szövegben O-számmal szereplő programok (ugyanabban a fájlban)
   inFileNums(text) {
     const s = new Set();
     for (const mm of String(text || '').matchAll(/^[ \t]*%?[ \t]*(?:<\s*O?0*(\d+)[^>]*>|[O:]0*(\d+))/gim)) s.add(parseInt(mm[1] ?? mm[2], 10));
+    for (const mm of String(text || '').matchAll(/^[ \t]*%?[ \t]*<\s*([^<>]*?)\s*>/gim)) s.add(mm[1].toUpperCase());
     return s;
   }
   // alprogram-mappák: kétrevolveres gépen oldalanként (BAL / JOBB), egyébként közös
@@ -1061,7 +1066,7 @@ class App {
     const miss = [...(d.subCalls || [])].filter(n => !d.manualSubs.has(n) && !(d.subs && d.subs.has(n)) && !this.inFileNums(this.docText(d)).has(n));
     if (!miss.length) return;
     const ok = await this.confirm('Alprogramok – mappa-engedély',
-      `A(z) <b>${esc(d.name || 'program')}</b> alprogramokat hív (${miss.map(n => 'O' + String(n).padStart(4, '0')).join(', ')}), de a tallózással megnyitott fájl mappáját az Android csak külön engedéllyel adja ki.<br><br>Válassz egy <b>felsőbb mappát</b> (pl. azt, amelyikben a gépek könyvtárai vannak) – ezt <b>egyszer</b> kell megadni, utána minden onnan megnyitott programnál a saját mappájában (BAL / JOBB) keresi az alprogramokat.`);
+      `A(z) <b>${esc(d.name || 'program')}</b> alprogramokat hív (${miss.map(progLabel).join(', ')}), de a tallózással megnyitott fájl mappáját az Android csak külön engedéllyel adja ki.<br><br>Válassz egy <b>felsőbb mappát</b> (pl. azt, amelyikben a gépek könyvtárai vannak) – ezt <b>egyszer</b> kell megadni, utána minden onnan megnyitott programnál a saját mappájában (BAL / JOBB) keresi az alprogramokat.`);
     if (ok) await this.addAccessTree(side);
   }
   async addAccessTree(side) {
@@ -1071,7 +1076,7 @@ class App {
     const S = this.settings; S.accessTrees = (S.accessTrees || []).filter(t => t.id !== x.id).concat([x]); this.saveSettings();
     for (const sd of this.activeSides()) { this.docs[sd].subs = null; await this.recalc(sd, true); }
     const miss = [...(d.subCalls || [])].filter(n => !d.manualSubs.has(n) && !(d.subs && d.subs.has(n)) && !this.inFileNums(this.docText(d)).has(n));
-    this.status(miss.length ? `Engedély megadva (${x.label}), de még hiányzik: ${miss.map(n => 'O' + String(n).padStart(4, '0')).join(', ')} – a főprogram ezen a mappán belül van?` : `Engedély megadva (${x.label}) – az alprogramok megvannak.`);
+    this.status(miss.length ? `Engedély megadva (${x.label}), de még hiányzik: ${miss.map(progLabel).join(', ')} – a főprogram ezen a mappán belül van?` : `Engedély megadva (${x.label}) – az alprogramok megvannak.`);
     return true;
   }
   // fülhöz tartozó kézi alprogramok megjegyzése (főprogramonként, a beállításokban)
@@ -1106,7 +1111,7 @@ class App {
         if (!isFinite(n)) { skipped.push(f.name); continue; }
       }
       d.manualSubs.set(n, f.text); d.manualInfo.set(n, { name: f.name, ref: f.ref || null });
-      done.push('O' + String(n).padStart(4, '0') + (called.has(n) ? '' : ' (nem hívott)'));
+      done.push(progLabel(n) + (called.has(n) ? '' : ' (nem hívott)'));
     }
     this.rememberSubs(d);
     await this.recalc(side, false);
@@ -1121,7 +1126,7 @@ class App {
     if (!d.loaded) return this.alert('Alprogramok', 'Előbb nyisd meg a főprogramot.');
     await this.resolveSubsFor(d, side, this.docText(d), false);
     const m = this.machine();
-    const pn = n => 'O' + String(n).padStart(4, '0');
+    const pn = progLabel;
     const dlg = this.dialog({ title: `Alprogramok – ${d.name || 'program'}`, body: '<div id="spBody"></div>', buttons: [['Több fájl betöltése…', 'more'], ['Bezár', null, true]] });
     dlg.classList.add('wide');
     const more = dlg.querySelector('button[value=more]');
@@ -1204,7 +1209,7 @@ class App {
   }
   // alprogram megnyitása szerkesztésre (új fülön; ha fájlból jött, oda menthető)
   async openSubForEdit(side, n) {
-    const d = this.docs[side]; const pn = 'O' + String(n).padStart(4, '0');
+    const d = this.docs[side]; const pn = progLabel(n);
     const inf = d.manualInfo.get(n), fnd = d.subs && d.subs.get(n);
     if (d.manualSubs.has(n)) return this.loadDoc(side, (inf && inf.name) || pn, d.manualSubs.get(n), inf && inf.ref && inf.ref.type !== 'blob' ? inf.ref : { type: 'blob', name: pn });
     if (fnd) return this.loadDoc(side, fnd.name || pn, fnd.text, fnd.ref || { type: 'blob', name: pn });
@@ -1225,7 +1230,7 @@ class App {
     if (m1) num = parseInt(m1[1], 10);
     else { const m2 = /(\d+)/.exec(r.name); if (m2) num = parseInt(m2[1], 10); }
     const missing = (d.res?.subsCalled || []);
-    const ans = await this.prompt('Alprogram száma', `Melyik programszámként fusson? (hívott: ${missing.map(n => 'O' + String(n).padStart(4, '0')).join(', ') || '—'})`, num != null ? String(num) : '');
+    const ans = await this.prompt('Alprogram száma', `Melyik programszámként fusson? (hívott: ${missing.map(progLabel).join(', ') || '—'})`, num != null ? String(num) : '');
     if (ans == null) return;
     const n = parseInt(String(ans).replace(/\D/g, ''), 10);
     if (!isFinite(n)) return;
@@ -1542,7 +1547,7 @@ class App {
     const box = $('#subv' + s), sv = this.subView[s]; if (!box || !sv) return;
     if (!e) { if (!box.classList.contains('hidden')) box.classList.add('hidden'); sv.prog = null; sv.hidden = null; return; }
     if (sv.hidden === e.prog) return;                     // a felhasználó erre a hívásra elrejtette
-    const name = 'O' + String(e.prog).padStart(4, '0');
+    const name = progLabel(e.prog);
     const ver = this.subVer || 0;
     if (sv.prog !== e.prog || sv.ver !== ver) {
       const txt = this.subTextOf(s, e.prog);
@@ -1675,7 +1680,7 @@ class App {
   millTechLines(e, m, st) {
     const L = [];
     const mot = ['G0 gyorsjárat', 'G1', 'G2', 'G3'][e.motion] || '';
-    const sub = e.subProg ? 'O' + String(e.subProg).padStart(4, '0') + ' ' : '';
+    const sub = e.subProg ? progLabel(e.subProg) + ' ' : '';
     L.push(`${sub}sor ${e.line + 1}${e.n != null ? '  N' + e.n : ''}  ${mot}  ${e.tool || ''}`);
     const tool = (this.machine().tools || []).find(t => e.tool && +t.t === +e.tool.slice(1));
     const tn = (tool && tool.name) || e.toolName;

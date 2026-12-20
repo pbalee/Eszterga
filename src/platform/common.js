@@ -1,5 +1,6 @@
 // Alprogram fájlnév-jelöltek: O0004, O4, 0004, O0004.NC ...
 export function subNames(num) {
+  if (typeof num === 'string') { const ex = ['', '.NC', '.nc', '.txt', '.TXT', '.ISO', '.iso', '.PRG', '.prg', '.EIA', '.eia', '.MIN', '.min']; return ex.map(e => num + e); }
   const p4 = String(num).padStart(4, '0');
   const bases = [`O${p4}`, `O${num}`, p4, String(num)];
   const exts = ['', '.NC', '.nc', '.txt', '.TXT', '.ISO', '.iso', '.PRG', '.prg', '.EIA', '.eia', '.MIN', '.min'];
@@ -38,7 +39,11 @@ export async function scanDirByContent(cache, key, items, nums, read) {
     idx = { sig, map: new Map() };
     for (const f of files) {
       if (/\.(png|jpe?g|gif|bmp|pdf|zip|rar|7z|exe|dll|docx?|xlsx?|mp4|avi)$/i.test(f.name)) continue;
-      try { const t = await read(f.name); const n = progNumOf(String(t).slice(0, 4000), null); if (n != null && !idx.map.has(n)) idx.map.set(n, { name: f.name, text: t }); } catch { /* */ }
+      try {
+        const t = await read(f.name); const head = String(t).slice(0, 4000);
+        const n = progNumOf(head, null); if (n != null && !idx.map.has(n)) idx.map.set(n, { name: f.name, text: t });
+        const nm = /^[ \t]*%?[ \t]*<\s*([^<>]*?)\s*>/m.exec(head); if (nm && !idx.map.has(nm[1].toUpperCase())) idx.map.set(nm[1].toUpperCase(), { name: f.name, text: t });   // Mazak programnév
+      } catch { /* */ }
     }
     cache.set(key, idx);
   }

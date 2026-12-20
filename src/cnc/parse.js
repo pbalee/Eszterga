@@ -22,6 +22,9 @@ export function parseLine(raw) {
   // Mazak EIA programnév: <O0071.G> vagy <NEV>
   const pn = /^\s*<([^>]*)>/.exec(s);
   if (pn) { out.progName = pn[1]; const d = /O?(\d+)/i.exec(pn[1]); out.prog = d ? parseInt(d[1], 10) : 0; s = s.slice(pn[0].length); }
+  // Mazak: alprogram hívása névvel – M98<O77>, M98 <ALPROG>
+  const cn = /<\s*([^<>]*?)\s*>/.exec(s);
+  if (cn) { out.callName = cn[1].toUpperCase(); s = s.slice(0, cn.index) + ' ' + s.slice(cn.index + cn[0].length); }
   const semi = s.indexOf(';');
   if (semi >= 0) { const c = s.slice(semi + 1).trim(); if (c) comments.push(c); s = s.slice(0, semi); }
   if (comments.length) out.comment = comments.join(' ');
@@ -106,9 +109,12 @@ function parseBody(s, out) {
     if (!/[A-Z]/.test(a)) throw new ExprError('Váratlan karakter: ' + a);
     i++;
     let e;
-    if (s[i] === '[') {
+    if (s[i] === '[' || ((s[i] === '-' || s[i] === '+') && s[i + 1] === '[')) {
+      // Z[#1+2], Z-[#110+2] (előjeles zárójeles kifejezés – Fanuc / Mazak makró)
+      const neg = s[i] === '-'; if (s[i] !== '[') i++;
       const end = matchBracket(s, i);
       e = parseExpr(s.slice(i + 1, end)); i = end + 1;
+      if (neg) e = { op: 'neg', a: e };
     } else if (s[i] === '#' || (s[i] === '-' && s[i + 1] === '#')) {
       const neg = s[i] === '-'; if (neg) i++;
       i++;
@@ -120,6 +126,8 @@ function parseBody(s, out) {
     } else {
       m = /^[+-]?(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
       if (!m) {
+        // Mazak: referenciapontra / gépkoordinátára állásnál a tengely értéke elhagyható – „G91G28XY”, „G53G90AC”
+        if (/[XYZABCUVW]/.test(a) && /G0*(?:28|29|30|53)(?![\d.])/.test(s)) { out.words.push({ a, e: { num: 0, raw: '0' } }); continue; }
         // címszó érték nélkül (pl. "G" egyedül) – hibának jelöljük
         throw new ExprError('Hiányzó érték: ' + a);
       }

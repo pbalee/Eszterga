@@ -289,3 +289,22 @@ M30
   t.setMode('mill'); assert.equal(t.v.z, 4, 'marásra váltva a marós fogszám'); t.set('z', 3); t.setMode('lathe'); t.setMode('mill'); assert.equal(t.v.z, 3, 'a marós fogszám megmarad');
   console.log('OK – forgácsolási számoló');
 }
+
+// ---------- előjeles zárójeles kifejezés (Z-[…]) és névvel hívott alprogram (M98<NEV>) ----------
+{
+  const { parseLine } = await import('../src/cnc/parse.js');
+  const { evalExpr } = await import('../src/cnc/expr.js');
+  const vars = { get: n => ({ 110: 12.5, 3: 4 }[n] ?? null) };
+  const z = parseLine('G1Z-[[#110]+2]F500 (PROBA)');
+  assert.ok(!z.error, z.error);
+  assert.ok(Math.abs(evalExpr(z.words.find(w => w.a === 'Z').e, vars) + 14.5) < 1e-9, 'Z-[[#110]+2] = -14.5');
+  const j = parseLine('G3J-[10-#3]F800');
+  assert.ok(Math.abs(evalExpr(j.words.find(w => w.a === 'J').e, vars) + 6) < 1e-9, 'J-[10-#3] = -6');
+  const c = parseLine('M98<O77> (ALPROGRAM)');
+  assert.equal(c.callName, 'O77');
+  const { interpretMill } = await import('../src/cnc/mill.js');
+  const r = interpretMill('<O01>\nG0X0Y0Z10\nM98<SUB1>\nM30\n%\n<SUB1>\nG1Z-[2+3]F100\nM99', { control: 'mazak' });
+  assert.ok(r.trace.some(e => e.prog === 'SUB1'), 'a <SUB1> alprogram lefutott');
+  assert.ok(r.trace.some(e => e.m1 && Math.abs(e.m1.z + 5) < 1e-9), 'Z-[2+3] = -5 az alprogramban');
+  console.log('OK – Z-[…] kifejezés, M98<NÉV> alprogramhívás');
+}
