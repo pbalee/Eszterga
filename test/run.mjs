@@ -375,3 +375,38 @@ M30
   assert.equal(guessProgMode('G0X10.Z5.\nG1Z-5.F0.2\nM30'), null, 'kétes esetben nem kérdez');
   console.log('OK – üzemmód felismerése');
 }
+
+// ---- Sinumerik nyelv és marós fúróciklusok ----
+{
+  const { isSinumerik, translateSinumerik } = await import('../src/cnc/sinumerik.js');
+  const { interpretMill } = await import('../src/cnc/mill.js');
+  const sin = 'G17 G90 G54\nT1 M6\nS2000 M3\nG0 X0 Y0 Z50\nTRANS X100 Y10\nR1=0 ; szamlalo\nWHILE R1<3\nG0 X=R1*10 Y0 Z5\nG1 Z-2 F200\nG0 Z5\nR1=R1+1\nENDWHILE\nTRANS\nIF R1==3 GOTOF VEGE\nG0 X999\nVEGE:\nG0 X0 Y-40 Z10\nMCALL CYCLE83(10,0,2,-30,,-5,,,,,,1)\nX10 Y-40\nX20\nMCALL\nG2 X40 Y-40 CR=10 F300\nM30';
+  assert.ok(isSinumerik(sin) && !isSinumerik('G0X10Z5\nG1Z-5F0.2\nM30'), 'Sinumerik felismerése');
+  assert.equal(translateSinumerik(sin).text.split('\n').length, sin.split('\n').length, 'a sorok száma nem változik');
+  const r = interpretMill(sin, {});
+  assert.deepEqual(r.warnings, [], 'a Sinumerik példa figyelmeztetés nélkül fut');
+  const feeds = r.trace.filter(e => e.line === 8).flatMap(e => e.segs);
+  assert.deepEqual(feeds.map(s => s.to.x), [100, 110, 120], 'WHILE + TRANS: X=R1*10 a 100-zal eltolva');
+  assert.ok(!r.trace.some(e => e.line === 14 && e.segs.length), 'IF … GOTOF átugorja a sort');
+  const d1 = r.trace.find(e => e.line === 18).segs;
+  assert.ok(d1.length > 10 && Math.min(...d1.map(s => s.to.z)) === -30, 'MCALL CYCLE83: csipegetve Z-30-ig');
+  assert.ok(!r.trace.some(e => e.line === 17 && e.segs.length), 'MCALL sor maga nem fúr');
+  // Fanuc fúróciklus marón
+  const f = interpretMill('G17G90G54\nT1M6\nS1000M3\nG0X0Y0Z50\nG99G81X10Y10Z-20R2F100\nX20\nG98G83X30Z-25R2Q5\nG80\nM30', {});
+  assert.deepEqual(f.warnings, [], 'G81 / G83 figyelmeztetés nélkül');
+  const g81 = f.trace.find(e => e.line === 4).segs;
+  assert.deepEqual(g81.map(s => s.type + s.to.z), ['rapid50', 'rapid2', 'feed-20', 'rapid2'], 'G81 G99: vissza az R síkra');
+  const g83 = f.trace.find(e => e.line === 6).segs;
+  assert.equal(g83.at(-1).to.z, 50, 'G98: vissza a kezdő magasságra');
+  console.log('OK – Sinumerik nyelv, marós fúróciklusok');
+}
+
+// ---- fényképes beolvasás: G-kód javítása ----
+{
+  const { fixGcodeLine } = await import('../src/cnc/ocrfix.js');
+  const cases = [['12 GO G54 TRANS X1OO Y12,5', 'G0 G54 TRANS X100 Y12.5'], ['2 01000(PROBA)', 'O1000(PROBA)'], ['N40 52000 M3', 'N40 S2000 M3'],
+    ['G2 Y12.5 X-37.5 16.25', 'G2 Y12.5 X-37.5 I6.25'], ['GO G28 WO UO', 'G0 G28 W0 U0'], ['M6 T1', 'M6 T1'], ['R1=R1+1 ; szamlalo', 'R1=R1+1 ; szamlalo'],
+    ['G54 TRAHS X0 Y0', 'G54 TRANS X0 Y0'], ['N30 G0 X0 Y0 250.', 'N30 G0 X0 Y0 Z50.'], ['IF[#1EQ1]GOTO 200', 'IF[#1EQ1]GOTO 200']];
+  for (const [a, b] of cases) assert.equal(fixGcodeLine(a), b, a);
+  console.log('OK – fényképes beolvasás javítása');
+}

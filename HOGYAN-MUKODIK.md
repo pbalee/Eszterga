@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.7.8**-as verzióra.
+Érvényes a **0.8.0**-s verzióra.
 
 ---
 
@@ -167,6 +167,9 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 - **Makró táblázat, szerszámtábla, fx ablak, összehasonlítás**: saját kód. Az összehasonlítás a „leghosszabb közös részsorozat” (LCS) módszerrel párosítja a sorokat, mint a `diff` programok.
 - **Témák** (`src/ui/themes.js`): egy téma csak színek listája (CSS-változók), amit a program a felületre és a rajzra is alkalmaz. A retró témák (Windows 3.1, Windows XP, Amiga, DOS) ezen felül néhány saját stílusszabályt kapnak (domború gombok, átmenetes címsorok). A szerkesztő fejlécének gombjai rajzolt (SVG) ikonok, amelyek a téma betűszínét veszik fel – így sötét témán is látszanak, és minden rendszeren egyformák. Telefonon a ritkább gombok egy „⋯” menübe kerülnek.
 - **Szerszámlista és beállítólap** (`src/ui/toollist.js`): a lefutott pályát szerszámonként (egymás utáni, azonos T-jű mondatok) összesíti az idővonal idejeivel. A beállítólap egy egyszerű HTML lap; nyomtatáskor a program minden mást elrejt (nyomtatási stíluslap), a szimuláció képét a rajzvászonból veszi.
+- **Sinumerik** (`src/cnc/sinumerik.js`): nem külön értelmező, hanem fordító. Ha a programban Sinumerik-kulcsszó van, a `parseProgram` soronként átírja a saját (Fanuc / Macro B alapú) alakra: az R-paraméterekből #20000+n változó lesz, a kifejezések zárójeléből szögletes zárójel, a `==`-ből EQ, a címkékből és az IF / ELSE / ENDIF, REPEAT, LOOP szerkezetekből N-számos GOTO, a WHILE / FOR-ból WHILE … DO / END, a TRANS / ATRANS-ból G52 (helyi eltolás), a ROT / AROT-ból G68, a CYCLE81–89-ből G81–G89 (MCALL esetén K0-val – csak megjegyzi, a következő pozíciók fúrnak). A sorok száma nem változik; ha egy sorból több mondat lesz, azok ugyanahhoz a sorhoz tartoznak, így a kiemelés, a hibák és a lejátszás a helyes sorra mutat.
+- **Fúróciklusok marón** (`mill.js`): minden furatnál gyorsjárat a pozícióra, majd az R síkra, előtolással a Z-ig (G83: csipegetve, minden fogás után vissza az R-re; G73: csak egy kicsit vissza), várakozás (P), vissza G98-nál a kezdő, G99-nél az R magasságra. A G52 eltolást a munkadarab-koordináta számolja (gép − nullpont − helyi eltolás).
+- **Program fényképről** (`src/ui/ocr.js`, `src/cnc/ocrfix.js`): a Tesseract szövegfelismerő WebAssembly-változata, a készüléken fut. A program a képet elforgatja, szürkévé alakítja, és helyi (adaptív) küszöbbel fekete-fehérré teszi (egyenetlen megvilágítás, sötét képernyő ellen). A felismerő csak a G-kódban előforduló jeleket figyeli (nagybetűk, számjegyek, írásjelek). Utána a G-kód szabályai szerint javít (betű után álló O → 0, cím nélküli szám → betű stb.), és a bizonytalan sorokat (a felismerő saját magabiztossága, illetve a tippelt javítás) sárgán jelzi. A felismerő fájljai (motor, angol nyelvi modell) csak az első használatkor töltődnek be; a motor a háttérszál elejére kerül, így ez Windowson, Linuxon és Androidon is internet nélkül működik.
 - **Üzemmód-felismerés** (`src/cnc/guessmode.js`): megnyitáskor a program jellegzetes kódokat keres (marás: G43, M6, Y tengely, G54.1/G68, fúróciklus G17-ben; eszterga: G96, G50 S, G70–G76, T0101-féle hívás, U/W). Csak egyértelmű esetben szól – esztergamarón mindkét fajta előfordul, ott nem kérdez. Az átvitel bezárja a fület az egyik üzemmódban, és ugyanazzal a fájlhivatkozással megnyitja a másikban.
 - **Mondatszámok** (`src/cnc/renumber.js`): soronként cseréli az N-t, és egy régi→új táblázattal átírja a hivatkozásokat (GOTO, G70–G73 P/Q, M99 P) – a zárójeles megjegyzésekhez nem nyúl.
 - **Fájlkezelés** (`src/platform/`): ugyanaz a program három „platform-réteggel” fut:
@@ -177,7 +180,7 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 
 ## Miért ilyen kicsi?
 
-A program maga szöveg és matematika: a lefordított kód kb. **640 KB**.
+A program maga szöveg és matematika: a lefordított kód kb. **700 KB**. A szövegfelismerő (fényképes beolvasás) ezen felül kb. 8 MB, de csak akkor töltődik be, ha használod.
 
 | Csomag | Méret | Mi van benne a program mellett |
 |---|---|---|

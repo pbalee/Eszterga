@@ -321,6 +321,7 @@ export function interpret(text, opts = {}) {
     const p = lines[pc];
     const curPc = pc;
     pc++;
+    if (p.dialectWarn && prog === 0 && !p._dw) { p._dw = true; for (const msg of p.dialectWarn) warn(p.line, 'Sinumerik: ' + msg, 'warn'); }
     if (p.error) { if (prog === 0) warn(p.line, 'Szintaktikai hiba: ' + p.error, 'error'); continue; }
     if (p.percent) { if (curPc > 0 && prog === 0 && trace.length) { /* program vége jel */ } continue; }
     if (p.prog != null && p.words.length === 0 && !p.stmt) {
@@ -399,6 +400,11 @@ export function interpret(text, opts = {}) {
       else w[a] = v;
     }
     if (bad) continue;
+    // Sinumerik G91 (növekményes) esztergán: X/Z → U/W
+    if (p.dialect === 'sinumerik') {
+      for (const g of gs) { const gi = Math.round(g); if (gi === 90) st.sinInc = false; if (gi === 91) st.sinInc = true; }
+      if (st.sinInc) { if (w.X != null) { w.U = w.X; delete w.X; } if (w.Z != null) { w.W = w.Z; delete w.Z; } }
+    }
 
     const entry = pushEntry(p, { kind: 'block', gcodes: gs, mcodes: ms, wv: { ...w } });
 
@@ -406,6 +412,11 @@ export function interpret(text, opts = {}) {
     let g28 = false, g53 = false, g4 = false, g50 = false, g65 = false, g30 = false, g10 = false, cyc = null;
     for (const g of gs) {
       const gi = Math.round(g * 10) / 10;
+      // Sinumerik esztergán: G90 / G91 = abszolút / növekményes, G94 / G95 = mm/perc / mm/fordulat (nem ciklusok)
+      if (p.dialect === 'sinumerik' && [90, 91, 94, 95].includes(gi)) {
+        if (gi === 90) st.sinInc = false; else if (gi === 91) st.sinInc = true; else st.feedMode = gi === 94 ? 98 : 99;
+        continue;
+      }
       switch (gi) {
         case 0: case 1: case 2: case 3: st.motion = gi; break;
         case 4: g4 = true; break;
