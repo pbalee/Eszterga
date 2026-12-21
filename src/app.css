@@ -424,33 +424,33 @@ body:is([data-theme="win31"], [data-theme="amiga"], [data-theme="c64"], [data-th
 /* ---------- Windows 3.1 ---------- */
 body[data-theme="win31"] { font: bold 12px/1.3 "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; }
 body[data-theme="win31"] :is(.toolbar .tb, .modesw button, .dlg-foot button, .dlg-body button, .pane-head .ph, .subv-head .ph, .mcombo > button, .sim-bar button) {
-  background: #c0c0c0 !important; color: #000 !important;
-  border: 2px solid !important; border-color: #fff #808080 #808080 #fff !important; box-shadow: 0 0 0 1px #000;
+  background: var(--c-uiPanel) !important; color: var(--c-uiText) !important;
+  border: 2px solid !important; border-color: color-mix(in srgb, var(--c-uiPanel), #fff 80%) color-mix(in srgb, var(--c-uiPanel), #000 33%) color-mix(in srgb, var(--c-uiPanel), #000 33%) color-mix(in srgb, var(--c-uiPanel), #fff 80%) !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-uiPanel), #000 85%);
 }
 body[data-theme="win31"] :is(.toolbar .tb, .modesw button, .dlg-foot button, .dlg-body button, .pane-head .ph, .subv-head .ph, .sim-bar button):active,
 body[data-theme="win31"] :is(.toolbar .tb.toggle.on, .modesw button.on) {
-  border-color: #808080 #fff #fff #808080 !important; background: #a8a8a8 !important;
+  border-color: color-mix(in srgb, var(--c-uiPanel), #000 33%) color-mix(in srgb, var(--c-uiPanel), #fff 80%) color-mix(in srgb, var(--c-uiPanel), #fff 80%) color-mix(in srgb, var(--c-uiPanel), #000 33%) !important; background: color-mix(in srgb, var(--c-uiPanel), #000 12%) !important;
 }
 body[data-theme="win31"] .modesw { border: 0; gap: 3px; overflow: visible; padding: 1px; }
 body[data-theme="win31"] .pane-head .ph { margin: 0 1px; }
-body[data-theme="win31"] .pane-head .ph:disabled { color: #808080 !important; opacity: 1; }
-body[data-theme="win31"] :is(.pane-head, .dlg-head, .subv-head) { background: #000080 !important; color: #fff !important; }
-body[data-theme="win31"] .pane-head .fmach { color: #fff; }
-body[data-theme="win31"] :is(.toolbar select, dialog select, dialog input, .mcombo) { background: #fff !important; border: 2px solid; border-color: #808080 #fff #fff #808080 !important; }
-body[data-theme="win31"] dialog { border: 4px solid #c0c0c0; outline: 1px solid #000; box-shadow: 4px 4px 0 rgba(0,0,0,.6); }
+body[data-theme="win31"] .pane-head .ph:disabled { color: color-mix(in srgb, var(--c-uiPanel), #000 33%) !important; opacity: 1; }
+body[data-theme="win31"] :is(.pane-head, .dlg-head, .subv-head) { background: var(--c-uiAccent) !important; color: var(--on-accent, #fff) !important; }
+body[data-theme="win31"] .pane-head .fmach { color: var(--on-accent, #fff); }
+body[data-theme="win31"] :is(.toolbar select, dialog select, dialog input, .mcombo) { background: var(--c-codeBg) !important; color: var(--c-codeText); border: 2px solid; border-color: color-mix(in srgb, var(--c-uiPanel), #000 33%) color-mix(in srgb, var(--c-uiPanel), #fff 80%) color-mix(in srgb, var(--c-uiPanel), #fff 80%) color-mix(in srgb, var(--c-uiPanel), #000 33%) !important; }
+body[data-theme="win31"] dialog { border: 4px solid var(--c-uiPanel); outline: 1px solid color-mix(in srgb, var(--c-uiPanel), #000 85%); box-shadow: 4px 4px 0 rgba(0,0,0,.6); }
 body[data-theme="win31"] .dlg-head::before { content: "▬ "; }
 body[data-theme="win31"] .menu, body[data-theme="win31"] .mlist { box-shadow: 2px 2px 0 #000; border: 1px solid #000; }
-body[data-theme="win31"] ::-webkit-scrollbar { width: 16px; height: 16px; background: #c0c0c0; }
-body[data-theme="win31"] ::-webkit-scrollbar-thumb { background: #c0c0c0; border: 2px solid; border-color: #fff #808080 #808080 #fff; box-shadow: 0 0 0 1px #000 inset; }
-body[data-theme="win31"] ::-webkit-scrollbar-track { background: repeating-conic-gradient(#c0c0c0 0 25%, #fff 0 50%) 0 0 / 2px 2px; }
+body[data-theme="win31"] ::-webkit-scrollbar { width: 16px; height: 16px; background: var(--c-uiPanel); }
+body[data-theme="win31"] ::-webkit-scrollbar-thumb { background: var(--c-uiPanel); border: 2px solid; border-color: color-mix(in srgb, var(--c-uiPanel), #fff 80%) color-mix(in srgb, var(--c-uiPanel), #000 33%) color-mix(in srgb, var(--c-uiPanel), #000 33%) color-mix(in srgb, var(--c-uiPanel), #fff 80%); box-shadow: 0 0 0 1px #000 inset; }
+body[data-theme="win31"] ::-webkit-scrollbar-track { background: repeating-conic-gradient(var(--c-uiPanel) 0 25%, color-mix(in srgb, var(--c-uiPanel), #fff 80%) 0 50%) 0 0 / 2px 2px; }
 
 /* ---------- Amiga / DOS: keretes panelek ---------- */
 body[data-theme="amiga"] :is(.toolbar .tb, .modesw button, .dlg-foot button, .pane-head .ph) { border: 2px solid; border-color: #fff #000022 #000022 #fff !important; }
 body[data-theme="dos"] :is(.pane-head, .dlg-head) { background: #00aaaa !important; color: #000 !important; }
 body[data-theme="dos"] .pane-head .ph { color: #000; }
-body[data-theme="win31"] .pane-head :is(.side-tag, .fname) { color: #fff !important; }
-body[data-theme="win31"] .pane-head .tabsw button { color: #fff; }
-body[data-theme="win31"] .pane-head .tabsw button.on { background: #fff; color: #000080; }
+body[data-theme="win31"] .pane-head :is(.side-tag, .fname) { color: var(--on-accent, #fff) !important; }
+body[data-theme="win31"] .pane-head .tabsw button { color: var(--on-accent, #fff); }
+body[data-theme="win31"] .pane-head .tabsw button.on { background: var(--c-codeBg); color: var(--c-uiAccent); }
 body[data-theme="win31"] .pane-head .ph { margin: 0; padding: 1px 2px; min-width: 20px; height: 22px; }
 
 /* ---------- Szerszámlista, beállítólap ---------- */
@@ -478,37 +478,37 @@ body[data-theme="win31"] .pane-head .ph { margin: 0; padding: 1px 2px; min-width
   .pane-head .ph.rare { display: none; }
   .pane-head .ph.more { display: inline-flex; }
 }
-body[data-theme="win31"] .mlist { background: #fff; }
-body[data-theme="win31"] .mlist button { color: #000; background: #fff; }
-body[data-theme="win31"] .mlist button:hover, body[data-theme="win31"] .mlist button.on { background: #000080; color: #fff; }
+body[data-theme="win31"] .mlist { background: var(--c-codeBg); }
+body[data-theme="win31"] .mlist button { color: var(--c-codeText); background: var(--c-codeBg); }
+body[data-theme="win31"] .mlist button:hover, body[data-theme="win31"] .mlist button.on { background: var(--c-uiAccent); color: var(--on-accent, #fff); }
 
 /* ---------- Windows XP (Luna) ---------- */
 body[data-theme="winxp"] { font: 12px/1.3 Tahoma, "Segoe UI", Verdana, sans-serif; }
 body[data-theme="winxp"] :is(.toolbar .tb, .modesw button, .dlg-foot button, .dlg-body button, .sim-bar button, .mcombo > button) {
-  border: 1px solid #003c74 !important; border-radius: 3px !important; color: #000 !important;
-  background: linear-gradient(#ffffff, #f4f3ee 45%, #ece9d8 85%, #d6d0c4) !important;
+  border: 1px solid color-mix(in srgb, var(--c-uiAccent), #000 45%) !important; border-radius: 3px !important; color: var(--c-uiText) !important;
+  background: linear-gradient(color-mix(in srgb, var(--c-uiPanel), #fff 85%), color-mix(in srgb, var(--c-uiPanel), #fff 35%) 45%, var(--c-uiPanel) 85%, color-mix(in srgb, var(--c-uiPanel), #000 10%)) !important;
 }
 body[data-theme="winxp"] :is(.toolbar .tb, .modesw button, .dlg-foot button, .dlg-body button, .sim-bar button, .mcombo > button):hover { box-shadow: inset 0 -2px 0 #f8b636, inset 0 2px 0 #fee5a8; }
 body[data-theme="winxp"] :is(.toolbar .tb, .modesw button, .dlg-foot button, .sim-bar button):active,
-body[data-theme="winxp"] :is(.toolbar .tb.toggle.on, .modesw button.on) { background: linear-gradient(#cdcac3, #e3e1d9 30%, #ebe9e2) !important; box-shadow: inset 1px 1px 2px rgba(0,0,0,.25); }
+body[data-theme="winxp"] :is(.toolbar .tb.toggle.on, .modesw button.on) { background: linear-gradient(color-mix(in srgb, var(--c-uiPanel), #000 14%), color-mix(in srgb, var(--c-uiPanel), #000 4%) 30%, var(--c-uiPanel)) !important; box-shadow: inset 1px 1px 2px rgba(0,0,0,.25); }
 body[data-theme="winxp"] .modesw { border: 0; gap: 3px; overflow: visible; }
 body[data-theme="winxp"] .dlg-foot button.primary { box-shadow: inset 0 0 0 1px #5a7edc, inset 0 0 0 2px #aac2f5; }
 body[data-theme="winxp"] :is(.pane-head, .dlg-head, .subv-head) {
-  background: linear-gradient(#0a5fd8 0%, #3d8ef5 8%, #2867de 35%, #1253cf 85%, #0a46b8) !important; color: #fff !important; text-shadow: 1px 1px 0 #0a1f6e;
+  background: linear-gradient(color-mix(in srgb, var(--c-uiAccent), #000 12%) 0%, color-mix(in srgb, var(--c-uiAccent), #fff 22%) 8%, var(--c-uiAccent) 35%, color-mix(in srgb, var(--c-uiAccent), #000 10%) 85%, color-mix(in srgb, var(--c-uiAccent), #000 22%)) !important; color: var(--on-accent, #fff) !important; text-shadow: 1px 1px 0 color-mix(in srgb, var(--c-uiAccent), #000 55%);
 }
-body[data-theme="winxp"] .pane-head :is(.side-tag, .fname, .fmach) { color: #fff !important; }
-body[data-theme="winxp"] :is(.pane-head .ph, .subv-head .ph) { color: #fff; text-shadow: none; border-radius: 3px; }
+body[data-theme="winxp"] .pane-head :is(.side-tag, .fname, .fmach) { color: var(--on-accent, #fff) !important; }
+body[data-theme="winxp"] :is(.pane-head .ph, .subv-head .ph) { color: var(--on-accent, #fff); text-shadow: none; border-radius: 3px; }
 body[data-theme="winxp"] :is(.pane-head .ph, .subv-head .ph):hover { background: rgba(255,255,255,.2); border-color: #fff; }
 body[data-theme="winxp"] .pane-head .ph.close, body[data-theme="winxp"] .subv-head [data-sv="hide"] { background: linear-gradient(#e8835f, #d4452a 50%, #c13a1f); border: 1px solid #fff; color: #fff; }
-body[data-theme="winxp"] .pane-head .tabsw button { color: #fff; }
-body[data-theme="winxp"] .pane-head .tabsw button.on { background: #fff; color: #0a46b8; }
-body[data-theme="winxp"] dialog { border: 3px solid #0831d9; border-radius: 8px 8px 0 0; overflow: hidden; box-shadow: 3px 3px 10px rgba(0,0,0,.45); }
+body[data-theme="winxp"] .pane-head .tabsw button { color: var(--on-accent, #fff); }
+body[data-theme="winxp"] .pane-head .tabsw button.on { background: var(--c-codeBg); color: var(--c-uiAccent); }
+body[data-theme="winxp"] dialog { border: 3px solid var(--c-uiAccent); border-radius: 8px 8px 0 0; overflow: hidden; box-shadow: 3px 3px 10px rgba(0,0,0,.45); }
 body[data-theme="winxp"] .dlg-head { padding: 7px 12px; font-weight: bold; }
-body[data-theme="winxp"] :is(.toolbar select, dialog select, dialog input, .mcombo) { border: 1px solid #7f9db9 !important; background: #fff !important; border-radius: 0 !important; }
-body[data-theme="winxp"] .mlist, body[data-theme="winxp"] .menu, body[data-theme="winxp"] .phmenu { background: #fff; border: 1px solid #7f9db9; border-radius: 0; box-shadow: 2px 2px 4px rgba(0,0,0,.35); }
-body[data-theme="winxp"] :is(.mlist, .menu, .phmenu) button:hover, body[data-theme="winxp"] .mlist button.on { background: #316ac5; color: #fff; border-radius: 0; }
-body[data-theme="winxp"] ::-webkit-scrollbar { width: 17px; height: 17px; background: #f4f3ee; }
-body[data-theme="winxp"] ::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #c8d7fb, #b4c8f6); border: 1px solid #fff; outline: 1px solid #9bb2e8; border-radius: 3px; }
+body[data-theme="winxp"] :is(.toolbar select, dialog select, dialog input, .mcombo) { border: 1px solid var(--c-uiBorder) !important; background: var(--c-codeBg) !important; color: var(--c-codeText); border-radius: 0 !important; }
+body[data-theme="winxp"] .mlist, body[data-theme="winxp"] .menu, body[data-theme="winxp"] .phmenu { background: var(--c-codeBg); color: var(--c-codeText); border: 1px solid var(--c-uiBorder); border-radius: 0; box-shadow: 2px 2px 4px rgba(0,0,0,.35); }
+body[data-theme="winxp"] :is(.mlist, .menu, .phmenu) button:hover, body[data-theme="winxp"] .mlist button.on { background: var(--c-uiAccent); color: var(--on-accent, #fff); border-radius: 0; }
+body[data-theme="winxp"] ::-webkit-scrollbar { width: 17px; height: 17px; background: color-mix(in srgb, var(--c-uiPanel), #fff 40%); }
+body[data-theme="winxp"] ::-webkit-scrollbar-thumb { background: linear-gradient(90deg, color-mix(in srgb, var(--c-uiAccent), #fff 75%), color-mix(in srgb, var(--c-uiAccent), #fff 65%)); border: 1px solid color-mix(in srgb, var(--c-uiAccent), #fff 90%); outline: 1px solid color-mix(in srgb, var(--c-uiAccent), #fff 45%); border-radius: 3px; }
 
 /* revolverek / nézet választó */
 #sidesCombo > button { width: auto; border-left: 0; padding: 0 6px 0 10px; height: 28px; gap: 6px; font-weight: 600; }
@@ -535,3 +535,21 @@ body[data-theme="winxp"] ::-webkit-scrollbar-thumb { background: linear-gradient
 .ocr-lines input { font: 13px/1.3 Consolas, "DejaVu Sans Mono", monospace; padding: 2px 4px; border: 1px solid transparent; background: var(--c-codeBg); color: var(--c-codeText); }
 .ocr-lines input.low { background: #fff3a8; color: #000; border-color: #e0b400; }
 @media (max-width: 820px) { .ocr-page { grid-template-columns: 1fr; } .ocr-img { max-height: 30vh; } }
+/* retró témákon a beviteli mezők a kódszerkesztő színeit kapják (egyéni színeknél is olvasható) */
+body:is([data-theme="winxp"], [data-theme="win31"]) :is(.mcombo input, .toolbar select, dialog select, dialog input:not([type="color"]):not([type="checkbox"]):not([type="radio"])) { color: var(--c-codeText) !important; }
+
+/* ---------- Húzható elválasztók (asztali gépen) ---------- */
+#ws { position: relative; }
+.splitter { position: absolute; top: 0; bottom: 0; width: 9px; margin-left: -5px; cursor: col-resize; z-index: 20; touch-action: none; display: none; }
+.splitter::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: transparent; transition: background .12s; }
+.splitter:hover::after, .splitter.drag::after { left: 3px; width: 3px; background: var(--c-uiAccent); }
+body.splitting, body.splitting * { cursor: col-resize !important; user-select: none !important; }
+@media (min-width: 821px) {
+  .splitter.on { display: block; }
+  body.cw-L[data-sides="dual"]:not(.hide-sim):not(.hide-code) #ws { grid-template-columns: var(--wL) minmax(200px, 1.35fr) minmax(160px, 1fr); }
+  body.cw-R[data-sides="dual"]:not(.hide-sim):not(.hide-code) #ws { grid-template-columns: minmax(160px, 1fr) minmax(200px, 1.35fr) var(--wR); }
+  body.cw-L.cw-R[data-sides="dual"]:not(.hide-sim):not(.hide-code) #ws { grid-template-columns: var(--wL) minmax(200px, 1fr) var(--wR); }
+  body.cw-L[data-sides="L"]:not(.hide-sim):not(.hide-code) #ws { grid-template-columns: var(--wL) minmax(200px, 1fr); }
+  body.cw-R[data-sides="R"]:not(.hide-sim):not(.hide-code) #ws { grid-template-columns: minmax(200px, 1fr) var(--wR); }
+  body.cw-L.hide-sim[data-sides="dual"]:not(.hide-code) #ws { grid-template-columns: var(--wL) minmax(160px, 1fr); }
+}

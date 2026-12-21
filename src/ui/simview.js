@@ -128,7 +128,7 @@ export class SimView {
       const x = e.clientX - r.left, y = e.clientY - r.top;
       if (this.pointers.size === 1) {
         if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > 6) p.moved = true;
-        if (p.moved && p.btn === 2) {
+        if (p.moved && p.btn === 2 && this.app.settings.view.rightRotate) {
           // jobb gomb: forgatás a kép közepe körül (vízszintes húzás = szög)
           this.rotateBy((x - p.x) * 0.4, this.w / 2, this.h / 2);
         } else if (p.moved) { this.ox += x - p.x; this.oy += y - p.y; this.userMoved = true; this.render(); }
@@ -149,6 +149,7 @@ export class SimView {
       this.pointers.delete(e.pointerId);
       if (this.pointers.size < 2) this.pinch = null;
       if (p.btn === 2) {
+        if (!this.app.settings.view.rightRotate) return;   // kikapcsolva: a jobb gomb csak mozgat
         const m = this.app.machine();
         if (!p.moved) this.rotateBy(e.shiftKey ? -90 : 90, this.w / 2, this.h / 2);   // jobb klikk húzás nélkül: 90°
         else if (m) { // a derékszög közelében (±6°) bepattan

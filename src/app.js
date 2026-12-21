@@ -30,7 +30,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.8.2';
+const VERSION = '0.8.3';
 
 class App {
   constructor() {
@@ -78,13 +78,15 @@ class App {
     this.grid = new MacroGrid(this, $('#macroPanel'));
 
     this.bindUi();
+    this.setupSplitters();
     this.fillMachineSel();
     this.applyLayout();
     this.bindDrop();
     this.bindFontZoom(); this.bindUndoKeys();
     this.fitSimTools();
     if (window.ResizeObserver) new ResizeObserver(() => this.fitSimTools()).observe($('#simArea'));
-    window.addEventListener('resize', () => this.fitSimTools());
+    window.addEventListener('resize', () => { this.fitSimTools(); this.placeSplitters(); });
+    if (window.ResizeObserver) new ResizeObserver(() => this.placeSplitters()).observe($('#ws'));
     // mobilon a billentyűzet ne takarja el a szerkesztett mezőt (makró táblázat, párbeszédablakok)
     document.addEventListener('focusin', e => {
       const el = e.target; if (!el.matches || !el.matches('input, textarea, select')) return;
@@ -368,6 +370,7 @@ class App {
     this.rebuildTimeline();
     requestAnimationFrame(() => { if (mill) this.mview.resize(); else this.views.forEach(w => w.resize()); });
     requestAnimationFrame(() => this.fitSimTools && this.fitSimTools());
+    this.applyCodeWidths();
   }
   visibleViews() { if (this.isMill()) return [this.mview]; return $('#wrapB').classList.contains('hidden') ? [this.views[0]] : this.views; }
   updateMillPresetUi() {
@@ -617,6 +620,72 @@ class App {
     this.loadDoc(side, r.name, r.text, r.ref);
   }
   // a szimuláció jobb oldali eszköztára mindig férjen el: annyi oszlop, amennyi kell, kisebb gombok
+  // ---------- Húzható elválasztók a szerkesztő(k) és a szimuláció között ----------
+  setupSplitters() {
+    const ws = $('#ws');
+    this.splitters = ['L', 'R'].map(side => {
+      const el = document.createElement('div');
+      el.className = 'splitter'; el.dataset.side = side;
+      el.title = 'Húzd a szélesség állításához – dupla kattintás: alapméret';
+      ws.appendChild(el);
+      el.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        e.preventDefault(); el.setPointerCapture(e.pointerId);
+        el.classList.add('drag'); document.body.classList.add('splitting');
+        { // két szerkesztőnél a másik oldal maradjon a helyén
+          const o = side === 'L' ? 'R' : 'L', op = $('#pane' + o), cw = this.settings.view.codeW || (this.settings.view.codeW = {});
+          if (this.splitters[o === 'L' ? 0 : 1].classList.contains('on') && !(cw[this.codeWKey(o)] > 0)) cw[this.codeWKey(o)] = op.offsetWidth;
+        }
+        const move = ev => {
+          const r = ws.getBoundingClientRect(), k = ws.offsetWidth / (r.width || 1);   // a felület nagyítását kiegyenlíti
+          const x = (ev.clientX - r.left) * k, W = ws.offsetWidth;
+          const cw = this.settings.view.codeW || (this.settings.view.codeW = {});
+          const other = side === 'L' ? ($('#paneR').offsetParent ? $('#paneR').offsetWidth : 0) : ($('#paneL').offsetParent ? $('#paneL').offsetWidth : 0);
+          const max = Math.max(200, W - other - 200);
+          cw[this.codeWKey(side)] = Math.round(Math.min(max, Math.max(180, side === 'L' ? x : W - x)));
+          this.applyCodeWidths();
+        };
+        const end = () => {
+          el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end);
+          el.classList.remove('drag'); document.body.classList.remove('splitting');
+          this.saveSettings();
+        };
+        el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+      });
+      el.addEventListener('dblclick', () => {
+        const cw = this.settings.view.codeW; if (cw) delete cw[this.codeWKey(side)];
+        this.applyCodeWidths(); this.saveSettings();
+      });
+      return el;
+    });
+  }
+  // a szélességet elrendezésenként külön jegyzi meg (egy szerkesztő / két revolver / szimuláció nélkül)
+  codeWKey(side) {
+    const b = document.body;
+    return (b.dataset.sides === 'dual' ? (b.classList.contains('hide-sim') ? 'h' : 'd') : '') + side;
+  }
+  applyCodeWidths() {
+    const cw = this.settings.view.codeW || {}, ws = $('#ws'), b = document.body.classList;
+    for (const side of ['L', 'R']) {
+      const v = cw[this.codeWKey(side)];
+      if (v > 0) { ws.style.setProperty('--w' + side, v + 'px'); b.add('cw-' + side); }
+      else { ws.style.removeProperty('--w' + side); b.remove('cw-' + side); }
+    }
+    this.placeSplitters();
+  }
+  placeSplitters() {
+    if (!this.splitters) return;
+    const vis = el => el && el.offsetParent !== null && getComputedStyle(el).display !== 'none';
+    const L = $('#paneL'), R = $('#paneR'), S = $('#paneSim');
+    const panes = [L, S, R].filter(vis).sort((a, b) => a.offsetLeft - b.offsetLeft);
+    const row = panes.length > 1 && panes.every(p => Math.abs(p.offsetTop - panes[0].offsetTop) < 2);   // egymás mellett vannak?
+    const [sL, sR] = this.splitters;
+    const showL = row && vis(L) && panes.indexOf(L) < panes.length - 1;
+    const showR = row && vis(R) && panes.indexOf(R) > 0 && !(showL && panes.length === 2);
+    sL.classList.toggle('on', showL); sR.classList.toggle('on', showR);
+    if (showL) sL.style.left = (L.offsetLeft + L.offsetWidth) + 'px';
+    if (showR) sR.style.left = R.offsetLeft + 'px';
+  }
   fitSimTools() {
     const t = document.querySelector('.sim-tools'), a = $('#simArea'); if (!t || !a) return;
     const avail = Math.max(60, a.clientHeight - (t.offsetTop || 24) - 4);
@@ -1983,6 +2052,8 @@ class App {
         <label class="row">Betűméret a szerkesztőben (px) <input type="number" name="fontSize" min="7" max="32" value="${S.fontSize}"></label>
         <label class="row">Felület mérete (%) <input type="number" name="uiScale" min="60" max="150" step="5" value="${S.uiScale || 100}"></label>
         <p class="hint">A szerkesztő betűmérete gyorsan is állítható: ☰ → A− / A+, Ctrl + / Ctrl −, vagy érintőképernyőn két ujjal csippentve a kódban.</p>
+        <label><input type="checkbox" name="rightRotate" ${S.view.rightRotate ? 'checked' : ''}> Esztergán a jobb egérgomb forgassa a nézetet (kikapcsolva a jobb gombbal is csak mozgat)</label>
+        <p class="hint">A szerkesztő és a szimuláció közti szélesség az elválasztó csík húzásával állítható, dupla kattintás visszaállítja.</p>
         <label class="row">Két revolver nézete <select name="layout">${opt('split', S.view.layout, 'Osztott (bal | jobb külön ablak)')}${opt('common', S.view.layout, 'Közös (tengely középen)')}</select></label>
       </div>
       <div class="tabpage" data-page="szin">
@@ -2001,6 +2072,7 @@ class App {
       onClose: (v, form) => {
         if (v !== 'ok') { this.settings = JSON.parse(before); this.theme = applyThemeCss(this.settings); this.fillMachineSel(); this.applyLayout(); this.docs.L.editor.refresh(); this.docs.R.editor.refresh(); return; }
         this.readMachineForm(form);
+        S.view.rightRotate = !!(form.elements.rightRotate && form.elements.rightRotate.checked);
         this.saveSettings();
         this.afterMachineChange();
       },
