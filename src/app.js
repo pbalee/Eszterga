@@ -30,7 +30,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.8.4';
+const VERSION = '0.8.5';
 
 class App {
   constructor() {
@@ -291,10 +291,34 @@ class App {
     document.body.dataset.mtype = this.isMill() ? 'mill' : 'lathe';
   }
   // a nézetválasztó felirata (üzemmódonként más a tartalma)
+  // a szimuláció jobb alsó sarkában lévő, kinyitható nézetválasztó (minden üzemmódban)
   fillViewLbl() {
     const lbl = $('#sidesLbl'); if (!lbl) return;
-    const opts = this.viewOpts(), cur = opts.find(o => o.on && o.short);
-    lbl.textContent = cur ? cur.short : (this.isMill() ? 'Szabad nézet' : 'Nézet');
+    const mode = this.modeOf(this.machine()), opts = this.viewOpts(), cur = opts.find(o => o.on && o.short);
+    let txt = cur ? cur.short : (mode !== 'lathe' ? 'Szabad nézet' : 'Nézet');
+    if (mode === 'lathe') { const m = this.machine(); txt += m.viewTilt ? ' · 3D' : ''; }
+    else if (mode === 'mt') { const k = opts.find(o => o.kind === 'kiv' && o.on); if (k) txt = (k.k === 'kiv-v' ? 'Függ.' : 'Vízsz.') + ' · ' + txt; }
+    lbl.textContent = 'Nézet: ' + txt;
+    // a lista: esztergán a revolverek / kép + sík vagy térbeli; esztergamarón a kivitel (az irányokat a rács adja); marón csak a rács
+    const box = $('#vpList'); if (!box) return;
+    let items = [];
+    if (mode === 'lathe') {
+      const m = this.machine(), t = m.viewTilt;
+      items = [{ cap: 'Revolverek, elrendezés' }, ...opts, { sep: true }, { cap: 'Irány' },
+        { label: 'Síkban (alap)', on: !t, run: () => this.latheTilt(null) },
+        { label: 'Térben (3D)', on: !!t, run: () => this.latheTilt([35, 25]) },
+        { row: [{ label: '⟲ 90°', run: () => $('#btnRotL').click() }, { label: '⟳ 90°', run: () => $('#btnRotR').click() }] }];
+    } else if (mode === 'mt') items = [{ cap: 'Kivitel' }, ...opts.filter(o => o.kind === 'kiv')];
+    const run = [];
+    const btn = o => { run.push(o.run); return `<button type="button" data-i="${run.length - 1}" class="${o.on ? 'on' : ''}">${esc(o.label)}</button>`; };
+    box.innerHTML = items.map(o => o.sep ? '<hr>' : o.cap ? `<span class="vp-cap">${esc(o.cap)}</span>` : o.row ? `<span class="vp-row">${o.row.map(btn).join('')}</span>` : btn(o)).join('');
+    box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { run[+b.dataset.i](); this.fillViewLbl(); this.saveSettings(); });
+  }
+  // eszterga: térbeli billentés beállítása (null = vissza a síkba)
+  latheTilt(t) {
+    const m = this.machine();
+    if (t) m.viewTilt = t; else delete m.viewTilt;
+    this.views.forEach(v => v.fit());
   }
   // üzemmódonként a választható nézetek: eszterga – revolverek és kép; marás – nézetirány; esztergamarás – kivitel + nézetirány
   viewOpts() {
@@ -373,6 +397,8 @@ class App {
     this.applyCodeWidths();
   }
   visibleViews() { if (this.isMill()) return [this.mview]; return $('#wrapB').classList.contains('hidden') ? [this.views[0]] : this.views; }
+  // telefonon alapból becsukva (kevés a hely), egyébként nyitva – utána a választást megjegyzi
+  viewPadClosed() { const c = this.settings.view.viewPadClosed; return c === undefined ? window.innerWidth < 821 : !!c; }
   updateMillPresetUi() {
     const v = this.settings.view;
     const mm = this.machine(); const mtH = mm.kinType === 'millturn' && !(mm.mt && mm.mt.orient === 'v');
@@ -381,7 +407,7 @@ class App {
       b.textContent = VIEW_LABELS[mtH ? 'mt' : 'std'][b.dataset.p] || b.textContent;
       b.title = (mtH ? MT_NAMES[b.dataset.p] : MILL_PRESETS[b.dataset.p]?.name) || '';
     });
-    $('#millPreset').classList.toggle('closed', !!v.viewPadClosed);
+    $('#millPreset').classList.toggle('closed', this.viewPadClosed());
     const fs = $('#millFrame'); if (fs) fs.value = v.millFrame || 'part';
     const ob = $('#btnOrbit'); if (ob && this.mview) ob.classList.toggle('on', !!this.mview.orbit);
     this.fillViewLbl();
@@ -392,7 +418,7 @@ class App {
     const menu = $('#menu');
     $('#btnMenu').onclick = (e) => { e.stopPropagation(); menu.classList.toggle('hidden'); };
     document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.classList.add('hidden'); });
-    document.addEventListener('pointerdown', e => { if (!$('#mCombo').contains(e.target)) $('#machineList').classList.add('hidden'); if (!$('#sidesCombo').contains(e.target)) $('#sidesList').classList.add('hidden'); });
+    document.addEventListener('pointerdown', e => { if (!$('#mCombo').contains(e.target)) $('#machineList').classList.add('hidden'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#machineList').classList.add('hidden'); });
     document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { menu.classList.add('hidden'); this.action(b.dataset.act); }));
     // telefonon a ritkább fejléc-gombok egy „⋯” menüben
@@ -430,31 +456,18 @@ class App {
     });
     mIn.addEventListener('blur', () => setTimeout(() => { $('#machineList').classList.add('hidden'); if (mIn.value.trim() !== this.machine().name) this.applyMachineName(mIn.value); }, 120));
     $('#machineDrop').onmousedown = e => { e.preventDefault(); const box = $('#machineList'); if (box.classList.contains('hidden')) this.showMachineList(''); else box.classList.add('hidden'); };
-    // revolverek + nézet: saját lenyíló lista (a rendszer választóablaka helyett)
-    $('#sidesBtn').onmousedown = e => {
-      e.preventDefault();
-      const box = $('#sidesList');
-      if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
-      const opts = this.viewOpts();
-      box.innerHTML = opts.map((o, i) => o.sep ? '<hr>' : `<button type="button" data-i="${i}" class="${o.on ? 'on' : ''}">${o.kind === 'kiv' ? (o.on ? '● ' : '○ ') : ''}${esc(o.label)}</button>`).join('');
-      box.classList.remove('hidden');
-      box.querySelectorAll('[data-i]').forEach(b => b.onmousedown = ev => {
-        ev.preventDefault(); box.classList.add('hidden');
-        opts[+b.dataset.i].run(); this.fillViewLbl(); this.saveSettings();
-      });
-    };
     $('#btnToggleSim').onclick = () => { const v = this.settings.view; v.hideSim = !v.hideSim; if (v.hideSim) v.hideCode = false; this.applyLayout(); this.saveSettings(); };
     $('#btnToggleCode').onclick = () => { const v = this.settings.view; v.hideCode = !v.hideCode; if (v.hideCode) v.hideSim = false; this.applyLayout(); this.saveSettings(); };
     document.querySelectorAll('.tabsw button').forEach(b => b.onclick = () => { this.settings.view.codeTab = b.dataset.tab; this.applyLayout(); });
     document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => this.setMode(b.dataset.mode));
     document.querySelectorAll('#millPreset button[data-p]').forEach(b => b.onclick = () => { this.mview.setPreset(b.dataset.p); this.machine().viewPreset = b.dataset.p; this.updateMillPresetUi(); this.saveSettings(); });
     document.querySelectorAll('#millPreset button[data-roll]').forEach(b => b.onclick = () => { this.mview.rollBy(+b.dataset.roll); this.updateMillPresetUi(); });
-    $('#vpToggle').onclick = () => { this.settings.view.viewPadClosed = !this.settings.view.viewPadClosed; this.updateMillPresetUi(); this.saveSettings(); };
+    $('#vpToggle').onclick = () => { this.settings.view.viewPadClosed = !this.viewPadClosed(); this.updateMillPresetUi(); this.saveSettings(); };
     $('#millFrame').onchange = e => { this.settings.view.millFrame = e.target.value; this.mview.clearOverlays(); this.mview.fit(); this.saveSettings(); };
     $('#btnOrbit').onclick = () => { this.mview.orbit = !this.mview.orbit; this.updateMillPresetUi(); this.status(this.mview.orbit ? 'Forgatás: húzással forgatod a nézetet (Shift+húzás: mozgatás).' : 'Mozgatás: húzással mozgatod a nézetet (jobb gomb vagy Shift+húzás: forgatás).'); };
     $('#btnFit').onclick = () => this.visibleViews().forEach(v => v.fit());
     // eszterga nézet forgatása 90°-onként (gépenként megjegyezve)
-    const rot = (d) => { const m = this.machine(); m.viewRot = ((((m.viewRot || 0) + d) % 360) + 360) % 360; this.views.forEach(v => v.fit()); this.saveSettings(); this.status(`Nézet elforgatva: ${m.viewRot}°`); };
+    const rot = (d) => { const m = this.machine(); m.viewRot = ((((m.viewRot || 0) + d) % 360) + 360) % 360; this.views.forEach(v => v.fit()); this.saveSettings(); this.fillViewLbl(); this.status(`Nézet elforgatva: ${m.viewRot}°`); };
     $('#btnRotL').onclick = () => rot(-90);
     $('#btnRotR').onclick = () => rot(90);
     $('#btnZoomIn').onclick = () => this.visibleViews().forEach(v => v.zoomAt(v.w / 2, v.h / 2, 1.4));
@@ -698,6 +711,9 @@ class App {
     t.style.setProperty('--tb', size + 'px');
     t.classList.toggle('grid', cols > 1);
     t.style.gridTemplateColumns = cols > 1 ? `repeat(${cols}, ${size + 2}px)` : '';
+    // a nézetválasztó a jobb alsó sarokban, közvetlenül az eszközsáv mellett (ne takarják egymást)
+    const vp = $('#millPreset');
+    if (vp) { const tr = a.getBoundingClientRect().right - t.getBoundingClientRect().left; vp.style.right = Math.round(Math.max(40, tr * (a.offsetWidth / (a.getBoundingClientRect().width || 1))) + 6) + 'px'; }
   }
   // szerkesztő betűmérete: menü, Ctrl +/−, két ujjas csippentés
   setFontSize(d, abs) {

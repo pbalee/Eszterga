@@ -20,10 +20,6 @@
       <span class="mlist hidden" id="machineList"></span>
     </span>
   </label>
-  <span class="mcombo" id="sidesCombo" title="Nézet: esztergán sima (vízszintes) vagy két revolveres kép, marón és esztergamarón a nézet iránya és a kivitel">
-    <button type="button" id="sidesBtn"><span id="sidesLbl">Két revolver</span><svg class="ic"><use href="#i-down"/></svg></button>
-    <span class="mlist hidden" id="sidesList"></span>
-  </span>
   <span class="tb-sep"></span>
   <button id="btnOpenL" class="tb side-L" title="Bal revolver program megnyitása">📂 Bal</button>
   <button id="btnOpenR" class="tb side-R lathe-only" title="Jobb revolver program megnyitása">📂 Jobb</button>
@@ -111,6 +107,16 @@
       <div class="cvwrap" id="wrapA"><canvas id="cvA"></canvas></div>
       <div class="cvwrap" id="wrapB"><canvas id="cvB"></canvas></div>
       <div class="cvwrap hidden" id="wrapM"><canvas id="cvM"></canvas></div>
+      <div class="viewpad" id="millPreset">
+        <button type="button" class="vp-head" id="vpToggle" title="Nézetválasztó kinyitása / becsukása"><span id="sidesLbl">Nézet</span> <span class="vp-arr">▾</span></button>
+        <div class="vp-list" id="vpList"></div>
+        <div class="vp-grid mill-only">
+          <button data-roll="90" title="A nézet elforgatása 90°-kal balra">⟲</button><button data-p="top">Felül</button><button data-roll="-90" title="A nézet elforgatása 90°-kal jobbra">⟳</button><button data-p="lathe" title="Esztergarajz: Z vízszintesen jobbra, X felfelé">Eszterga</button>
+          <button data-p="left">Bal</button><button data-p="front">Elöl</button><button data-p="side">Jobb</button><button data-p="back">Hátul</button>
+          <span></span><button data-p="bottom">Alul</button><span></span><span></span>
+          <button data-p="isoFL">↖</button><button data-p="iso">↗</button><button data-p="isoBL">↙</button><button data-p="isoBR">↘</button>
+        </div>
+      </div>
     </div>
     <div class="sim-tools">
       <div class="seg" id="modeSeg">
@@ -127,15 +133,6 @@
       <button id="btnOrbit" class="mill-only" title="Húzás: forgatás / mozgatás">↻</button>
       <button id="btnFuture" class="on" title="Hátralévő pálya halványan">◌</button>
       <button id="btnLabels" class="on" title="Feliratok, technológia doboz">🏷</button>
-    </div>
-    <div class="viewpad mill-only" id="millPreset">
-      <button type="button" class="vp-head" id="vpToggle" title="Nézetek mutatása / elrejtése">Nézet ▾</button>
-      <div class="vp-grid">
-        <button data-roll="90" title="A nézet elforgatása 90°-kal balra">⟲</button><button data-p="top">Felül</button><button data-roll="-90" title="A nézet elforgatása 90°-kal jobbra">⟳</button><button data-p="lathe" title="Esztergarajz: Z vízszintesen jobbra, X felfelé">Eszterga</button>
-        <button data-p="left">Bal</button><button data-p="front">Elöl</button><button data-p="side">Jobb</button><button data-p="back">Hátul</button>
-        <span></span><button data-p="bottom">Alul</button><span></span><span></span>
-        <button data-p="isoFL">↖</button><button data-p="iso">↗</button><button data-p="isoBL">↙</button><button data-p="isoBR">↘</button>
-      </div>
     </div>
     <div class="sim-bar">
       <button id="btnStart" title="Elejére">⏮</button>

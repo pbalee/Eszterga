@@ -197,7 +197,7 @@ export class SimView {
           const r0 = m.viewRot || 0, snap = Math.round(r0 / 90) * 90;
           if (Math.abs(r0 - snap) < 6) this.rotateBy(snap - r0, this.w / 2, this.h / 2);
         }
-        this.app.saveSettings();
+        this.app.saveSettings(); this.app.fillViewLbl && this.app.fillViewLbl();
         return;
       }
       if (!p.moved && this.pointers.size === 0) {
