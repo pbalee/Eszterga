@@ -174,6 +174,8 @@ export class NcEditor {
     }
     this.view.dispatch({ effects: EditorView.scrollIntoView(pos, { y: 'center' }) });
   }
+  // a kijelölés első és utolsó sora (0-alapú); kijelölés nélkül null
+  selLines() { const s = this.view.state.selection.main; if (s.empty) return null; const d = this.view.state.doc; let b = d.lineAt(s.to); if (s.to === b.from && s.to > s.from) b = d.lineAt(s.to - 1); return [d.lineAt(s.from).number - 1, b.number - 1]; }
   currentLine() { return this.view.state.doc.lineAt(this.view.state.selection.main.head).number - 1; }
   refresh() { this.view.dispatch({ effects: refreshFx.of(null) }); }
   focus() { this.view.focus(); }

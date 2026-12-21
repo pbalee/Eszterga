@@ -375,6 +375,11 @@ export class SimView {
         const ch = tl.ch[s]; if (!ch) continue;
         this.drawSide(s, ch, T, C, view);
       }
+      // kontúr eltolás: kijelölt tartomány (narancs) és az eltolt helyzet (szaggatott)
+      for (const s of this.sides) {
+        const h = this.app.cof && this.app.cof.highlight(s);
+        if (h && tl.ch[s]) this.drawCofRange(s, tl.ch[s], h);
+      }
       // kijelölt sor kiemelése
       for (const s of this.sides) {
         const sel = this.app.selection[s];
@@ -511,6 +516,20 @@ export class SimView {
       }
       ctx.restore();
     }
+  }
+  drawCofRange(side, ch, h) {
+    const ctx = this.ctx, tr = ch.res.trace;
+    ctx.save(); ctx.strokeStyle = '#ff9800'; ctx.lineWidth = 4; ctx.globalAlpha = 0.9; ctx.setLineDash([]); ctx.beginPath();
+    for (const i of h.idxs) for (const sg of tr[i].segs) this.strokeSeg(side, sg, 0, 1);
+    ctx.stroke();
+    const dr = (h.d.X || 0) / 2, dz = h.d.Z || 0;
+    if (dr || dz) {
+      const mv = p => p && { r: p.r + dr, z: p.z + dz };
+      ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath();
+      for (const i of h.idxs) for (const sg of tr[i].segs) this.strokeSeg(side, { ...sg, from: mv(sg.from), to: mv(sg.to), c: mv(sg.c) }, 0, 1);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
   drawSelection(side, ch, sel, C) {
     const ctx = this.ctx; const tr = ch.res.trace;

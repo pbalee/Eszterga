@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.8.6**-os verzióra.
+Érvényes a **0.8.7**-es verzióra.
 
 ---
 
@@ -208,6 +208,10 @@ A `test/run.mjs` önellenőrzés minden fordítás előtt lefut, és ismert ered
 ## Korlátok
 
 A szimuláció a **dokumentált** Fanuc / Mazak EIA szabályokat és a valós programokon szerzett tapasztalatot követi, nem a gyári vezérlőszoftvert. Gépi paraméterektől függő apróságokban (pl. egyes ciklusok pontos útja, alapértelmezett módok) eltérhet a valódi géptől. Az anyagleválasztás egyszerűsített (a szerszám alakja nélkül), ütközést csak a gyorsjárat és a nyersdarab között vizsgál. A nem szimulált funkciók listája a [README Korlátok](README.md#korlátok) részében.
+
+## Kontúr eltolás
+
+`src/cnc/contouroff.js` (`offsetContour`) szövegszinten dolgozik, a sorok többi részéhez (megjegyzések, szóközök, N számok) nem nyúl. A kijelölt kontúr első eleme előtti mozgó mondattól az utolsó elemig minden mondat **végpontja** ugyanannyival tolódik: abszolút címnél az érték nő, növekményesnél (U / W, marón G91) csak a belépő mondat kap eltolást, a tartomány utáni első mozgó mondat pedig visszaigazít (abszolút értéknél magától, növekményesnél az eltolás negatívjával, hiányzó címnél a program beírja az eredeti abszolút értéket). Mivel a tartományon belül a kezdő- és végpontok együtt mozdulnak, az I / J / K és R ívek változatlanul érvényesek. Beállító mondatok (G4, G10, G28, G50, G52, G65, esztergán G70–G76) nem tolódnak; marón a fúróciklusoknak csak az X / Y helye. A teszt a lefordított pályán ellenőrzi, hogy a végpontok pontosan az eltolással mozdulnak.
 
 ## Felület: elválasztók és témák
 
