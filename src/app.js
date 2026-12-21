@@ -17,6 +17,7 @@ import { evalExpr, exprToString, subExprs } from './cnc/expr.js';
 import { stockOf, simulateStock, rapidWarnings } from './cnc/stock.js';
 import { openToolList } from './ui/toollist.js';
 import { renumber } from './cnc/renumber.js';
+import { guessProgMode } from './cnc/guessmode.js';
 
 const SESSION_KEY = 'cnc-editor-session';
 let UID = 1;
@@ -28,7 +29,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.7.6';
+const VERSION = '0.7.7';
 
 class App {
   constructor() {
@@ -595,6 +596,7 @@ class App {
       if (a === 'sample') return this.loadSample();
       if (a === 'calc') return openCutCalc(this);
       if (a === 'tools') return openToolList(this);
+      if (a === 'moveMode') return this.moveDialog();
       if (a === 'renumL' || a === 'renumR') return this.renumberDialog(side);
       if (a === 'renum') return this.renumberDialog(this.focusSide());
       if (a === 'about') return this.about();
@@ -740,8 +742,47 @@ class App {
     this.pause(); this.time = 0;
     if (this.settings.view.hideCode && this.settings.view.hideSim) this.settings.view.hideCode = false;
     this.settings.view.codeTab = side; this.applyLayout();
-    this.recalc(side, true).then(() => { this.visibleViews().forEach(v => v.fit()); this.ensureRef(); });
+    this.recalc(side, true).then(() => { this.visibleViews().forEach(v => v.fit()); this.ensureRef(); this.offerModeSwitch(side, text, ref); });
     this.saveSessionSoon();
+  }
+  // Rossz üzemmódban megnyitott program: ha a tartalma egyértelműen marós (eszterga módban) vagy esztergás (marás módban), felajánlja az átvitelt
+  async offerModeSwitch(side, text, ref) {
+    if (!ref || ref.type === 'sample' || this._noModeOffer) return;
+    const cur = this.modeOf(this.machine()); if (cur === 'mt') return;
+    const g = guessProgMode(text); if (!g || g.mode === cur) return;
+    const to = g.mode === 'mill' ? 'Marás' : 'Eszterga';
+    const v = await new Promise(res => this.dialog({
+      title: 'Másik üzemmód programja?',
+      body: `<p>A(z) <b>${esc(this.docs[side].name || 'program')}</b> ${g.mode === 'mill' ? 'marógépes' : 'esztergaprogramnak'} ${g.mode === 'mill' ? 'programnak ' : ''}tűnik (${esc(g.why)}), de most <b>${cur === 'mill' ? 'Marás' : 'Eszterga'}</b> üzemmód van.</p><p>Átvigyem <b>${to}</b> üzemmódba? (Később is: ☰ → Program átvitele másik üzemmódba.)</p>`,
+      buttons: [['Marad itt', 'stay'], [`Átvitel: ${to}`, 'move', true]],
+      onClose: (val) => res(val),
+    }));
+    if (v === 'move') await this.moveToMode(side, g.mode);
+  }
+  // a fül programját egy másik üzemmódba viszi (ott a bal / egyetlen oldalra nyílik meg); a fájlhivatkozás és a módosítás megmarad
+  async moveToMode(side, mode) {
+    const d = this.docs[side];
+    if (!d || (!d.loaded && !d.dirty)) return this.status('Nincs megnyitott program.');
+    if (this.modeOf(this.machine()) === mode) return this.status('Már ebben az üzemmódban van.');
+    const text = d.editor.getText(), name = d.name || 'program', ref = d.ref, dirty = d.dirty;
+    d.dirty = false; await this.closeProgram(side);
+    this.setMachineMode(mode);
+    this._noModeOffer = true;
+    try { await this.loadDoc('L', name, text, ref); } finally { this._noModeOffer = false; }
+    if (dirty) { this.docs.L.dirty = true; this.updateName('L'); }
+    this.status(`${name} átvive: ${mode === 'mill' ? 'Marás' : mode === 'mt' ? 'Esztergamarás' : 'Eszterga'} üzemmód – ${this.machine().name}`);
+  }
+  moveDialog() {
+    const side = this.focusSide(), d = this.docs[side], cur = this.modeOf(this.machine());
+    if (!d || (!d.loaded && !d.dirty)) return this.status('Nincs megnyitott program.');
+    const names = { lathe: 'Eszterga', mill: 'Marás', mt: 'Eszt.-marás' };
+    const others = ['lathe', 'mill', 'mt'].filter(m => m !== cur);
+    this.dialog({
+      title: 'Program átvitele másik üzemmódba',
+      body: `<p>A(z) <b>${esc(d.name || 'program')}</b> most <b>${names[cur]}</b> üzemmódban van nyitva. Hová vigyem? (A fájl és a nem mentett módosítás megmarad; ott az utoljára használt gép lesz kiválasztva.)</p>`,
+      buttons: [['Mégse', null], ...others.map(m => [names[m], m])],
+      onClose: (v) => { if (v) this.moveToMode(side, v); },
+    });
   }
   async closeProgram(side) {
     const d = this.docs[side];
