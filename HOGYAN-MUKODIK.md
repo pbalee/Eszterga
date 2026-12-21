@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.7.5**-ös verzióra.
+Érvényes a **0.7.6**-os verzióra.
 
 ---
 
@@ -143,7 +143,7 @@ Ami nem egyértelmű vagy nem szimulált, azt a program **nem hagyja szó nélk�
 
 **Határértékek** (`src/cnc/checks.js`): a lefutott pályán a program megnézi, hogy G96 alatt van-e fordulatkorlát (G50 S) – ha nincs, és a szerszám kis átmérőre megy, kiszámolja, mekkora lenne ott a fordulat; hogy az előtolás illik-e a módhoz (fordulatonként 2 mm fölött, percenként 5 mm alatt gyanús); és hogy esztergán a szerszám nem megy-e a G28 referenciaponton túlra (ott a gép mozgástartományának a vége).
 
-**Gyorsjárat a nyersdarabba** (`src/cnc/stock.js`, csak esztergán, csak ha a gépnél be van kapcsolva a nyersdarab): a darab keresztmetszetét a program egy finom rácsra bontja (sugár × Z). A két revolver mondatait az idővonal szerinti sorrendben veszi; minden előtolásos pont a szerszám szabad oldala felé – Z+ irányban, sugárirányban pedig arra, amerre a sorban kevesebb anyag maradt (külső esztergálásnál kifelé, furatnál befelé) – leválasztja az anyagot. Ha egy G0 szakasz ezután még anyagos cellán halad át, az hiba. A modell szándékosan bőkezű: inkább maradjon el egy figyelmeztetés, mint hogy fölöslegesen riasszon.
+**Anyagleválasztás és gyorsjárat a nyersdarabba** (`src/cnc/stock.js`, csak esztergán, csak ha a gépnél be van kapcsolva a nyersdarab): a darab keresztmetszetét a program egy finom rácsra bontja (sugár × Z). A két revolver mondatait az idővonal szerinti sorrendben veszi. A szerszám alakját nem ismeri, ezért minden előtolásos pontban a mozgásra merőleges két irányba „benéz” (10 mm-en): amerre kevesebb az anyag, ott a szabad oldal, ahonnan a szerszám jön – arrafelé egy 10 mm-es sávot leválaszt. Ha mindkét oldalon tömör anyag van (fúrás, beszúrás), csak a csúcs helyét veszi el. Az egymás melletti fogások így együtt lefedik a leforgácsolt részt, és a kép követi a kontúrt. Egy G0 szakasz akkor hiba, ha legalább 1 mm-re az anyagban halad (a felület menti mozgás nem az).
 
 ## 5. Idővonal (`src/cnc/timeline.js`)
 
@@ -154,6 +154,7 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 ## 6. Rajzolás (`src/ui/simview.js`, `src/ui/millview.js`)
 
 - **Eszterga (2D)**: vízszintes nézetben (egy revolver) Z jobbra, X felfelé; függőlegesben a bal revolver a bal oldalon (tükrözve), a jobb a jobbon, Z felfelé. Egyetlen leképezés (`P(oldal, r, z)`) és annak megfordítása (`toWorld`) dönti el, hol jelenik meg egy pont – a mérés, a kijelölés és a nagyítás is ezen megy át. Az ívek pontokra bontva, a vonalstílus a mozgás típusa szerint (G0 piros szaggatott, G1 zöld, G28/G53 szürke pontozott).
+- **Eszterga nézet forgatása**: a pont képernyőre vetítése egy 2×2-es mátrix (`M`): az alap a függőleges vagy a vízszintes kép, erre jön a gépnél megjegyzett 90°-os forgatás. A mérés és a kijelölés ennek a megfordításával (a mátrix transzponáltjával) számol vissza, az illesztés pedig a pálya befoglaló téglalapjának elforgatott sarkaiból.
 - **Nézetek**: a gépnév melletti nézetválasztó üzemmódonként mást kínál. Esztergán a revolverek számát és a képet (sima eszterga = vízszintes, két revolver = függőleges) a gép beállításaiba írja (`sides`, `orient`). Marón és esztergamarón a 3D nézet irányát (előre megadott forgatási szögek, „preset”) gépenként megjegyzi (`viewPreset`), így üzemmód- vagy gépváltás után ugyanaz a nézet jön vissza; esztergamarón itt választható a kivitel is (vízszintes / függőleges).
 - **Marás, esztergamarás (3D)**: a pontokat néhány **forgatási képlet** (balra-jobbra fordítás, döntés, 90°-os elforgatás) a képernyő síkjára vetíti – ennyi az egész „3D-motor”. A nézetgombok csak ezeket a szögeket állítják be. A szerszám teste a szerszámtábla szerinti átmérővel, hosszal és csúcs alakkal rajzolódik: a test körgyűrűinek vetületét a program egy burkoló sokszöggel köti össze.
 - **Anyag (eszterga, ha be van kapcsolva a nyersdarab)**: a nyersdarab keresztmetszete egy finom rács; minden cellához feljegyzi, mikor választotta le a szerszám. Rajzoláskor csak összehasonlítja a cellák idejét a lejátszás idejével, és soronként összevont téglalapokkal festi meg, ami még megvan – ezért a lejátszás közben is gyors.

@@ -1,11 +1,10 @@
-// Opcionális nyersdarab (eszterga): gyorsjárat (G0) a még meglévő anyagba → figyelmeztetés.
+// Opcionális nyersdarab (eszterga): látható anyagleválasztás és gyorsjárat (G0) a még meglévő anyagba → figyelmeztetés.
 // A nyersdarab egy forgástest a munkadarab-koordinátában: külső Ø d, belső Ø di (furat, 0 = tömör),
 // a homlok Z-je z, és innen l hosszan a −Z felé tart.
-// Az anyagleválasztás egyszerű, szándékosan „bőkezű” modell (inkább maradjon el egy figyelmeztetés, mint
-// hogy fölöslegesen riasszon): minden előtolásos pont a szerszám szabad oldala felé (Z+ irányban, és
-// sugárirányban arra, amerre a sorban kevesebb anyag van – külső esztergálás kifelé, furatesztergálás befelé)
-// eltávolít mindent.
-
+// Anyagleválasztás: a szerszám alakját a program nem ismeri, ezért minden előtolásos pontban megnézi,
+// a mozgásra merőleges két irány közül merre van kevesebb anyag (ott a szabad oldal, ahonnan a szerszám jön),
+// és arrafelé egy korlátozott szélességű sávot (alapból 10 mm) leválaszt. Ha mindkét oldalon tömör anyag van
+// (fúrás, beszúrás), csak a csúcs helyét veszi el. A pályák egymás mellett így lefedik a leforgácsolt részt.
 export function stockOf(m) {
   const s = m && m.stock;
   if (!s || !s.on) return null;
@@ -39,38 +38,44 @@ export function simulateStock(chs, st, opts = {}) {
   const tol = opts.tol ?? 0.05;
   let now = 0;
 
-  const remove = (r, z) => {
-    r = Math.abs(r);
-    if (z > st.z1 + hz) return;   // a homlok fölött nincs mit leválasztani
-    let j0 = cj(z); if (z - (st.z0 + j0 * hz) < hz * 0.5) j0--;
-    j0 = Math.max(0, j0);
-    if (j0 >= nz) return;
-    const i = Math.min(nr - 1, Math.max(0, ci(r)));
-    // melyik oldalon kevesebb az anyag ebben a sorban?
-    const jj = Math.min(nz - 1, Math.max(0, cj(z)));
-    let out = 0, inn = 0;
-    for (let k = 0; k < nr; k++) if (T[jj * nr + k] === Infinity) { if (k > i) out++; else if (k < i) inn++; }
-    const outward = r >= st.R || (r > st.Ri && out <= inn);
-    if (r < st.Ri && !outward) return;
-    const kA = outward ? Math.max(0, i - 1) : 0, kB = outward ? nr - 1 : Math.min(nr - 1, i + 1);
-    for (let j = j0; j < nz; j++) for (let k = kA; k <= kB; k++) { const q = j * nr + k; if (T[q] === Infinity) T[q] = now; }
+  const reach = opts.reach ?? 10, probeLen = opts.probe ?? reach, step = Math.min(hr, hz) * 0.5;
+  const cellOf = (r, z) => { r = Math.abs(r); const i = ci(r), j = cj(z); return (i < 0 || i >= nr || j < 0 || j >= nz) ? -1 : j * nr + i; };
+  const isMat = (r, z) => { const q = cellOf(r, z); return q >= 0 && T[q] === Infinity; };
+  const cut = (r, z) => { const q = cellOf(r, z); if (q >= 0 && T[q] === Infinity) T[q] = now; };
+  // anyag a (r,z) pontból az (nr_, nz_) irányban, probeLen hosszon (0..1 arány)
+  const probe = (r, z, ur, uz) => { let n = 0, m = 0; for (let t = step; t <= probeLen; t += step) { m++; if (isMat(r + ur * t, z + uz * t)) n++; } return m ? n / m : 0; };
+  const sweep = (r, z, ur, uz, len) => { for (let t = 0; t <= len; t += step) cut(r + ur * t, z + uz * t); };
+  // dr, dz: a mozgás iránya (egységvektor) a pontban
+  const remove = (r, z, dr, dz) => {
+    if (r < 0) { r = -r; dr = -dr; }                // a tengelyen túl: tükörkép
+    cut(r, z);
+    const n1r = -dz, n1z = dr;                       // a két normális: (n1r, n1z) és az ellentettje
+    const a = probe(r, z, n1r, n1z), b = probe(r, z, -n1r, -n1z);
+    if (a === 0 && b === 0) return;                  // levegőben
+    if (a > 0.97 && b > 0.97) { sweep(r, z, n1r, n1z, step * 2); sweep(r, z, -n1r, -n1z, step * 2); return; } // tömörben: csak a csúcs
+    if (a < b) sweep(r, z, n1r, n1z, reach); else sweep(r, z, -n1r, -n1z, reach);
   };
   const inside = (r, z) => {
     r = Math.abs(r);
     if (r <= st.Ri + tol || r >= st.R - tol || z <= st.z0 + tol || z >= st.z1 - tol) return false;
-    const i = ci(r), j = cj(z);
-    return i >= 0 && i < nr && j >= 0 && j < nz && T[j * nr + i] === Infinity;
+    // csak ha a pont legalább „deep” mélyen (alapból 1 mm) az anyagban van – a felület menti mozgás nem hiba
+    const dp = opts.deep ?? 1;
+    return isMat(r, z) && isMat(r + dp, z) && isMat(r - dp, z) && isMat(r, z + dp) && isMat(r, z - dp);
   };
   const along = (sg, t0, f) => {
     const L = sg.len || Math.hypot(sg.to.r - sg.from.r, sg.to.z - sg.from.z);
     const n = Math.max(1, Math.ceil(L / (Math.min(hr, hz) * 0.5)));
+    let dr = 0, dz = 0;
+    if (sg.type !== 'arc' && L > 1e-12) { dr = (sg.to.r - sg.from.r) / L; dz = (sg.to.z - sg.from.z) / L; }
     for (let k = 0; k <= n; k++) {
       const u = k / n;
       let p;
-      if (sg.type === 'arc') { const a = sg.a0 + sg.sweep * u; p = { r: sg.c.r + sg.rad * Math.cos(a), z: sg.c.z + sg.rad * Math.sin(a) }; }
-      else p = { r: sg.from.r + (sg.to.r - sg.from.r) * u, z: sg.from.z + (sg.to.z - sg.from.z) * u };
+      if (sg.type === 'arc') {
+        const a = sg.a0 + sg.sweep * u, sgn = sg.sweep >= 0 ? 1 : -1;
+        p = { r: sg.c.r + sg.rad * Math.cos(a), z: sg.c.z + sg.rad * Math.sin(a) }; dr = -Math.sin(a) * sgn; dz = Math.cos(a) * sgn;
+      } else p = { r: sg.from.r + (sg.to.r - sg.from.r) * u, z: sg.from.z + (sg.to.z - sg.from.z) * u };
       now = t0 + (sg.dur || 0) * u;
-      if (f(p) === false) return;
+      if (f(p, dr, dz) === false) return;
     }
   };
 
@@ -88,7 +93,7 @@ export function simulateStock(chs, st, opts = {}) {
         let hit = null;
         along(sg, t0, p => { if (inside(p.r, p.z)) { hit = p; return false; } });
         if (hit) hits.push({ side, idx, seg: si, line: e.prog === 0 ? e.line : (e.callLine ?? e.line), at: hit, e });
-      } else along(sg, t0, p => { remove(p.r, p.z); });
+      } else along(sg, t0, (p, dr, dz) => { remove(p.r, p.z, dr, dz); });
     });
   }
   return { st, nr, nz, hr, hz, T, hits };

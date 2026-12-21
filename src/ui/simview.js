@@ -38,15 +38,25 @@ export class SimView {
   }
   // Vízszintes eszterga (egy revolver): Z jobbra, X felfelé. Különben (függőleges, két revolver): X oldalra, Z felfelé.
   get horiz() { const m = this.app.machine(); return !!(m && m.type === 'lathe' && m.orient === 'h' && this.sides.length === 1); }
+  // képernyő = (ox, oy) + k · M · (wx, wy), ahol wx = oldal·r, wy = z.
+  // Alap: függőleges (X oldalra, Z fel) vagy vízszintes (Z jobbra, X fel); utána a gépnél megadott 90°-os forgatás.
+  get M() {
+    let a, b, c, d;
+    if (this.horiz) { const sg = SIDE_SIGN[this.sides[0]]; [a, b, c, d] = [0, 1, -sg, 0]; } else [a, b, c, d] = [1, 0, 0, -1];
+    const m = this.app.machine(); const q = (((Math.round(((m && m.viewRot) || 0) / 90)) % 4) + 4) % 4;
+    for (let i = 0; i < q; i++) [a, b, c, d] = [-c, -d, a, b];      // 90° az óramutató irányába (képernyő: y lefelé)
+    return [a, b, c, d];
+  }
+  get plain() { const m = this.app.machine(); return !this.horiz && !((m && m.viewRot) % 360); }
   // világ (sugár r, z) -> képernyő
-  P(side, r, z) { return this.horiz ? [this.ox + z * this.k, this.oy - r * this.k] : [this.ox + SIDE_SIGN[side] * r * this.k, this.oy - z * this.k]; }
-  sx(side, r) { return this.ox + SIDE_SIGN[side] * r * this.k; }   // csak a függőleges nézethez
+  P(side, r, z) { return this.W2S(SIDE_SIGN[side] * r, z); }
+  sx(side, r) { return this.ox + SIDE_SIGN[side] * r * this.k; }   // csak az alap függőleges nézethez
   sy(z) { return this.oy - z * this.k; }
   // előjeles világ-koordináta (wx = oldal·r, wy = z) <-> képernyő
-  W2S(wx, wy) { if (this.horiz) { const sg = SIDE_SIGN[this.sides[0]]; return [this.ox + wy * this.k, this.oy - sg * wx * this.k]; } return [this.ox + wx * this.k, this.oy - wy * this.k]; }
+  W2S(wx, wy) { const [a, b, c, d] = this.M; return [this.ox + this.k * (a * wx + b * wy), this.oy + this.k * (c * wx + d * wy)]; }
   toWorld(px, py) {
-    if (this.horiz) { const sg = SIDE_SIGN[this.sides[0]]; return { wx: sg * (this.oy - py) / this.k, wy: (px - this.ox) / this.k }; }
-    return { wx: (px - this.ox) / this.k, wy: (this.oy - py) / this.k };
+    const [a, b, c, d] = this.M; const u = (px - this.ox) / this.k, v = (py - this.oy) / this.k;
+    return { wx: a * u + c * v, wy: b * u + d * v };             // M ortogonális: az inverze a transzponált
   }
 
   boundsSigned() {
@@ -69,18 +79,13 @@ export class SimView {
     const pad = 0.08;
     const rp = this.rightPad(), top = 22;
     const W = Math.max(20, this.w - rp), H = Math.max(20, this.h - top);
-    if (this.horiz) {
-      // Z vízszintesen, a (megjelenített) sugár függőlegesen
-      const sg = SIDE_SIGN[this.sides[0]]; const r0 = Math.min(sg * b.x0, sg * b.x1), r1 = Math.max(sg * b.x0, sg * b.x1);
-      const zw = Math.max(b.z1 - b.z0, 10), rh = Math.max(r1 - r0, 10);
-      this.k = Math.min(W / (zw * (1 + 2 * pad)), H / (rh * (1 + 2 * pad)));
-      this.ox = W / 2 - (b.z0 + b.z1) / 2 * this.k; this.oy = top + H / 2 + (r0 + r1) / 2 * this.k;
-    } else {
-      const bw = Math.max(b.x1 - b.x0, 10), bh = Math.max(b.z1 - b.z0, 10);
-      this.k = Math.min(W / (bw * (1 + 2 * pad)), H / (bh * (1 + 2 * pad)));
-      const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
-      this.ox = W / 2 - cx * this.k; this.oy = top + H / 2 + cz * this.k;
-    }
+    // a határoló téglalap sarkai a képernyő irányaiban (k = 1)
+    const [a, bb, c, d] = this.M;
+    const cs = [[b.x0, b.z0], [b.x1, b.z0], [b.x0, b.z1], [b.x1, b.z1]].map(([x, z]) => [a * x + bb * z, c * x + d * z]);
+    const u0 = Math.min(...cs.map(q => q[0])), u1 = Math.max(...cs.map(q => q[0])), v0 = Math.min(...cs.map(q => q[1])), v1 = Math.max(...cs.map(q => q[1]));
+    const bw = Math.max(u1 - u0, 10), bh = Math.max(v1 - v0, 10);
+    this.k = Math.min(W / (bw * (1 + 2 * pad)), H / (bh * (1 + 2 * pad)));
+    this.ox = W / 2 - (u0 + u1) / 2 * this.k; this.oy = top + H / 2 - (v0 + v1) / 2 * this.k;
     this.fitted = !!this.boundsSigned();
     this.userMoved = false;
     this.render();
@@ -270,10 +275,12 @@ export class SimView {
       const [ax0, ay0] = this.P(s0, 0, z0), [ax1, ay1] = this.P(s0, 0, z1);
       ctx.beginPath(); ctx.moveTo(ax1, ay1); ctx.lineTo(ax0, ay0); ctx.stroke();
       ctx.setLineDash([]); ctx.globalAlpha = 0.8; ctx.fillStyle = C.axis; ctx.font = '11px sans-serif';
-      if (this.horiz) {
-        ctx.fillText('Z+', ax1 - 18, ay1 - 4);
-        ctx.fillText('X+', this.ox + 4, 34);
-      } else ctx.fillText('Z+', ax1 + 4, ay1 + 10);
+      if (this.plain) ctx.fillText('Z+', ax1 + 4, ay1 + 10);
+      else {
+        ctx.fillText('Z+', ax1 + 4, ay1 - 4);
+        const rb = tl && tl.ch[s0] && tl.ch[s0].res.bounds; const [xx, xy] = this.P(s0, rb ? rb.rMax * 1.08 : 40, 0);
+        ctx.fillText('X+', xx + 4, xy + 12);
+      }
       ctx.restore();
     }
     // nullpont
@@ -291,7 +298,7 @@ export class SimView {
       ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 0.8; ctx.fillStyle = C.zero; ctx.font = '10px sans-serif';
       for (const s of this.sides) {
         const rb = tl && tl.ch[s] && tl.ch[s].res.bounds;
-        if (rb) { const [x, y] = this.P(s, rb.rMax * 1.04, 0); if (this.horiz) ctx.fillText('Z0', x + 3, y + 10); else ctx.fillText('Z0', s === 'L' ? x - 16 : x + 3, y - 3); }
+        if (rb) { const [x, y] = this.P(s, rb.rMax * 1.04, 0); if (!this.plain) ctx.fillText('Z0', x + 3, y - 3); else ctx.fillText('Z0', s === 'L' ? x - 16 : x + 3, y - 3); }
       }
       ctx.restore();
     }
@@ -355,7 +362,7 @@ export class SimView {
   }
   strokeSeg(side, sg, u0, u1) {
     const ctx = this.ctx;
-    if (sg.type === 'arc' && this.horiz) {
+    if (sg.type === 'arc' && !this.plain) {
       const n = Math.max(4, Math.ceil(Math.abs(sg.sweep * (u1 - u0)) * sg.rad * this.k / 4));
       for (let i = 0; i <= n; i++) { const q = segPoint(sg, u0 + (u1 - u0) * i / n), [x, y] = this.P(side, q.r, q.z); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
     } else if (sg.type === 'arc') {
