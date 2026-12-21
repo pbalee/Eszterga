@@ -173,7 +173,7 @@ body:not([data-theme="edgecam"]) .cm-line.ln-sim span { color: inherit; }
 
 /* ---------- Állapotsor ---------- */
 body[data-mtype="mill"] .lathe-only, body:not([data-mtype="mill"]) .mill-only { display: none !important; }
-body[data-mtype="mill"] #btnOpenL { font-size: 0; } body[data-mtype="mill"] #btnOpenL::after { content: "📂 Megnyitás"; font-size: 13px; }
+:is(body[data-mtype="mill"], body[data-single="1"]) #btnOpenL { font-size: 0; } :is(body[data-mtype="mill"], body[data-single="1"]) #btnOpenL::after { content: "📂 Megnyitás"; font-size: 13px; }
 .xyz { display: grid; grid-template-columns: 64px repeat(5, auto 1fr); gap: 4px; align-items: center; margin: 4px 0; }
 .xyz input { min-width: 0; }
 .macro-panel { width: min(980px, 98vw) !important; max-height: 82vh !important; }

@@ -31,7 +31,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.8.7';
+const VERSION = '0.8.8';
 
 class App {
   constructor() {
@@ -260,6 +260,9 @@ class App {
 
   // ---------- Üzemmód: eszterga / marás ----------
   modeOf(m) { return m.type === 'mill' ? (m.kinType === 'millturn' ? 'mt' : 'mill') : 'lathe'; }
+  // egyrevolveres (sima) eszterga: nincs bal / jobb, a program csak „program”
+  isSingle() { const m = this.machine(); return !!m && this.modeOf(m) === 'lathe' && m.sides !== 'dual' && m.turrets !== 2; }
+  sideLbl(s) { return this.isMill() || this.isSingle() ? 'Program' : SIDE_HU[s]; }
   isMT() { const m = this.machine(); return m.type === 'mill' && m.kinType === 'millturn'; }
   setMachineMode(mode) {
     const cur = this.machine();
@@ -344,14 +347,14 @@ class App {
     this.views.forEach(v => v.fit());
   }
   // eszterga – revolverek: csak bal / csak jobb / két revolver (a kép iránya marad)
-  setLatheLayout(sides) {
+  setLatheLayout(sides, turrets) {
     const m = this.machine(); if (this.modeOf(m) !== 'lathe') return;
     const was = this.latheNamed();
-    m.sides = sides;
+    m.sides = sides; m.turrets = turrets;
     if (sides !== 'dual' && !m.orient) m.orient = 'h';
     this.setLatheView(was || (sides === 'dual' ? 'v' : 'h'));
     this.saveSettings();
-    this.status(sides === 'dual' ? 'Két revolver' : sides === 'L' ? 'Csak a bal revolver' : 'Csak a jobb revolver');
+    this.status(turrets === 1 ? 'Egy revolveres (sima) eszterga' : sides === 'dual' ? 'Két revolver' : sides === 'L' ? 'Két revolverből csak a bal' : 'Két revolverből csak a jobb');
   }
   // üzemmódonként a választható nézetek: eszterga – revolverek és kép; marás – nézetirány; esztergamarás – kivitel + nézetirány
   viewOpts() {
@@ -407,7 +410,10 @@ class App {
     const mill = this.isMill();
     document.body.dataset.sides = mill ? 'L' : this.machine().sides;
     document.body.dataset.mtype = mill ? 'mill' : 'lathe';
-    $('#paneL .side-tag').textContent = mill ? 'PROGRAM' : 'BAL';
+    const single = this.isSingle();
+    document.body.dataset.single = single ? '1' : '0';
+    $('#paneL .side-tag').textContent = mill || single ? 'PROGRAM' : 'BAL';
+    $('#paneR .side-tag').textContent = single ? 'PROGRAM' : 'JOBB';
     $('#wrapM').classList.toggle('hidden', !mill);
     $('#wrapA').classList.toggle('hidden', mill);
     this.updateMillPresetUi();
@@ -653,7 +659,8 @@ class App {
       if (a === 'ocr') return openPhotoImport(this);
       if (a === 'renumL' || a === 'renumR') return this.renumberDialog(side);
       if (a === 'renum') return this.renumberDialog(this.focusSide());
-      if (a === 'layoutL' || a === 'layoutR' || a === 'layoutD') return this.setLatheLayout(a === 'layoutD' ? 'dual' : a.slice(-1));
+      if (a === 'layoutS') return this.setLatheLayout('L', 1);
+      if (a === 'layoutL' || a === 'layoutR' || a === 'layoutD') return this.setLatheLayout(a === 'layoutD' ? 'dual' : a.slice(-1), 2);
       if (a === 'about') return this.about();
       if (a === 'fontDown') return this.setFontSize(-1);
       if (a === 'fontUp') return this.setFontSize(+1);
@@ -1547,7 +1554,7 @@ class App {
     const P = $('#evalPanel'), B = $('#evBody');
     P.classList.remove('hidden');
     const d = this.docs[side]; const res = d.res;
-    $('#evSide').textContent = this.isMill() ? '' : `· ${SIDE_HU[side]}`;
+    $('#evSide').textContent = this.isMill() || this.isSingle() ? '' : `· ${SIDE_HU[side]}`;
     if (!res) { B.innerHTML = '<p>Nincs betöltött program ezen az oldalon.</p>'; return; }
     const line = this.editors[side].currentLine();
     const p = res.parsed && res.parsed[line];
@@ -1630,7 +1637,7 @@ class App {
     const sides = onlySide ? [onlySide] : this.activeSides();
     const rows = sides.map(s => {
       const r = this.refFor(s) || this.suggestRef(s);
-      return `<h4>${SIDE_HU[s]} revolver referenciapontja (G28)</h4>
+      return `<h4>${this.isSingle() ? 'A revolver' : SIDE_HU[s] + ' revolver'} referenciapontja (G28)</h4>
         <div class="xz"><span>X Ø</span><input type="number" step="0.001" name="x${s}" value="${r.x}"><span>Z</span><input type="number" step="0.001" name="z${s}" value="${r.z}"></div>`;
     }).join('');
     this.refDlgOpen = true;
@@ -1668,7 +1675,7 @@ class App {
         const st = this.findStop(prevT, this.time);
         if (st) {
           this.time = st.t; this.refreshPlayback(true); this.pause();
-          this.status(`⏸ M${st.code === 0 ? '00 programozott' : '01 opcionális'} stop – ${SIDE_HU[st.side]} sor ${st.line + 1}. Folytatás: ▶`);
+          this.status(`⏸ M${st.code === 0 ? '00 programozott' : '01 opcionális'} stop – ${this.sideLbl(st.side)} sor ${st.line + 1}. Folytatás: ▶`);
           return;
         }
       }
@@ -1712,7 +1719,7 @@ class App {
     this.focusLine = { side, line: d.res.trace[i].line };
     this.time = ch.t0[i] + d.res.trace[i].dur; // a mondat végére állunk
     this.refreshPlayback(true);
-    this.status(`Ugrás: ${SIDE_HU[side]} sor ${line + 1} – ${fmt(this.time, 1)} s`);
+    this.status(`Ugrás: ${this.sideLbl(side)} sor ${line + 1} – ${fmt(this.time, 1)} s`);
   }
   // ---------- visszavonás ----------
   updateHistBtns(s) {
@@ -1880,7 +1887,7 @@ class App {
     for (const s of tl.sides) {
       const st = stateAt(tl.ch[s], this.time); if (!st || !st.pos) continue;
       const e = st.e;
-      parts.push(`${SIDE_HU[s].toUpperCase()}: sor ${e.line + 1}${e.n != null ? ' N' + e.n : ''} ${e.tool || ''} X${(2 * st.pos.r).toFixed(3)} Z${st.pos.z.toFixed(3)}${st.waiting ? ' ⏳M' + e.sync : ''}`);
+      parts.push(`${this.sideLbl(s).toUpperCase()}: sor ${e.line + 1}${e.n != null ? ' N' + e.n : ''} ${e.tool || ''} X${(2 * st.pos.r).toFixed(3)} Z${st.pos.z.toFixed(3)}${st.waiting ? ' ⏳M' + e.sync : ''}`);
     }
     this.status(parts.join('   |   '));
   }
@@ -1899,7 +1906,7 @@ class App {
       const pos = e.pos1 || e.pos0 || e.m1;
       if (pos) {
         const t = this.techText(e, pos);
-        this.status(`${SIDE_HU[side]} sor ${line + 1}: ${t}`);
+        this.status(`${this.sideLbl(side)} sor ${line + 1}: ${t}`);
       }
     }
     this.renderViews();
@@ -1926,7 +1933,7 @@ class App {
       if (this.settings.view.codeTab !== side && this.machine().sides === 'dual' && window.innerWidth <= 820) { this.settings.view.codeTab = side; this.applyLayout(); }
       this.docs[side].editor.setPickLine(e.line, true);
     }
-    this.status(`${SIDE_HU[side]} sor ${e.line + 1}: ${this.techText(e, pt)}`);
+    this.status(`${this.sideLbl(side)} sor ${e.line + 1}: ${this.techText(e, pt)}`);
   }
   setCursorCoords(side, wx, wy) {
     const r = side === 'L' ? -wx : wx;
@@ -2036,7 +2043,7 @@ class App {
     const mill = this.isMill();
     for (const s of this.activeSides()) lists[s] = await this.platform.listLibrary(m.id, this.libSide(s)).catch(() => []);
     const body = `<p class="hint">Adatmappa: <b>${esc(this.platform.dataFolderLabel())}</b><br>Mappák: ${mill ? esc(m.name) + '/programok' : esc(m.name) + '/bal és ' + esc(m.name) + '/jobb'}</p>` +
-      this.activeSides().map(s => `<h4>${mill ? 'Programok (' + esc(m.name) + '/programok)' : SIDE_HU[s] + ' revolver (' + esc(m.name) + '/' + (s === 'L' ? 'bal' : 'jobb') + ')'}</h4><div class="filelist">${lists[s].length ? lists[s].map((f, i) => `<button type="button" data-side="${s}" data-i="${i}">${esc(f.name)}</button>`).join('') : '<span class="hint">(üres)</span>'}</div>`).join('');
+      this.activeSides().map(s => `<h4>${mill ? 'Programok (' + esc(m.name) + '/programok)' : (this.isSingle() ? 'Programok' : SIDE_HU[s] + ' revolver') + ' (' + esc(m.name) + '/' + (s === 'L' ? 'bal' : 'jobb') + ')'}</h4><div class="filelist">${lists[s].length ? lists[s].map((f, i) => `<button type="button" data-side="${s}" data-i="${i}">${esc(f.name)}</button>`).join('') : '<span class="hint">(üres)</span>'}</div>`).join('');
     const dlg = this.dialog({ title: 'CNC-Editor könyvtár', body, buttons: [['Adatmappa…', 'folder'], ['Bezár', null]], onClose: (v) => { if (v === 'folder') this.chooseFolder(); } });
     dlg.querySelectorAll('.filelist button').forEach(b => b.onclick = async () => {
       const s = b.dataset.side, f = lists[s][+b.dataset.i];
@@ -2083,7 +2090,7 @@ class App {
         <label class="row">Gép neve (mappanév is)<input type="text" name="mName" value="${esc(m.name)}"></label>
         <label class="row">Gép típusa <select name="mType">${opt('lathe', this.modeOf(m), 'Eszterga (1 vagy 2 revolver)')}${opt('mill', this.modeOf(m), 'Marógép / megmunkálóközpont (5 tengely, A/C)')}${opt('mt', this.modeOf(m), 'Esztergamaró (X Y Z, B fej, C orsó)')}</select></label>
         ${m.type === 'mill' ? this.millSettingsHtml(m, opt) : `
-        <label class="row">Revolverek <select name="mSides">${opt('dual', m.sides, 'Két revolver (bal + jobb)')}${opt('L', m.sides, 'Egy revolver – bal oldalon')}${opt('R', m.sides, 'Egy revolver – jobb oldalon')}</select></label>
+        <label class="row">Revolverek <select name="mSides">${(() => { const cur = m.sides === 'dual' ? 'dual' : m.turrets === 2 ? 'd' + m.sides : 'S' + m.sides; return opt('S' + (m.sides === 'R' && m.turrets !== 2 ? 'R' : 'L'), cur, 'Egy revolver (sima eszterga)') + opt('dual', cur, 'Két revolver (bal + jobb)') + opt('dL', cur, 'Két revolverből csak a bal') + opt('dR', cur, 'Két revolverből csak a jobb'); })()}</select></label>
         <label class="row">Nézet <select name="mOrient">${opt('h', m.orient || 'v', 'Vízszintes: Z jobbra, X felfelé (egy revolvernél)')}${opt('v', m.orient || 'v', 'Függőleges: X oldalra, Z felfelé')}</select></label>
         <h4>Nyersdarab (nem kötelező)</h4>
         <p class="hint">Alakos előgyártmánynál hagyd kikapcsolva. Bekapcsolva a nézetben megjelenik, és a program szól, ha egy gyorsjárat (G0) a még le nem esztergált anyagba menne.</p>
@@ -2305,7 +2312,7 @@ class App {
       m.sides = 'L';
       return;
     }
-    m.sides = E.mSides.value;
+    { const v = E.mSides.value; m.sides = v === 'dual' ? 'dual' : v.slice(1); m.turrets = v[0] === 'S' ? 1 : 2; }
     if (E.mOrient) m.orient = E.mOrient.value;
     if (E.stOn) { const nv = n => { const v = parseFloat(String(E[n].value).replace(',', '.')); return isFinite(v) ? v : 0; }; m.stock = { on: E.stOn.checked, d: nv('stD'), l: nv('stL'), di: nv('stDi'), z: nv('stZ') }; }
     const ref = (x, z) => { const a = parseFloat(E[x].value), b = parseFloat(E[z].value); return isFinite(a) && isFinite(b) ? { x: a, z: b } : null; };
@@ -2346,7 +2353,7 @@ class App {
     for (const w of this.timeline?.warnings || []) items.push({ s: w.lineL != null ? 'L' : 'R', line: w.lineL ?? w.lineR, msg: w.msg });
     const dlg = this.dialog({
       title: 'Figyelmeztetések',
-      body: `<div class="filelist">${items.map((w, i) => `<button type="button" data-i="${i}">${SIDE_HU[w.s]} sor ${w.line + 1}: ${esc(w.msg)}</button>`).join('') || 'Nincs.'}</div>`,
+      body: `<div class="filelist">${items.map((w, i) => `<button type="button" data-i="${i}">${this.sideLbl(w.s)} sor ${w.line + 1}: ${esc(w.msg)}</button>`).join('') || 'Nincs.'}</div>`,
       buttons: [['Bezár', null]],
     });
     dlg.querySelectorAll('.filelist button').forEach(b => b.onclick = () => {
