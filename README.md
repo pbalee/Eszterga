@@ -390,7 +390,6 @@ CNC-Editor/
 | Ctrl+Tab / Ctrl+Shift+Tab | következő / előző fül (azon az oldalon, ahol a kurzor van) |
 | Ctrl+W | a szerkesztőben lévő program bezárása |
 | Ctrl+Q | minden nyitott program bezárása (nem mentettnél egyszer kérdez) |
-
 | Ctrl+F | keresés a kódban |
 | Esc | mérés vége, kijelölés törlése, listák bezárása |
 | Dupla kattintás a kódban | a szimuláció odaugrik |
