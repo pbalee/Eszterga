@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.7.7** · Készítő: **pbalee**
+Jelenlegi verzió: **0.7.8** · Készítő: **pbalee**
 
 ---
 
@@ -203,6 +203,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - **`#3000` riasztás**: a szimuláció megáll, piros sávban a hibaüzenet.
 - Rendszerváltozók: `#4001…` modális adatok, `#5001…` / `#5021…` pozíciók, aktuális szerszám (Mazak `#3020`), szerszámhossz / -átmérő a szerszámtáblából (alap: Fanuc `#11000+T` / `#13000+T`, Mazak `#60000+T` / `#61000+T`, állítható).
 - **3D nézet**: gyorsgombok jobb alul (eszterga, felül, alul, elöl, hátul, bal, jobb, 4 izometrikus, ⟲ / ⟳ 90°-os elforgatás), szabad forgatás (↻ gomb, vagy jobb egérgomb, vagy Shift+húzás), zoom, mozgatás.
+- **Nyersdarab – nem kötelező**: ⚙ → Gép → *Nyersdarab*: **téglatest** (X-tól–X-ig, Y-tól–Y-ig) vagy **függőleges henger** (Ø, középpont), felső Z és magasság, **furattal** (Ø, középpont – üresen a darab közepén). A G54-hez képest; a nézetben halványan, szaggatott körvonallal látszik (gépi nézetben a G54 eltolással). Marón anyagleválasztást még nem számol.
 - Koordináta-rendszer a rajzon: **munkadarab** (A/C visszaforgatva – pl. a C-vel osztott osztókör furatai a helyükön), **program** (G54…), **gép**.
 - **Arányos szerszám** a szerszámtábla szerinti átmérővel, kinyúlással és csúcs alakkal; A/C döntésnél a dőlésnek megfelelően.
 - Technológia dobozban: vágósebesség (ha ismert az átmérő), előtolás, **körinterpolációnál a kész furat / csap átmérője**, csúcsos szerszámnál **a csúcs és a teljes átmérő mélysége**.
@@ -349,7 +350,7 @@ Méretek: ⚙ Beállítások → **Betűméret a szerkesztőben** (vagy gyorsan:
 | Referenciapont | bal / jobb G28 (munkadarab-koordinátában, X átmérőben) | G28 és G30 P2 (gépkoordinátában) | G28 és G30 P2; G53 nullpont (szerszámcsere-hely) a G54-hez képest – felső fej és alsó revolver |
 | Kódok | szinkron M-kód tartomány | – | marómód / esztergamód M-kódjai (alap: M200, M300 / M202, M302), fő- / ellenorsó (M901 / M902), szinkron (M950–M999), W = ellenorsó tengely |
 | Tengelyek | G2/G3 irány oldalanként | A tengely forgáspontja, A/C forgásirány | X átmérő / sugár, B0 iránya, B és C forgásirány, G2/G3 csere |
-| Darab | nyersdarab (nem kötelező: Ø × hossz, furat Ø, homlok Z) – gyorsjárat-ellenőrzés | – | nyersdarab (Ø × hossz, homlok Z), ellenorsó koordinátarendszerei, kész darab hossza (0 = a leszúrásból) |
+| Darab | nyersdarab (nem kötelező: Ø × hossz, furat Ø, homlok Z) – gyorsjárat-ellenőrzés | nyersdarab (nem kötelező: téglatest vagy henger, felső Z, magasság, furat) | nyersdarab (Ø × hossz, furat Ø, homlok Z), ellenorsó koordinátarendszerei, kész darab hossza (0 = a leszúrásból) |
 | Szimuláció | gyorsjárat, szerszámcsere ideje | gyorsjárat, forgó tengely gyorsjárat, szerszámcsere ideje, szerszámtábla változói | ugyanaz, mint a marógépnél, + fordulatkorlát |
 
 Gyári gépek: *Vízszintes eszterga* (egy revolver, ez az alapértelmezett), *Két revolveres eszterga*, *Maró Fanuc*, *Maró EIA*, *Esztergamaró*, *Függőleges esztergamaró* – mind átnevezhető, a beállításaik szabadon módosíthatók. Korábbi telepítésnél a *Vízszintes eszterga* a lista elejére kerül, a kiválasztott gép nem változik.

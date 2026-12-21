@@ -212,6 +212,7 @@ export class MillView {
     ctx.fillStyle = g; ctx.fillRect(0, 0, this.w, this.h);
     const r = this.res; const tl = this.app.timeline; const T = this.app.time; const view = this.app.settings.view;
     if (this.mt && this.frame === 'part') this.drawStock(C);
+    if (!this.mt) this.drawMillStock(C, r);
     // tengelykereszt a nullpontban
     if (this.frame !== 'mach') this.drawTriad([0, 0, 0], C, 'G54');
     else if (r) for (const [k, z] of Object.entries(r.zero || {})) this.drawTriad([z.off.x, z.off.y, z.off.z], C, k);
@@ -349,9 +350,49 @@ export class MillView {
     ctx.globalAlpha = .35; ctx.setLineDash([4, 4]);
     for (const P of [A, B]) { ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }
     ctx.beginPath(); hull.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke();
+    // furat
+    const Di = parseFloat(m.mt.stockDi);
+    if (Di > 0 && Di < D) {
+      const ringI = z => { const P = []; for (let k = 0; k <= N; k++) { const a = k / N * Math.PI * 2; P.push(this.proj([Di / 2 * Math.cos(a), Di / 2 * Math.sin(a), z])); } return P; };
+      ctx.globalAlpha = .5; for (const P of [ringI(z1), ringI(z1 - L)]) { ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }
+      ctx.globalAlpha = .35;
+    }
     // forgástengely
     ctx.setLineDash([12, 4, 2, 4]); const c0 = this.proj([0, 0, z1 + Math.max(10, L * 0.15)]), c1 = this.proj([0, 0, z1 - L * 1.1]);
     ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.stroke();
+    ctx.restore();
+  }
+  // maró nyersdarab: téglatest vagy függőleges henger, furattal (G54-hez képest; gépi nézetben a G54 eltolásával)
+  drawMillStock(C, r) {
+    const s = this.app.machine().mstock; if (!s || !s.shape || s.shape === 'none') return;
+    const H = +s.h, zt = +s.z || 0; if (!(H > 0)) return;
+    let off = [0, 0, 0];
+    if (this.frame === 'mach') { const z = r && r.zero && (r.zero.G54 || Object.values(r.zero)[0]); if (z && z.off) off = [z.off.x || 0, z.off.y || 0, z.off.z || 0]; }
+    const P = (x, y, z) => this.proj([x + off[0], y + off[1], z + off[2]]);
+    const N = 48; let outer, cx, cy;
+    if (s.shape === 'box') {
+      const x0 = Math.min(+s.x0, +s.x1), x1 = Math.max(+s.x0, +s.x1), y0 = Math.min(+s.y0, +s.y1), y1 = Math.max(+s.y0, +s.y1);
+      if (!(x1 > x0 && y1 > y0)) return;
+      outer = [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]; cx = (x0 + x1) / 2; cy = (y0 + y1) / 2;
+    } else {
+      const R = +s.d / 2; if (!(R > 0)) return; cx = +s.cx || 0; cy = +s.cy || 0;
+      outer = []; for (let k = 0; k <= N; k++) { const a = k / N * Math.PI * 2; outer.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+    }
+    const top = outer.map(([x, y]) => P(x, y, zt)), bot = outer.map(([x, y]) => P(x, y, zt - H));
+    const ctx = this.ctx; ctx.save(); ctx.strokeStyle = C.simText; ctx.fillStyle = C.simText; ctx.lineWidth = 1;
+    const hull = convexHull(top.concat(bot));
+    ctx.globalAlpha = .08; ctx.beginPath(); hull.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = .4; ctx.setLineDash([4, 4]);
+    for (const L of [top, bot]) { ctx.beginPath(); L.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }
+    if (s.shape === 'box') for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(top[k][0], top[k][1]); ctx.lineTo(bot[k][0], bot[k][1]); ctx.stroke(); }
+    else { ctx.beginPath(); hull.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke(); }
+    // furat
+    const hd = +s.hd;
+    if (hd > 0) {
+      const hx = s.hx != null ? +s.hx : cx, hy = s.hy != null ? +s.hy : cy, R = hd / 2;
+      ctx.globalAlpha = .55; ctx.setLineDash([2, 3]);
+      for (const z of [zt, zt - H]) { ctx.beginPath(); for (let k = 0; k <= N; k++) { const a = k / N * Math.PI * 2, q = P(hx + R * Math.cos(a), hy + R * Math.sin(a), z); if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); } ctx.stroke(); }
+    }
     ctx.restore();
   }
   drawTriad(o, C, label) {
