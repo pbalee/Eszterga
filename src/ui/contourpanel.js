@@ -106,7 +106,7 @@ export class ContourPanel {
   render() {
     const st = this.st, B = $('#cofBody'); if (!st || !B) return;
     const app = this.app, dual = !this.mill && app.activeSides().length > 1;
-    $('#cofSide').textContent = this.mill ? '' : `· ${SIDE_HU[st.side]}`;
+    $('#cofSide').textContent = this.mill || app.isSingle() ? '' : `· ${SIDE_HU[st.side]}`;
     const ln = v => v == null ? '<i>nincs kijelölve</i>' : `<b>${v + 1}. sor</b>`;
     const pickBtn = (k, lbl) => `<button type="button" data-pick="${k}" class="${st.picking === k ? 'on' : ''}">${st.picking === k ? '… érintsd meg a pályát' : lbl}</button>`;
     const axRow = a => `<div class="cof-ax"><span class="cof-l">${a}${!this.mill && a === 'X' ? ' <small>(átmérő)</small>' : ''}</span>

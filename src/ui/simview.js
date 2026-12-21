@@ -393,7 +393,8 @@ export class SimView {
       }
     } else {
       ctx.fillStyle = C.simText; ctx.globalAlpha = 0.6; ctx.font = '14px sans-serif';
-      ctx.fillText('Tölts be egy programot (Bal / Jobb megnyitás)', 16, 28); ctx.globalAlpha = 1;
+      const single = this.app.isSingle && this.app.isSingle();
+      ctx.fillText(single ? 'Tölts be egy programot (📂 megnyitás)' : 'Tölts be egy programot (Bal / Jobb megnyitás)', 16, single ? 22 : 40); ctx.globalAlpha = 1;
     }
     // referenciapontok
     for (const s of this.sides) {
@@ -418,7 +419,8 @@ export class SimView {
     this.drawMeasure(C);
     // oldal felirat
     ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = C.simText; ctx.globalAlpha = 0.75;
-    if (this.sides.length === 2) { ctx.fillText('◀ BAL revolver', 8, 16); const t = 'JOBB revolver ▶'; ctx.fillText(t, this.w - ctx.measureText(t).width - 8, 16); }
+    if (this.app.isSingle && this.app.isSingle()) { /* sima esztergán nincs oldalfelirat */ }
+    else if (this.sides.length === 2) { ctx.fillText('◀ BAL revolver', 8, 16); const t = 'JOBB revolver ▶'; ctx.fillText(t, this.w - ctx.measureText(t).width - 8, 16); }
     else { const t = SIDE_NAME[this.sides[0]] + ' revolver'; ctx.fillText(t, this.sides[0] === 'L' ? 8 : this.w - ctx.measureText(t).width - 8, 16); }
     ctx.globalAlpha = 1;
   }
