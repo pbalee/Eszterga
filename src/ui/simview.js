@@ -37,7 +37,7 @@ export class SimView {
     return nx && !nx.classList.contains('hidden') ? 4 : 46;
   }
   // Vízszintes eszterga (egy revolver): Z jobbra, X felfelé. Különben (függőleges, két revolver): X oldalra, Z felfelé.
-  get horiz() { const m = this.app.machine(); return !!(m && m.type === 'lathe' && m.orient === 'h' && this.sides.length === 1); }
+  get horiz() { const m = this.app.machine(); return !!(m && m.type === 'lathe' && m.orient === 'h' && m.sides !== 'dual' && this.sides.length === 1); }
   // képernyő = (ox, oy) + k · M · (wx, wy), ahol wx = oldal·r, wy = z.
   // Alap: függőleges (X oldalra, Z fel) vagy vízszintes (Z jobbra, X fel); utána a gépnél megadott 90°-os forgatás.
   get M() {

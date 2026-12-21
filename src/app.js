@@ -30,7 +30,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.8.5';
+const VERSION = '0.8.6';
 
 class App {
   constructor() {
@@ -296,29 +296,61 @@ class App {
     const lbl = $('#sidesLbl'); if (!lbl) return;
     const mode = this.modeOf(this.machine()), opts = this.viewOpts(), cur = opts.find(o => o.on && o.short);
     let txt = cur ? cur.short : (mode !== 'lathe' ? 'Szabad nézet' : 'Nézet');
-    if (mode === 'lathe') { const m = this.machine(); txt += m.viewTilt ? ' · 3D' : ''; }
+    if (mode === 'lathe') { const v = LATHE_VIEWS.find(q => q.k === this.latheNamed()); txt = v ? v.short : 'Szabad nézet'; }
     else if (mode === 'mt') { const k = opts.find(o => o.kind === 'kiv' && o.on); if (k) txt = (k.k === 'kiv-v' ? 'Függ.' : 'Vízsz.') + ' · ' + txt; }
     lbl.textContent = 'Nézet: ' + txt;
     // a lista: esztergán a revolverek / kép + sík vagy térbeli; esztergamarón a kivitel (az irányokat a rács adja); marón csak a rács
     const box = $('#vpList'); if (!box) return;
     let items = [];
     if (mode === 'lathe') {
-      const m = this.machine(), t = m.viewTilt;
-      items = [{ cap: 'Revolverek, elrendezés' }, ...opts, { sep: true }, { cap: 'Irány' },
-        { label: 'Síkban (alap)', on: !t, run: () => this.latheTilt(null) },
-        { label: 'Térben (3D)', on: !!t, run: () => this.latheTilt([35, 25]) },
-        { row: [{ label: '⟲ 90°', run: () => $('#btnRotL').click() }, { label: '⟳ 90°', run: () => $('#btnRotR').click() }] }];
+      const cur = this.latheNamed();
+      items = [{ cap: 'Irány' }, ...LATHE_VIEWS.map(v => ({ label: v.label, on: cur === v.k, run: () => this.setLatheView(v.k) })),
+        { row: [{ label: '⟲ −90°', run: () => $('#btnRotL').click() }, { label: '⟳ +90°', run: () => $('#btnRotR').click() }] }];
     } else if (mode === 'mt') items = [{ cap: 'Kivitel' }, ...opts.filter(o => o.kind === 'kiv')];
     const run = [];
     const btn = o => { run.push(o.run); return `<button type="button" data-i="${run.length - 1}" class="${o.on ? 'on' : ''}">${esc(o.label)}</button>`; };
     box.innerHTML = items.map(o => o.sep ? '<hr>' : o.cap ? `<span class="vp-cap">${esc(o.cap)}</span>` : o.row ? `<span class="vp-row">${o.row.map(btn).join('')}</span>` : btn(o)).join('');
     box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { run[+b.dataset.i](); this.fillViewLbl(); this.saveSettings(); });
   }
-  // eszterga: térbeli billentés beállítása (null = vissza a síkba)
-  latheTilt(t) {
-    const m = this.machine();
-    if (t) m.viewTilt = t; else delete m.viewTilt;
+  // eszterga – nevezetes nézetek: a kép iránya (vízszintes / függőleges), elforgatás és térbeli billentés együtt
+  // két revolvernél a kép alapból függőleges; a vízszinteshez 90°-kal elforgatja (Z jobbra)
+  latheNamed() {
+    const m = this.machine(), dual = m.sides === 'dual', rot = ((m.viewRot || 0) % 360 + 360) % 360, t = m.viewTilt;
+    const horiz = dual ? rot === this.dualHorizRot() : (m.orient === 'h' && rot === 0);
+    const vert = dual ? rot === 0 : (m.orient !== 'h' && rot === 0);
+    if (!t) return horiz ? 'h' : vert ? 'v' : null;
+    if (!horiz) return null;
+    if (t[0] === 0 && t[1] === 90) return 'top';
+    if (t[0] === 45 && t[1] === 35) return 'iso';
+    return null;
+  }
+  dualHorizRot() {   // melyik 90°-os forgatásnál mutat a Z jobbra a két revolveres (függőleges) képen
+    const v = this.views[0]; if (!v) return 90;
+    const m = this.machine(), r0 = m.viewRot, t0 = m.viewTilt; delete m.viewTilt;
+    m.viewRot = 90; const b = v.M[1]; m.viewRot = r0; if (t0) m.viewTilt = t0;
+    return b > 0 ? 90 : 270;
+  }
+  setLatheView(k) {
+    const m = this.machine(), dual = m.sides === 'dual';
+    delete m.viewTilt; m.viewRot = 0;
+    if (dual) m.orient = 'v';
+    if (k === 'v') { if (!dual) m.orient = 'v'; }
+    else { if (dual) m.viewRot = this.dualHorizRot(); else m.orient = 'h'; }
+    if (k === 'top') m.viewTilt = [0, 90];
+    if (k === 'iso') m.viewTilt = [45, 35];
+    this.views.forEach(v => { v.fitted = false; });
+    this.afterMachineChange();
     this.views.forEach(v => v.fit());
+  }
+  // eszterga – revolverek: csak bal / csak jobb / két revolver (a kép iránya marad)
+  setLatheLayout(sides) {
+    const m = this.machine(); if (this.modeOf(m) !== 'lathe') return;
+    const was = this.latheNamed();
+    m.sides = sides;
+    if (sides !== 'dual' && !m.orient) m.orient = 'h';
+    this.setLatheView(was || (sides === 'dual' ? 'v' : 'h'));
+    this.saveSettings();
+    this.status(sides === 'dual' ? 'Két revolver' : sides === 'L' ? 'Csak a bal revolver' : 'Csak a jobb revolver');
   }
   // üzemmódonként a választható nézetek: eszterga – revolverek és kép; marás – nézetirány; esztergamarás – kivitel + nézetirány
   viewOpts() {
@@ -617,6 +649,7 @@ class App {
       if (a === 'ocr') return openPhotoImport(this);
       if (a === 'renumL' || a === 'renumR') return this.renumberDialog(side);
       if (a === 'renum') return this.renumberDialog(this.focusSide());
+      if (a === 'layoutL' || a === 'layoutR' || a === 'layoutD') return this.setLatheLayout(a === 'layoutD' ? 'dual' : a.slice(-1));
       if (a === 'about') return this.about();
       if (a === 'fontDown') return this.setFontSize(-1);
       if (a === 'fontUp') return this.setFontSize(+1);
@@ -2387,6 +2420,12 @@ function toHex(c) {
   const ctx = document.createElement('canvas').getContext('2d'); ctx.fillStyle = c; return ctx.fillStyle;
 }
 // revolverek + nézet választó: sima (vízszintes) eszterga vagy két revolveres (függőleges) gép
+const LATHE_VIEWS = [
+  { k: 'h', short: 'Sima eszterga', label: 'Sima eszterga (Z jobbra, X fel)' },
+  { k: 'v', short: 'Függőleges eszterga', label: 'Függőleges eszterga (Z fel, X oldalra)' },
+  { k: 'top', short: 'Felülnézet', label: 'Felülnézet (mint marásnál)' },
+  { k: 'iso', short: 'Izometrikus', label: 'Izometrikus (3D)' },
+];
 const SIDE_OPTS = [
   { k: 'h-L', sides: 'L', orient: 'h', short: 'Sima eszterga', label: 'Sima eszterga (bal revolver)' },
   { k: 'h-R', sides: 'R', orient: 'h', short: 'Sima (jobb rev.)', label: 'Sima eszterga (jobb revolver)' },
