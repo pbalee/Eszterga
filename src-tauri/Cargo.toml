@@ -1,6 +1,6 @@
 [package]
 name = "eszterga"
-version = "0.7.7"
+version = "0.7.8"
 description = "Eszterga CNC Editor – Windows (WebView2)"
 authors = ["pbalee"]
 license = "MIT"

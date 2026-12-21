@@ -29,7 +29,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.7.7';
+const VERSION = '0.7.8';
 
 class App {
   constructor() {
@@ -2056,6 +2056,28 @@ class App {
       dlg.close('reopen'); this.fillMachineSel(); this.openSettings();
     };
   }
+  // maró nyersdarab (nem kötelező): téglatest vagy henger, furattal – a G54 nullponthoz képest
+  millStockHtml(m) {
+    const s = m.mstock || {}, v = (x) => (x == null || x === '' ? '' : x);
+    const inp = (n, val, ph = '') => `<input type="number" step="0.1" name="${n}" value="${v(val)}" placeholder="${ph}">`;
+    return `
+        <h4>Nyersdarab (nem kötelező)</h4>
+        <p class="hint">A G54 nullponthoz képest. A nézetben látszik (halványan, szaggatott körvonallal); marón anyagleválasztást még nem számol.</p>
+        <label class="row">Alak <select name="msShape"><option value="none"${!s.shape || s.shape === 'none' ? ' selected' : ''}>Nincs</option><option value="box"${s.shape === 'box' ? ' selected' : ''}>Téglatest</option><option value="cyl"${s.shape === 'cyl' ? ' selected' : ''}>Henger (függőleges tengellyel)</option></select></label>
+        <p class="hint"><b>Téglatest:</b></p>
+        <div class="xz"><span>X-tól</span>${inp('msX0', s.x0, '0')}<span>X-ig</span>${inp('msX1', s.x1, '100')}</div>
+        <div class="xz" style="margin-top:4px"><span>Y-tól</span>${inp('msY0', s.y0, '0')}<span>Y-ig</span>${inp('msY1', s.y1, '60')}</div>
+        <p class="hint"><b>Henger:</b></p>
+        <div class="xz"><span>Ø</span>${inp('msD', s.d, '80')}<span>Közép X</span>${inp('msCX', s.cx, '0')}<span>Y</span>${inp('msCY', s.cy, '0')}</div>
+        <p class="hint"><b>Mindkettőnél:</b></p>
+        <div class="xz"><span>Felső Z</span>${inp('msZ', s.z, '0')}<span>Magasság</span>${inp('msH', s.h, '30')}</div>
+        <div class="xz" style="margin-top:4px"><span>Furat Ø</span>${inp('msHD', s.hd, '0 = nincs')}<span>Közép X</span>${inp('msHX', s.hx, 'darab közepe')}<span>Y</span>${inp('msHY', s.hy, 'darab közepe')}</div>`;
+  }
+  readMillStock(E) {
+    if (!E.msShape) return undefined;
+    const n = (k, d = null) => { const v = parseFloat(String(E[k]?.value ?? '').replace(',', '.')); return isFinite(v) ? v : d; };
+    return { shape: E.msShape.value, x0: n('msX0', 0), x1: n('msX1', 100), y0: n('msY0', 0), y1: n('msY1', 60), d: n('msD', 80), cx: n('msCX', 0), cy: n('msCY', 0), z: n('msZ', 0), h: n('msH', 30), hd: n('msHD', 0), hx: n('msHX'), hy: n('msHY') };
+  }
   millSettingsHtml(m, opt) {
     if (m.kinType === 'millturn') return this.mtSettingsHtml(m, opt);
     const r1 = m.ref1 || {}, r2 = m.ref2 || {}, k = m.kin || {};
@@ -2074,6 +2096,7 @@ class App {
         <label class="row">Hossz: #alap + T<input type="number" name="tLen" value="${m.toolLenBase ?? 11000}"></label>
         <label class="row">Átmérő: #alap + T<input type="number" name="tDia" value="${m.toolDiaBase ?? 13000}"></label>
         <label class="row">Aktuális szerszám száma (#, 0 = nincs)<input type="number" name="tCur" value="${m.curToolVar ?? 0}"></label>
+        ${this.millStockHtml(m)}
         <h4>Szimuláció</h4>
         <label class="row">Gyorsjárat (mm/perc)<input type="number" name="rapid" value="${m.rapid}"></label>
         <label class="row">Forgó tengely gyorsjárat (fok/perc)<input type="number" name="rapidRot" value="${m.rapidRot ?? 10000}"></label>
@@ -2111,7 +2134,7 @@ class App {
         <label class="row">Ellenorsó koordinátarendszerei<input type="text" name="mtSub" value="${esc(Array.isArray(t.subWcs) ? t.subWcs.join(', ') : t.subWcs || '')}" placeholder="pl. G55"></label>
         <label class="row">Kész darab hossza (mm, 0 = a leszúrásból)<input type="number" step="0.01" name="mtSubLen" value="${t.subLen || 0}"></label>
         <h4>Nyersdarab a nézetben (0 = nincs)</h4>
-        <div class="xz"><span>Ø</span><input type="number" step="0.1" name="mtSD" value="${t.stockD || 0}"><span>Hossz</span><input type="number" step="0.1" name="mtSL" value="${t.stockL || 0}"></div>
+        <div class="xz"><span>Ø</span><input type="number" step="0.1" name="mtSD" value="${t.stockD || 0}"><span>Hossz</span><input type="number" step="0.1" name="mtSL" value="${t.stockL || 0}"><span>Furat Ø</span><input type="number" step="0.1" name="mtSDi" value="${t.stockDi || 0}"></div>
         <label class="row">Nyersdarab homlok Z (G54)<input type="number" step="0.1" name="mtSZ" value="${t.stockZ || 0}"></label>
         <h4>Szerszámtábla változói</h4>
         <label class="row">Hossz: #alap + T<input type="number" name="tLen" value="${m.toolLenBase ?? 60000}"></label>
@@ -2137,7 +2160,7 @@ class App {
         orient: E.mtOr?.value || 'h',
         home: { x: num('mtHx', 500), y: 0, z: num('mtHz', 400) }, home2: { x: num('mtH2x', 400), y: 0, z: num('mtH2z', 600) }, ver: 2,
         bSign: E.mtBs?.checked ? -1 : 1, cSign: E.mtCs?.checked ? -1 : 1, arcFlip: !!E.mtArc?.checked, maxS: num('mtMaxS', 0),
-        subWcs: (E.mtSub?.value || '').trim(), subLen: num('mtSubLen', 0), stockD: num('mtSD', 0), stockL: num('mtSL', 0), stockZ: num('mtSZ', 0),
+        subWcs: (E.mtSub?.value || '').trim(), subLen: num('mtSubLen', 0), stockD: num('mtSD', 0), stockL: num('mtSL', 0), stockZ: num('mtSZ', 0), stockDi: num('mtSDi', 0),
       };
       m.toolLenBase = num('tLen', 60000); m.toolDiaBase = num('tDia', 61000); m.curToolVar = num('tCur', 0);
       m.rapid = num('rapid', 30000); m.rapidRot = num('rapidRot', 20000); m.toolChange = num('toolChange', 3);
@@ -2149,6 +2172,7 @@ class App {
       if (E.mControl) m.control = E.mControl.value;
       m.ref1 = {}; m.ref2 = {}; for (const a of ['x', 'y', 'z', 'a', 'c']) { m.ref1[a] = num('r1' + a); m.ref2[a] = num('r2' + a); }
       m.kin = { pivotY: num('kPy'), pivotZ: num('kPz'), aSign: E.kAs?.checked ? -1 : 1, cSign: E.kCs?.checked ? -1 : 1 };
+      { const ms = this.readMillStock(E); if (ms) m.mstock = ms; }
       m.toolLenBase = num('tLen', 11000); m.toolDiaBase = num('tDia', 13000); m.curToolVar = num('tCur', 0);
       m.rapid = num('rapid', 30000); m.rapidRot = num('rapidRot', 10000); m.toolChange = num('toolChange', 4);
       m.sides = 'L';
