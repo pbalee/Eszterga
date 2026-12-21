@@ -121,9 +121,9 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 ## Első lépések
 
 1. **Üzemmód**: az eszköztár bal szélén válassz: **Eszterga | Marás | Eszt.-marás**.
-2. **Gép**: a Gép mezőbe írd be a gép nevét (vagy válassz a ▾ listából). Új név = új gép a mostani beállításokkal.
+2. **Gép**: a Gép mezőbe írd be a gép nevét (vagy válassz a ▾ listából). Új név = új gép a mostani beállításokkal. Mellette a **nézet** lenyíló: esztergán *Sima eszterga* (vízszintes kép) vagy *Két revolver*, marón és esztergamarón a nézet iránya (és esztergamarón a kivitel).
 3. **Program megnyitása**: 📂 **Bal** / 📂 **Jobb** (esztergán), 📂 **Megnyitás** (marón és esztergamarón), 🗂 **Könyvtár**, vagy asztali gépen egyszerűen **húzd be a fájlt** az ablakba (új fülön nyílik). Példa: ☰ → **Példa betöltése** (kitalált program – esztergán kétrevolveres, esztergamarón B/C tengelyes).
-4. **Esztergán első futtatáskor** a program kéri a bal és jobb **referenciapontot** (G28) – gépenként egyszer kell megadni. Esztergamarón a ⚙ Beállításokban érdemes megadni a **kivitelt** (vízszintes / függőleges) és a **nyersdarabot** (Ø × hossz).
+4. **Esztergán első futtatáskor** a program kéri a bal és jobb **referenciapontot** (G28) – gépenként egyszer kell megadni. Esztergamarón a **kivitelt** (vízszintes / függőleges) a nézet lenyílóban, a **nyersdarabot** (Ø × hossz) a ⚙ Beállításokban add meg; esztergán a nyersdarab nem kötelező (⚙ → Gép → *Nyersdarab használata*).
 5. **Lejátszás**: ▶ (F5), léptetés ◀▏ ▕▶ (F10), csúszka, sebesség.
 6. **Makrók**: a **#** gombbal nyílik a makró táblázat – a futás előtt itt add meg a programnak szükséges értékeket (a piros sorok hiányoznak).
 
@@ -133,9 +133,9 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 
 ```
 ┌ Eszköztár ─────────────────────────────────────────────────────────────────────┐
-│ ☰ [Eszterga|Marás|Eszt.-marás] Gép [név ▾] [Két revolver] 📂 🗂   Kód Szim 🎨 ⚙ │
+│ ☰ [Eszterga|Marás|Eszt.-marás] Gép [név ▾] [nézet ▾] 📂 🗂    Kód Szim 🎨 ⚙ │
 ├ Bal kód ─────────────────┬ Szimuláció ──────────────────────┬ Jobb kód ──────────┤
-│ név [gép] 📂💾⤓ fx # O+ ⇄ ✕ │ pálya, szerszám, doboz     ℹ 📏 ⌖ │ (ugyanaz)          │
+│ név [gép] 📄📂💾↶↷⤓fx#N#⟳O+⇄✕│ pálya, szerszám, doboz     ℹ 📏 ⌖ │ (ugyanaz)          │
 │ fülek: O1000 | O1000 ＋   │                            ⤢ ＋ － │                    │
 │ kód…                     │ ⏮ ◀▏ ▶ ▕▶ ⏭ ──●── 12.3 s M0/M1 5× │                    │
 ├──────────────────────────┴──────────────────────────────────┴────────────────────┤
@@ -391,7 +391,6 @@ CNC-Editor/
 | Ctrl+W | a szerkesztőben lévő program bezárása |
 | Ctrl+Q | minden nyitott program bezárása (nem mentettnél egyszer kérdez) |
 
-> A Ctrl+N / W / Q / Tab a telepített programban (Windows, Linux, Android billentyűzettel) működik; böngészőben ezeket a böngésző a saját céljaira foglalja le.
 | Ctrl+F | keresés a kódban |
 | Esc | mérés vége, kijelölés törlése, listák bezárása |
 | Dupla kattintás a kódban | a szimuláció odaugrik |
@@ -403,6 +402,8 @@ CNC-Editor/
 | Ctrl + / Ctrl − / Ctrl 0 | a szerkesztő betűmérete nagyobb / kisebb / alap (☰ → A− / A+ is) |
 | Két ujjas csippentés a kódban | a szerkesztő betűmérete (telefon, tablet) |
 | F12 | fejlesztői eszközök (asztali) |
+
+> A Ctrl+N / W / Q / Tab a telepített programban (Windows, Linux, Android billentyűzettel) működik; böngészőben ezeket a böngésző a saját céljaira foglalja le.
 
 ---
 

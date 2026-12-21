@@ -10,7 +10,7 @@ Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz e
 
 A program lényege egy **„virtuális vezérlő”**: ugyanazt csinálja, mint a gép vezérlője – soronként olvassa a programot, számolja a makrókat, nyilvántartja a modális állapotot –, csak a motorok mozgatása helyett **vonalakat rajzol** és **időt számol**.
 
-A CNC-s rész (értelmező, makrószámolás, kinematika, ciklusok, rajzolás) teljesen saját kód, ebben a projektben készült – kb. 1900 sor JavaScript. Kész CNC-értelmezőt vagy szimulációs könyvtárat nem használ.
+A CNC-s rész (értelmező, makrószámolás, kinematika, ciklusok, rajzolás) teljesen saját kód, ebben a projektben készült – kb. 3500 sor JavaScript (a felülettel együtt kb. 7000). Kész CNC-értelmezőt vagy szimulációs könyvtárat nem használ.
 
 ```
  NC program (szöveg)
@@ -74,7 +74,7 @@ Ez a program szíve. Soronként végrehajtja a programot, és pontosan azt tartj
 
 | Mit tart nyilván | Példa |
 |---|---|
-| **Modális állapot** | G0/G1/G2/G3, G90/G91, G17/G18/G19, G54…, G94/G95, G96/G97, F, S, aktív szerszám, G68 forgatás, G12.1 polár mód, marómód / esztergamód, X átmérő vagy sugár (G10.9) |
+| **Modális állapot** | G0/G1/G2/G3, modális esztergaciklus (G90/G92/G94), G90/G91, G17/G18/G19, G54…, G94/G95, G96/G97, F, S, aktív szerszám, G68 forgatás, G12.1 polár mód, marómód / esztergamód, X átmérő vagy sugár (G10.9) |
 | **Változótábla** | lokális `#1–#33` (alprogramonként saját), közös `#100…`, tartós `#500…`, rendszerváltozók (`#4001…` modális adatok, `#5001…` / `#5021…` pozíciók, nullpontok `#5221…`, szerszámtábla `#60000+T`…) |
 | **Pozíció** | a szerszámcsúcs gépkoordinátában (X Y Z, A/B/C) |
 | **Hol tart** | melyik sornál, és alprogram-hívásnál a visszatérési pont (hívási verem) |
@@ -154,6 +154,7 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 ## 6. Rajzolás (`src/ui/simview.js`, `src/ui/millview.js`)
 
 - **Eszterga (2D)**: vízszintes nézetben (egy revolver) Z jobbra, X felfelé; függőlegesben a bal revolver a bal oldalon (tükrözve), a jobb a jobbon, Z felfelé. Egyetlen leképezés (`P(oldal, r, z)`) és annak megfordítása (`toWorld`) dönti el, hol jelenik meg egy pont – a mérés, a kijelölés és a nagyítás is ezen megy át. Az ívek pontokra bontva, a vonalstílus a mozgás típusa szerint (G0 piros szaggatott, G1 zöld, G28/G53 szürke pontozott).
+- **Nézetek**: a gépnév melletti nézetválasztó üzemmódonként mást kínál. Esztergán a revolverek számát és a képet (sima eszterga = vízszintes, két revolver = függőleges) a gép beállításaiba írja (`sides`, `orient`). Marón és esztergamarón a 3D nézet irányát (előre megadott forgatási szögek, „preset”) gépenként megjegyzi (`viewPreset`), így üzemmód- vagy gépváltás után ugyanaz a nézet jön vissza; esztergamarón itt választható a kivitel is (vízszintes / függőleges).
 - **Marás, esztergamarás (3D)**: a pontokat néhány **forgatási képlet** (balra-jobbra fordítás, döntés, 90°-os elforgatás) a képernyő síkjára vetíti – ennyi az egész „3D-motor”. A nézetgombok csak ezeket a szögeket állítják be. A szerszám teste a szerszámtábla szerinti átmérővel, hosszal és csúcs alakkal rajzolódik: a test körgyűrűinek vetületét a program egy burkoló sokszöggel köti össze.
 - **Anyag (eszterga, ha be van kapcsolva a nyersdarab)**: a nyersdarab keresztmetszete egy finom rács; minden cellához feljegyzi, mikor választotta le a szerszám. Rajzoláskor csak összehasonlítja a cellák idejét a lejátszás idejével, és soronként összevont téglalapokkal festi meg, ami még megvan – ezért a lejátszás közben is gyors.
 - A böngészőmotor beépített 2D rajzolóját (canvas) használja: nincs grafikus kártyás 3D-motor – ezért gyors és ezért kicsi.
@@ -162,6 +163,7 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 
 - **Szerkesztő**: a [CodeMirror 6](https://codemirror.net) szövegszerkesztőre épül (sorszámok, keresés, visszavonás). A G/M kódok színezése, a szinkron- és hibasorok jelölése, a futó sor kiemelése saját kiegészítés.
 - **Makró táblázat, szerszámtábla, fx ablak, összehasonlítás**: saját kód. Az összehasonlítás a „leghosszabb közös részsorozat” (LCS) módszerrel párosítja a sorokat, mint a `diff` programok.
+- **Témák** (`src/ui/themes.js`): egy téma csak színek listája (CSS-változók), amit a program a felületre és a rajzra is alkalmaz. A retró témák (Windows 3.1, Windows XP, Amiga, DOS) ezen felül néhány saját stílusszabályt kapnak (domború gombok, átmenetes címsorok). A szerkesztő fejlécének gombjai rajzolt (SVG) ikonok, amelyek a téma betűszínét veszik fel – így sötét témán is látszanak, és minden rendszeren egyformák. Telefonon a ritkább gombok egy „⋯” menübe kerülnek.
 - **Szerszámlista és beállítólap** (`src/ui/toollist.js`): a lefutott pályát szerszámonként (egymás utáni, azonos T-jű mondatok) összesíti az idővonal idejeivel. A beállítólap egy egyszerű HTML lap; nyomtatáskor a program minden mást elrejt (nyomtatási stíluslap), a szimuláció képét a rajzvászonból veszi.
 - **Mondatszámok** (`src/cnc/renumber.js`): soronként cseréli az N-t, és egy régi→új táblázattal átírja a hivatkozásokat (GOTO, G70–G73 P/Q, M99 P) – a zárójeles megjegyzésekhez nem nyúl.
 - **Fájlkezelés** (`src/platform/`): ugyanaz a program három „platform-réteggel” fut:
@@ -172,7 +174,7 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 
 ## Miért ilyen kicsi?
 
-A program maga szöveg és matematika: a lefordított kód kb. **570 KB**.
+A program maga szöveg és matematika: a lefordított kód kb. **640 KB**.
 
 | Csomag | Méret | Mi van benne a program mellett |
 |---|---|---|
@@ -190,6 +192,8 @@ A program maga szöveg és matematika: a lefordított kód kb. **570 KB**.
 | idővonal, szinkron | **AndroidX DocumentFile** – Android fájlelérés (Apache 2.0) |
 | 2D / 3D rajzolás, mérés, szerszámtest | **esbuild, electron-builder, Tauri CLI** – csak a fordításhoz (MIT) |
 | makró táblázat, szerszámtábla, összehasonlítás, témák, alprogram-kezelés | |
+| nyersdarab és anyagleválasztás, gyorsjárat-ellenőrzés, határérték-figyelmeztetések | |
+| szerszámlista, ciklusidő, beállítólap, N-újraszámozás, forgácsolási számoló | |
 
 ## Ellenőrzés
 
