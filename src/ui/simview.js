@@ -43,8 +43,9 @@ export class SimView {
   get M() {
     let a, b, c, d;
     if (this.horiz) { const sg = SIDE_SIGN[this.sides[0]]; [a, b, c, d] = [0, 1, -sg, 0]; } else [a, b, c, d] = [1, 0, 0, -1];
-    const m = this.app.machine(); const q = (((Math.round(((m && m.viewRot) || 0) / 90)) % 4) + 4) % 4;
-    for (let i = 0; i < q; i++) [a, b, c, d] = [-c, -d, a, b];      // 90° az óramutató irányába (képernyő: y lefelé)
+    // forgatás az óramutató irányába (képernyő: y lefelé), tetszőleges szöggel
+    const m = this.app.machine(), th = (((m && m.viewRot) || 0) % 360) * Math.PI / 180;
+    if (th) { const co = Math.cos(th), si = Math.sin(th); [a, b, c, d] = [co * a - si * c, co * b - si * d, si * a + co * c, si * b + co * d]; }
     return [a, b, c, d];
   }
   get plain() { const m = this.app.machine(); return !this.horiz && !((m && m.viewRot) % 360); }
@@ -99,8 +100,17 @@ export class SimView {
   }
 
   // ---------- Bemenet ----------
+  // forgatás a képernyő egy pontja körül (jobb egérgomb húzása): a pont alatti világpont a helyén marad
+  rotateBy(deg, px, py) {
+    const m = this.app.machine(); if (!m) return;
+    const w = this.toWorld(px, py);
+    m.viewRot = ((((m.viewRot || 0) + deg) % 360) + 360) % 360;
+    const [sx, sy] = this.W2S(w.wx, w.wy); this.ox += px - sx; this.oy += py - sy;
+    this.userMoved = true; this.render();
+  }
   bind() {
     const cv = this.cv;
+    cv.addEventListener('contextmenu', e => e.preventDefault());
     cv.addEventListener('wheel', e => {
       e.preventDefault();
       const r = cv.getBoundingClientRect();
@@ -109,7 +119,7 @@ export class SimView {
     cv.addEventListener('pointerdown', e => {
       cv.setPointerCapture(e.pointerId);
       const r = cv.getBoundingClientRect();
-      this.pointers.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top, sx: e.clientX - r.left, sy: e.clientY - r.top, moved: false, type: e.pointerType });
+      this.pointers.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top, sx: e.clientX - r.left, sy: e.clientY - r.top, moved: false, type: e.pointerType, btn: e.button });
       if (this.pointers.size === 2) this.pinch = this.pinchInfo();
     });
     cv.addEventListener('pointermove', e => {
@@ -118,7 +128,10 @@ export class SimView {
       const x = e.clientX - r.left, y = e.clientY - r.top;
       if (this.pointers.size === 1) {
         if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > 6) p.moved = true;
-        if (p.moved) { this.ox += x - p.x; this.oy += y - p.y; this.userMoved = true; this.render(); }
+        if (p.moved && p.btn === 2) {
+          // jobb gomb: forgatás a kép közepe körül (vízszintes húzás = szög)
+          this.rotateBy((x - p.x) * 0.4, this.w / 2, this.h / 2);
+        } else if (p.moved) { this.ox += x - p.x; this.oy += y - p.y; this.userMoved = true; this.render(); }
         p.x = x; p.y = y;
       } else if (this.pointers.size === 2) {
         p.x = x; p.y = y; p.moved = true;
@@ -135,6 +148,16 @@ export class SimView {
       const p = this.pointers.get(e.pointerId); if (!p) return;
       this.pointers.delete(e.pointerId);
       if (this.pointers.size < 2) this.pinch = null;
+      if (p.btn === 2) {
+        const m = this.app.machine();
+        if (!p.moved) this.rotateBy(e.shiftKey ? -90 : 90, this.w / 2, this.h / 2);   // jobb klikk húzás nélkül: 90°
+        else if (m) { // a derékszög közelében (±6°) bepattan
+          const r0 = m.viewRot || 0, snap = Math.round(r0 / 90) * 90;
+          if (Math.abs(r0 - snap) < 6) this.rotateBy(snap - r0, this.w / 2, this.h / 2);
+        }
+        this.app.saveSettings();
+        return;
+      }
       if (!p.moved && this.pointers.size === 0) {
         const now = performance.now();
         if (now - this.lastTap < 300 && Math.hypot(p.x - this.lastTapX, p.y - this.lastTapY) < 20) { this.fit(); this.lastTap = 0; return; }

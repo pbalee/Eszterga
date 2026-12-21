@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.8.1** · Készítő: **pbalee**
+Jelenlegi verzió: **0.8.2** · Készítő: **pbalee**
 
 ---
 
@@ -184,7 +184,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 
 - G0 / G1 / G2 / G3 (R és I/K), U/W növekményes, G28 (U0 W0), G53, G96/G97, G50 S, G98/G99, G4, G10 L2, M98/M99, G65, makrók (`#`, `IF…GOTO`, `IF…THEN`, `WHILE…DO…END`, függvények).
 - **Esztergaciklusok** (Fanuc): **G71** hossz- és **G72** homloknagyolás (kétmondatos alak, zsebekkel is), **G73** alakmásoló, **G70** simítás, **G74** homlok-csipegetés / fúrás, **G75** beszúrás csipegetve, **G76** többfogásos menetvágás (fogásonként csökkenő mélység, simító fogások), valamint az egyszerű, modális **G90** (hossz), **G94** (homlok) és **G92** (menet) ciklus. A P/Q a G74–G76-ban tizedespont nélkül mikronban (pl. `Q2000` = 2 mm), mint a vezérlőn.
-- **Forgatás**: a szimuláció melletti **⟲ / ⟳** gombokkal a kép 90°-onként elforgatható (gépenként megjegyzi).
+- **Forgatás**: a szimuláció melletti **⟲ / ⟳** gombokkal 90°-onként, számítógépen a **jobb egérgombbal húzva** szabadon (jobb klikk: 90°) – gépenként megjegyzi.
 - **Két nézet**: egyrevolveres gépen alapból **vízszintes**, mint egy esztergarajzon (Z+ jobbra, X+ felfelé); két revolvernél **függőleges**: bal revolver a bal oldalon (X+ balra, tükrözve), jobb a jobb oldalon, Z+ felfelé. A G54 nullpont jelölve. Gépenként átállítható (⚙ → Gép → Nézet). Gyorsan a gépnév melletti listából is: **Sima eszterga (bal / jobb revolver)** – vízszintes kép –, **Két revolver**, illetve **Két revolver – csak a bal / jobb** (függőleges kép). A **nézetválasztó** (a gépnév melletti második lista) minden üzemmódban ott van: marón a nézetirány (3D, felül, elöl, oldal, esztergarajz), esztergamarón a kivitel (vízszintes / függőleges) és a nézetirány – a választást gépenként megjegyzi, üzemmódváltás után is.
 - **Nyersdarab – nem kötelező** (alapból kikapcsolva, alakos előgyártmánynál nem kell): ⚙ → Gép → *Nyersdarab használata*, Ø × hossz, furat Ø, homlok Z. Bekapcsolva a nézetben **látszik a még meglévő anyag**: lejátszás közben fogy, ahogy a szerszám leválasztja – így ránézésre kiderül, ha valahol anyag maradt. Ha egy **gyorsjárat (G0) a még le nem esztergált anyagba** menne, a sort pirossal jelöli, a mozgást vastag piros vonallal rajzolja, és a ⚠ listába teszi. A szerszám alakját a program nem ismeri: minden forgácsoló mozgásnál megnézi, a pálya melyik oldalán van kevesebb anyag (onnan jön a szerszám), és arrafelé egy 10 mm-es sávot választ le; két revolvernél időrendben mindkettőét. A gyorsjárat csak akkor hiba, ha legalább 1 mm-re az anyagban halad – a felület menti mozgás nem.
 - **Figyelmeztet**, ha a G96 állandó vágósebességhez nincs fordulatkorlát (G50 S) és kis átmérőn elszállna a fordulat, ha az előtolás gyanús (fordulatonként F25 – talán F0.25? –, percenként F0.2 – hiányzik a G99?), vagy ha a szerszám a G28 referenciaponton túlra menne.
@@ -419,7 +419,9 @@ CNC-Editor/
 | Dupla kattintás a kódban | a szimuláció odaugrik |
 | Görgő / két ujj csípés | zoom |
 | Húzás | mozgatás (marón ↻ módban: forgatás) |
-| Jobb gomb vagy Shift+húzás | forgatás (3D) |
+| Jobb gomb vagy Shift+húzás | forgatás (3D – marás, esztergamarás) |
+| Jobb gombbal húzás (eszterga) | a kép szabad forgatása a síkban (a derékszög közelében bepattan) |
+| Jobb klikk (eszterga) | 90°-os forgatás (Shift+jobb klikk: visszafelé) |
 | Dupla koppintás a pályán | illesztés |
 | Fájl behúzása az ablakba | megnyitás új fülön (asztali) |
 | Ctrl + / Ctrl − / Ctrl 0 | a szerkesztő betűmérete nagyobb / kisebb / alap (☰ → A− / A+ is) |
