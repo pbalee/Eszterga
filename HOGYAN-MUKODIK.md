@@ -184,9 +184,9 @@ A program maga szöveg és matematika: a lefordított kód kb. **700 KB**. A sz�
 
 | Csomag | Méret | Mi van benne a program mellett |
 |---|---|---|
-| Android APK | ~5 MB | az Android-keret – a telefon **beépített** böngészőmotorja futtatja |
-| Windows | ~4 MB | a Windows **beépített** böngészőmotorja (WebView2) futtatja – nem kell magával vinnie |
-| Linux | ~95–125 MB | egy **teljes Chromium böngészőmotor** (Electron) |
+| Android APK | ~10 MB | az Android-keret – a telefon **beépített** böngészőmotorja futtatja; ~4–5 MB ebből a szövegfelismerő |
+| Windows | ~8 MB | a Windows **beépített** böngészőmotorja (WebView2) futtatja – nem kell magával vinnie |
+| Linux | ~100–130 MB | egy **teljes Chromium böngészőmotor** (Electron) |
 
 ## Mit használ készen, és mit nem?
 
