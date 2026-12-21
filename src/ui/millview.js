@@ -262,6 +262,23 @@ export class MillView {
       const e = tr[sel.idxs[0]];
       if (e && e.m1) { const q = this.proj(this.toFrame(e.m1, e.wcs, e.sub)); this.dot(q[0], q[1], C.measure); this.box(this.app.millTechLines(e, e.m1), q[0], q[1], C, true); }
     }
+    { // kontúr eltolás: kijelölt tartomány és az eltolt helyzet
+      const h = side === 'L' && this.app.cof && this.app.cof.highlight('L');
+      if (h) {
+        ctx.save(); ctx.strokeStyle = '#ff9800'; ctx.lineWidth = 4; ctx.globalAlpha = .9; ctx.beginPath();
+        for (const i of h.idxs) for (const s of tr[i].segs) strokeSeg(s, 0, 1);
+        ctx.stroke();
+        const dx = h.d.X || 0, dy = h.d.Y || 0, dz = h.d.Z || 0;
+        if ((dx || dy || dz) && !this.app.isMT()) {
+          ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath();
+          for (const i of h.idxs) for (const s of tr[i].segs) {
+            const P = this.pts(s); P.forEach((p, k) => { const q = this.proj([p[0] + dx, p[1] + dy, p[2] + dz]); if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
     if (this.pick && side === 'L') {
       const e = tr[this.pick.i];
       ctx.save(); ctx.strokeStyle = C.measure; ctx.lineWidth = 3; ctx.beginPath(); for (const s of e.segs) strokeSeg(s, 0, 1); ctx.stroke(); ctx.restore();

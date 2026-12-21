@@ -52,6 +52,7 @@
   <hr>
   <button data-act="renum">N# Mondatszámok újraszámozása / törlése…</button>
   <button data-act="ocr">📷 Program fényképről…</button>
+  <button data-act="cof">⇲ Kontúr eltolás (ráhagyás)…</button>
   <button data-act="moveMode">⇆ Program átvitele másik üzemmódba…</button>
   <button data-act="macroL"># Makró táblázat…</button>
   <button data-act="subL">O+ Alprogramok (bal / marás)…</button>
@@ -129,6 +130,7 @@
         <button data-mode="measure" title="Távolság mérése két pont között">📏</button>
         <button data-mode="zero" title="Mérés a nullponthoz (G54)">⌖</button>
       </div>
+      <button id="btnCof" title="Kontúr eltolás: kijelölt pályarész eltolása X / Z (marón X / Y / Z) irányban, a program javításával">⇲</button>
       <button id="btnFit" title="Illesztés (dupla koppintás is)">⤢</button>
       <button id="btnZoomIn" title="Nagyítás">＋</button>
       <button id="btnZoomOut" title="Kicsinyítés">－</button>
@@ -199,6 +201,12 @@
     <button type="button" id="evRefresh" title="Frissítés a szimuláció mostani helyére (F9)">⟳</button>
     <button type="button" id="evClose" title="Bezár">✕</button></div>
   <div class="ev-body" id="evBody"></div>
+</div>
+
+<div id="cofPanel" class="eval-panel cof-panel hidden">
+  <div class="mp-head"><b>⇲ Kontúr eltolás</b><span class="hint" id="cofSide"></span><span class="ph-flex"></span>
+    <button type="button" id="cofClose" title="Bezár">✕</button></div>
+  <div class="ev-body" id="cofBody"></div>
 </div>
 
 <footer class="status">

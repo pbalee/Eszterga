@@ -19,6 +19,7 @@ import { openToolList } from './ui/toollist.js';
 import { renumber } from './cnc/renumber.js';
 import { guessProgMode } from './cnc/guessmode.js';
 import { openPhotoImport } from './ui/ocr.js';
+import { ContourPanel } from './ui/contourpanel.js';
 
 const SESSION_KEY = 'cnc-editor-session';
 let UID = 1;
@@ -30,7 +31,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.8.6';
+const VERSION = '0.8.7';
 
 class App {
   constructor() {
@@ -518,6 +519,8 @@ class App {
     $('#chkStop').checked = !!this.settings.sim.optStop;
     $('#chkStop').onchange = e => { this.settings.sim.optStop = e.target.checked; this.saveSettings(); };
     this.bindMacroPanel();
+    this.cof = new ContourPanel(this);
+    $('#btnCof').onclick = () => (this.cof.open_ ? this.cof.close() : this.cof.open());
     $('#evClose').onclick = () => $('#evalPanel').classList.add('hidden');
     { // húzható kiértékelő ablak
       const P = $('#evalPanel'), head = P.querySelector('.mp-head');
@@ -645,6 +648,7 @@ class App {
       if (a === 'sample') return this.loadSample();
       if (a === 'calc') return openCutCalc(this);
       if (a === 'tools') return openToolList(this);
+      if (a === 'cof') return this.cof.open();
       if (a === 'moveMode') return this.moveDialog();
       if (a === 'ocr') return openPhotoImport(this);
       if (a === 'renumL' || a === 'renumR') return this.renumberDialog(side);
@@ -1068,6 +1072,7 @@ class App {
     for (const s of sides) if (this.docs[s].res) chans[s] = this.docs[s].res;
     if (this.isMT() && this.docs.L.res && this.docs.L.res2) chans.R = this.docs.L.res2;
     this.timeline = Object.keys(chans).length ? buildTimeline(chans) : null;
+    if (this.cof && this.cof.open_) setTimeout(() => this.cof.render(), 0);
     const tot = this.timeline ? this.timeline.total : 0;
     if (this.time > tot) this.time = tot;
     // diagnosztika a szerkesztőkbe
@@ -1913,6 +1918,7 @@ class App {
     return parts.join('  ');
   }
   onPathPick(side, idx, pt) {
+    if (side && this.cof && this.cof.onPick(side, idx)) return;
     for (const s of SIDES) this.docs[s].editor.setPickLine(null, false);
     if (!side) { this.status('—'); return; }
     const e = this.timeline.ch[side].res.trace[idx];

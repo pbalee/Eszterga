@@ -410,3 +410,27 @@ M30
   for (const [a, b] of cases) assert.equal(fixGcodeLine(a), b, a);
   console.log('OK – fényképes beolvasás javítása');
 }
+
+// ---- kontúr eltolás ----
+{
+  const { offsetContour } = await import('../src/cnc/contouroff.js');
+  const { interpret } = await import('../src/cnc/interp.js');
+  const p = 'O0001\nG0 X50. Z2.\nG1 Z0 F0.2\nX20.\nZ-10.\nG2 X30. Z-15. R5.\nG1 X40\nW-10.\nZ-40.\nG0 X100. Z50.\nM30';
+  const r = offsetContour(p, { from: 3, to: 7, d: { X: 0.5, Z: 0.1 } });
+  const L = r.text.split('\n');
+  assert.deepEqual(L.slice(3, 10), ['X20.5 Z0.1', 'Z-9.9', 'G2 X30.5 Z-14.9 R5.', 'G1 X40.5', 'W-10.', 'Z-40. X40', 'G0 X100. Z50.'], 'eszterga eltolás');
+  assert.equal(r.warnings.length, 0);
+  // az eltolt és az eredeti pálya: a tartomány végpontjai pontosan d-vel mozdulnak
+  const a = interpret(p), b = interpret(r.text);
+  const end = (res, line) => res.trace.filter(e => e.line === line).at(-1);
+  for (const ln of [3, 4, 5, 6, 7]) {
+    const ea = end(a, ln), eb = end(b, ln);
+    assert.ok(Math.abs(eb.pos1.r - ea.pos1.r - 0.25) < 1e-6 && Math.abs(eb.pos1.z - ea.pos1.z - 0.1) < 1e-6, "végpont " + ln);
+  }
+  assert.ok(Math.abs(end(b, 8).pos1.r - end(a, 8).pos1.r) < 1e-6, "a tartomány után visszaáll");
+  const m = offsetContour('G90 G0 X0 Y0 Z5.\nG1 Z-2. F100\nX50.\nY30.\nX0\nY0\nG0 Z50.', { from: 2, to: 4, d: { Y: -1 }, mill: true });
+  assert.deepEqual(m.text.split('\n').slice(2), ['X50. Y-1.', 'Y29.', 'X0', 'Y0', 'G0 Z50.'], 'maró eltolás');
+  const ar = offsetContour(p, { from: 5, to: 6, d: { X: 1 } });
+  assert.ok(ar.warnings.some(w => /ív/.test(w)), 'ívvel kezdődő tartomány figyelmeztet');
+  console.log('OK – kontúr eltolás');
+}
