@@ -52,6 +52,7 @@ body[data-sides="L"] .side-R, body[data-sides="R"] .side-L { display: none; }
 .menu button { text-align: left; background: none; border: 0; padding: 8px 10px; border-radius: 3px; }
 .menu button:hover { background: var(--c-uiAccent); color: var(--on-accent, #fff); }
 .menu hr { border: 0; border-top: 1px solid var(--c-uiBorder); margin: 4px 0; width: 100%; }
+.menu .menu-cap { font-size: 11px; opacity: .7; padding: 4px 10px 0; }
 body[data-sides="L"] .menu [data-act$="R"], body[data-sides="R"] .menu [data-act$="L"] { display: none; }
 
 /* ---------- Munkaterület ---------- */
