@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.8.2**-es verzióra.
+Érvényes a **0.8.3**-as verzióra.
 
 ---
 
@@ -154,7 +154,7 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 ## 6. Rajzolás (`src/ui/simview.js`, `src/ui/millview.js`)
 
 - **Eszterga (2D)**: vízszintes nézetben (egy revolver) Z jobbra, X felfelé; függőlegesben a bal revolver a bal oldalon (tükrözve), a jobb a jobbon, Z felfelé. Egyetlen leképezés (`P(oldal, r, z)`) és annak megfordítása (`toWorld`) dönti el, hol jelenik meg egy pont – a mérés, a kijelölés és a nagyítás is ezen megy át. Az ívek pontokra bontva, a vonalstílus a mozgás típusa szerint (G0 piros szaggatott, G1 zöld, G28/G53 szürke pontozott).
-- **Eszterga nézet forgatása**: a pont képernyőre vetítése egy 2×2-es mátrix (`M`): az alap a függőleges vagy a vízszintes kép, erre jön a gépnél megjegyzett forgatás (tetszőleges szög – a jobb egérgombos húzás a kép közepe körül forgat). A mérés és a kijelölés ennek a megfordításával (a mátrix transzponáltjával) számol vissza, az illesztés pedig a pálya befoglaló téglalapjának elforgatott sarkaiból.
+- **Eszterga nézet forgatása**: a pont képernyőre vetítése egy 2×2-es mátrix (`M`): az alap a függőleges vagy a vízszintes kép, erre jön a gépnél megjegyzett forgatás (tetszőleges szög – ha a beállításokban be van kapcsolva, a jobb egérgombos húzás a kép közepe körül forgat; kikapcsolva a jobb gomb is mozgat). A mérés és a kijelölés ennek a megfordításával (a mátrix transzponáltjával) számol vissza, az illesztés pedig a pálya befoglaló téglalapjának elforgatott sarkaiból.
 - **Nézetek**: a gépnév melletti nézetválasztó üzemmódonként mást kínál. Esztergán a revolverek számát és a képet (sima eszterga = vízszintes, két revolver = függőleges) a gép beállításaiba írja (`sides`, `orient`). Marón és esztergamarón a 3D nézet irányát (előre megadott forgatási szögek, „preset”) gépenként megjegyzi (`viewPreset`), így üzemmód- vagy gépváltás után ugyanaz a nézet jön vissza; esztergamarón itt választható a kivitel is (vízszintes / függőleges).
 - **Maró nyersdarab**: téglatest vagy függőleges tengelyű henger (furattal), a G54-hez képest. Csak rajz: a sarkokat / köríveket a 3D vetítés a képre viszi, a program egy halvány, kitöltött burkot (konvex burok) és szaggatott éleket rajzol. Gépi nézetben a G54 eltolásával kerül a helyére.
 - **Marás, esztergamarás (3D)**: a pontokat néhány **forgatási képlet** (balra-jobbra fordítás, döntés, 90°-os elforgatás) a képernyő síkjára vetíti – ennyi az egész „3D-motor”. A nézetgombok csak ezeket a szögeket állítják be. A szerszám teste a szerszámtábla szerinti átmérővel, hosszal és csúcs alakkal rajzolódik: a test körgyűrűinek vetületét a program egy burkoló sokszöggel köti össze.
@@ -208,3 +208,9 @@ A `test/run.mjs` önellenőrzés minden fordítás előtt lefut, és ismert ered
 ## Korlátok
 
 A szimuláció a **dokumentált** Fanuc / Mazak EIA szabályokat és a valós programokon szerzett tapasztalatot követi, nem a gyári vezérlőszoftvert. Gépi paraméterektől függő apróságokban (pl. egyes ciklusok pontos útja, alapértelmezett módok) eltérhet a valódi géptől. Az anyagleválasztás egyszerűsített (a szerszám alakja nélkül), ütközést csak a gyorsjárat és a nyersdarab között vizsgál. A nem szimulált funkciók listája a [README Korlátok](README.md#korlátok) részében.
+
+## Felület: elválasztók és témák
+
+- **Húzható elválasztók**: a munkaterület (`#ws`) rács, az oszlopszélességek CSS változókból jönnek (`--wL`, `--wR`). A szerkesztők szélén egy-egy vékony, abszolút pozíciós csík ül; húzáskor a szélességet a rács tényleges pixelméretére számolja vissza (a felület-nagyítást kiegyenlítve), és a beállításokba menti elrendezésenként külön (egy szerkesztő, két revolver, két revolver szimuláció nélkül). Telefonos szélességen (820 px alatt) a csíkok nem jelennek meg.
+- **Retró témák és egyéni színek**: a Windows 3.1 és XP téma gombjai, címsorai, listái és görgetősávjai a téma színváltozóiból (`--c-uiPanel`, `--c-uiAccent`, `--c-codeBg` …) számolnak, `color-mix()`-szel árnyalva, így az egyedi színek ezekre is hatnak.
+
