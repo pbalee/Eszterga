@@ -28,7 +28,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.7.5';
+const VERSION = '0.7.6';
 
 class App {
   constructor() {
@@ -448,6 +448,10 @@ class App {
     $('#millFrame').onchange = e => { this.settings.view.millFrame = e.target.value; this.mview.clearOverlays(); this.mview.fit(); this.saveSettings(); };
     $('#btnOrbit').onclick = () => { this.mview.orbit = !this.mview.orbit; this.updateMillPresetUi(); this.status(this.mview.orbit ? 'Forgatás: húzással forgatod a nézetet (Shift+húzás: mozgatás).' : 'Mozgatás: húzással mozgatod a nézetet (jobb gomb vagy Shift+húzás: forgatás).'); };
     $('#btnFit').onclick = () => this.visibleViews().forEach(v => v.fit());
+    // eszterga nézet forgatása 90°-onként (gépenként megjegyezve)
+    const rot = (d) => { const m = this.machine(); m.viewRot = ((((m.viewRot || 0) + d) % 360) + 360) % 360; this.views.forEach(v => v.fit()); this.saveSettings(); this.status(`Nézet elforgatva: ${m.viewRot}°`); };
+    $('#btnRotL').onclick = () => rot(-90);
+    $('#btnRotR').onclick = () => rot(90);
     $('#btnZoomIn').onclick = () => this.visibleViews().forEach(v => v.zoomAt(v.w / 2, v.h / 2, 1.4));
     $('#btnZoomOut').onclick = () => this.visibleViews().forEach(v => v.zoomAt(v.w / 2, v.h / 2, 1 / 1.4));
     $('#btnLayout').onclick = () => { const v = this.settings.view; v.layout = v.layout === 'split' ? 'common' : 'split'; this.applyLayout(); this.saveSettings(); };
