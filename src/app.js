@@ -30,7 +30,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.8.3';
+const VERSION = '0.8.4';
 
 class App {
   constructor() {
@@ -2052,7 +2052,6 @@ class App {
         <label class="row">Betűméret a szerkesztőben (px) <input type="number" name="fontSize" min="7" max="32" value="${S.fontSize}"></label>
         <label class="row">Felület mérete (%) <input type="number" name="uiScale" min="60" max="150" step="5" value="${S.uiScale || 100}"></label>
         <p class="hint">A szerkesztő betűmérete gyorsan is állítható: ☰ → A− / A+, Ctrl + / Ctrl −, vagy érintőképernyőn két ujjal csippentve a kódban.</p>
-        <label><input type="checkbox" name="rightRotate" ${S.view.rightRotate ? 'checked' : ''}> Esztergán a jobb egérgomb forgassa a nézetet (kikapcsolva a jobb gombbal is csak mozgat)</label>
         <p class="hint">A szerkesztő és a szimuláció közti szélesség az elválasztó csík húzásával állítható, dupla kattintás visszaállítja.</p>
         <label class="row">Két revolver nézete <select name="layout">${opt('split', S.view.layout, 'Osztott (bal | jobb külön ablak)')}${opt('common', S.view.layout, 'Közös (tengely középen)')}</select></label>
       </div>
@@ -2072,7 +2071,6 @@ class App {
       onClose: (v, form) => {
         if (v !== 'ok') { this.settings = JSON.parse(before); this.theme = applyThemeCss(this.settings); this.fillMachineSel(); this.applyLayout(); this.docs.L.editor.refresh(); this.docs.R.editor.refresh(); return; }
         this.readMachineForm(form);
-        S.view.rightRotate = !!(form.elements.rightRotate && form.elements.rightRotate.checked);
         this.saveSettings();
         this.afterMachineChange();
       },
