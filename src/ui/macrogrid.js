@@ -110,7 +110,8 @@ export class MacroGrid {
       // a szerszámtábla változóit külön fülön kezeljük
       if (toolBases.some(b => b && n > b && n < b + 1000) && pre[n] == null) continue;
       const inf = info.get(n) || {};
-      out.push({ n, name: names[n] || inf.name || '', autoName: !names[n] && !!inf.name, pre: pre[n], suggest: inf.suggest, used: used.has(n), missing: missing.get(n) || null, group: varGroup(n) });
+      const sinName = n >= 20000 && n < 21000 ? `R${n - 20000} (Sinumerik)` : n >= 21000 && n < 22000 ? 'Sinumerik DEF változó' : '';
+      out.push({ n, name: names[n] || inf.name || sinName, autoName: !names[n] && (!!inf.name || !!sinName), pre: pre[n], suggest: inf.suggest, used: used.has(n), missing: missing.get(n) || null, group: varGroup(n) });
     }
     const f = this.filter.toLowerCase();
     let list = out.filter(r => {

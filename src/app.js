@@ -18,6 +18,7 @@ import { stockOf, simulateStock, rapidWarnings } from './cnc/stock.js';
 import { openToolList } from './ui/toollist.js';
 import { renumber } from './cnc/renumber.js';
 import { guessProgMode } from './cnc/guessmode.js';
+import { openPhotoImport } from './ui/ocr.js';
 
 const SESSION_KEY = 'cnc-editor-session';
 let UID = 1;
@@ -29,7 +30,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.7.8';
+const VERSION = '0.8.0';
 
 class App {
   constructor() {
@@ -597,6 +598,7 @@ class App {
       if (a === 'calc') return openCutCalc(this);
       if (a === 'tools') return openToolList(this);
       if (a === 'moveMode') return this.moveDialog();
+      if (a === 'ocr') return openPhotoImport(this);
       if (a === 'renumL' || a === 'renumR') return this.renumberDialog(side);
       if (a === 'renum') return this.renumberDialog(this.focusSide());
       if (a === 'about') return this.about();

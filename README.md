@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.7.8** · Készítő: **pbalee**
+Jelenlegi verzió: **0.8.0** · Készítő: **pbalee**
 
 ---
 
@@ -20,7 +20,7 @@ Jelenlegi verzió: **0.7.8** · Készítő: **pbalee**
 - [Telepítés és futtatás](#telepítés-és-futtatás) – [Windows](#windows) · [Arch Linux](#arch-linux) · [Android](#android)
 - [Első lépések](#első-lépések)
 - [A felület](#a-felület)
-- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Szerszámlista, beállítólap](#szerszámlista-ciklusidő-beállítólap) · [Mondatszámok](#mondatszámok-n) · [Alprogramok](#alprogramok) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
+- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Program fényképről](#program-fényképről) · [Sinumerik](#siemens-sinumerik-programok) · [Szerszámlista, beállítólap](#szerszámlista-ciklusidő-beállítólap) · [Mondatszámok](#mondatszámok-n) · [Alprogramok](#alprogramok) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
 - [Gépek és beállítások](#gépek-és-beállítások)
 - [Adatmappa](#adatmappa)
 - [Billentyűk és mozdulatok](#billentyűk-és-mozdulatok)
@@ -199,6 +199,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 ### Marószimuláció
 
 - Gépek: **Fanuc** (pl. 31i) és **Mazak EIA** vezérlés, 5 tengely (X Y Z A C).
+- **Fúróciklusok**: G73, G74, G76, G81–G89 (G98 / G99 visszatérés, R, Z, Q csipegetés, P várakozás, K ismétlés, K0 = csak megjegyzi), G80. **G52** helyi eltolás, **G68 / G69** forgatás a munkasíkban.
 - G0–G3 (I/J/K, R, teljes kör, csavarvonal), G17/G18/G19, G90/G91, G94/G95, G43 H, G41/G42 (a programozott pálya látszik), G54–G59, G54.1 P, G10 L2 / L20, G28, G30 P2, G53, G4, M6 (Mazak „T4T11M6” is), M98/M99, G65, makrók, M0/M1.
 - **`#3000` riasztás**: a szimuláció megáll, piros sávban a hibaüzenet.
 - Rendszerváltozók: `#4001…` modális adatok, `#5001…` / `#5021…` pozíciók, aktuális szerszám (Mazak `#3020`), szerszámhossz / -átmérő a szerszámtáblából (alap: Fanuc `#11000+T` / `#13000+T`, Mazak `#60000+T` / `#61000+T`, állítható).
@@ -234,7 +235,28 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - Állítható még: marómód / esztergamód M-kódjai, B és C forgásirány, G2/G3 csere, fordulatkorlát.
 - Példa: ☰ → **Példa betöltése** (kitalált O2000: esztergálás, polár hatlap, radiális és homlok furatok).
 
-Az esztergaciklusok közül a G70–G76 (G270–G276) mind szimulált. Még nem szimulált: fúróciklusok (G83–G89), hengerpalást-interpoláció (G7.1), TCP, a darabátadás (az ellenorsó mozgása csak időt ad).
+Az esztergaciklusok közül a G70–G76 (G270–G276) mind szimulált. Még nem szimulált: a homlok- és palástfúróciklusok (G83–G89), hengerpalást-interpoláció (G7.1), TCP, a darabátadás (az ellenorsó mozgása csak időt ad).
+
+### Program fényképről
+
+☰ → **📷 Program fényképről…**: a programot nem kell begépelni, elég lefotózni (képernyőről vagy papírról).
+- **Több kép** is mehet egyszerre (🖼 Képek… / 📷 Fotó): a készítés ideje szerint sorba rendezi, a ▲ ▼ gombokkal átrendezhető, ⟳ elforgatja, ✕ kiveszi.
+- A felismerés **a készüléken fut, internet nélkül** (Tesseract) – a képek nem kerülnek sehová. Az első indításkor pár másodperc a betöltés.
+- A sor elején álló **sorszámokat** (a szerkesztő margóját) levágja, és **javítja a jellegzetes tévesztéseket**: GO → G0, X1OO → X100, vessző → pont, „52000” → S2000 (cím nélküli szám), ívnél „16.25” → I6.25.
+- **Ellenőrző ablak**: a kép és a felismert sorok egymás mellett; a **sárga** sorok bizonytalanok (vagy a javítás tippelt) – ezeket mindenképp nézd át. Utána: **Megnyitás új programként** vagy **Beszúrás a kurzorhoz**.
+- Tipp: egyenesen, élesen, árnyék és tükröződés nélkül fotózz; képernyőnél kicsit oldalról, hogy ne legyen csíkos (moaré). Egy rosszul felismert tizedesjegy veszélyes lehet – a gépen mindig ellenőrizd!
+
+### Siemens Sinumerik programok
+
+A program a Sinumerik nyelvet **magától felismeri** (TRANS, CYCLE83, R-paraméterek, GOTOF …), és ugyanabban a szimulációban futtatja – marón és esztergán is:
+- **; megjegyzés**, MSG("…"), **címkék** (`VEGE:`) és **GOTOF / GOTOB / GOTO**, **IF … GOTOF**, **IF … ELSE … ENDIF**, **WHILE … ENDWHILE**, **FOR R1=1 TO 10 … ENDFOR**, **REPEAT … UNTIL**, **LOOP … ENDLOOP**;
+- **R-paraméterek** (`R1=5`, `X=R1+10`) – a makró táblázatban `R1 (Sinumerik)` néven, #20001-ként; **DEF REAL / INT** változók; függvények (SIN, COS, TAN, ATAN2, SQRT, ABS, ROUND, TRUNC, POT …);
+- **cím = kifejezés** (`X=R1*10`), **CR=** (ív sugara), **AC( ) / IC( )** egy tengelyen;
+- **TRANS / ATRANS** (eltolás), **ROT / AROT RPL=** (forgatás a munkasíkban), **G500**, **SUPA**; a **TRABS**-t (egyes oktató szimulátorokban) a TRANS-szal azonos, abszolút eltolásnak veszi;
+- **fúróciklusok**: **CYCLE81, 82, 83, 84 / 840, 85, 86, 89**, **MCALL** (modális hívás: a következő pozíciókon fúr);
+- **alprogram**: `L10`, `L10 P3`, névvel (`KONTUR1`), visszatérés **M17 / RET**; G4 F (másodperc), LIMS=; esztergán G94 / G95 és G90 / G91.
+
+A nem szimulált részeket (SCALE, MIRROR, POCKET- és egyéb ciklusok) figyelmeztetés jelzi a sornál.
 
 ### Szerszámlista, ciklusidő, beállítólap
 
@@ -413,7 +435,7 @@ CNC-Editor/
 Nem teljes CAM-szimulátor: az anyagleválasztás csak esztergán és egyszerűsítve látszik (a szerszám alakja nélkül), ütközést csak a gyorsjárat és a nyersdarab között vizsgál.
 
 Még nem szimulált (a kódban figyelmeztetéssel jelölve):
-- marón a G73–G89 fúróciklusok és a döntött sík / TCP (G68.2, G43.4),
+- marón a döntött sík / TCP (G68.2, G43.4), a G87 / G88 ciklus pontos útja (egyszerűsítve), a fúróciklus csak G17 síkban; Sinumerikből a SCALE / MIRROR, a CYCLE81–89-en kívüli ciklusok (POCKET, CYCLE71 …) és a tengely körüli ROT X/Y,
 - esztergamarón a G83–G89 fúróciklusok, G7.1 hengerpalást-interpoláció, TCP; a G71/G72 (G271/G272) nagyolás egyszerűsítve, fogásonként; a darabátadás (az ellenorsó W mozgása) csak időt ad,
 - a G41/G42 sugárkorrekció (a programozott kontúr látszik).
 
@@ -448,6 +470,9 @@ src/cnc/lathecycles.js esztergaciklusok (G70–G76, G90/G92/G94)
 src/cnc/stock.js      nyersdarab: anyagleválasztás, gyorsjárat az anyagba
 src/cnc/checks.js     határérték-figyelmeztetések
 src/cnc/renumber.js   N mondatszámok újraszámozása / törlése
+src/cnc/sinumerik.js  Siemens Sinumerik → saját belső alak (soronként)
+src/cnc/ocrfix.js     fényképről felismert G-kód javítása
+src/cnc/guessmode.js  melyik üzemmód programja (rossz üzemmódban megnyitva)
 src/cnc/expr.js       makró kifejezések (Custom Macro B)
 src/cnc/timeline.js   két revolver közös idővonala, szinkron
 src/cnc/macroinfo.js  makró nevek és javasolt értékek a megjegyzésekből
@@ -457,6 +482,7 @@ src/ui/millview.js    maró 3D nézet, arányos szerszám
 src/ui/macrogrid.js   makró táblázat, szerszámtábla
 src/ui/diff.js        összehasonlítás
 src/ui/toollist.js    szerszámlista, ciklusidő, beállítólap
+src/ui/ocr.js         program fényképről (Tesseract, a készüléken)
 src/ui/themes.js      témák
 src/platform/         fájlkezelés: böngésző / Electron / Tauri (Windows) / Android (SAF)
 electron/             Linux asztali ablak (Electron)

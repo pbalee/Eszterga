@@ -88,6 +88,8 @@ export function interpretMill(text, opts = {}) {
     css: false, maxS: o.mt.maxS || 0, millMode: false, polar: false, xd: xs !== 1, rot: null, cyc: null,
     wcs: 54, toolActive: 0, toolNext: 0, H: 0, D: 0, lenComp: false, cutComp: 40,
     toolName: null, op: null,
+    loc: { x: 0, y: 0, z: 0 },   // G52 helyi eltolás (Sinumerik TRANS / ATRANS is ide fordul)
+    drill: null, ret98: true,    // fúróciklus (G73/G74/G76/G81–G89), G98 / G99 visszatérés
   };
   // indulás: referenciaponton
   Object.assign(st.m, o.ref1); if (MT) st.m.x = (o.ref1.x || 0) * xs;
@@ -148,8 +150,8 @@ export function interpretMill(text, opts = {}) {
     });
     return r;
   };
-  const toWork = (m, wcs = st.wcs) => { const f = offOf(wcs); const r = {}; for (const k in m) r[k] = m[k] - (f[k] || 0); return r; };
-  const toMach = (w, wcs = st.wcs) => { const f = offOf(wcs); const r = {}; for (const k in w) r[k] = w[k] + (f[k] || 0); return r; };
+  const toWork = (m, wcs = st.wcs) => { const f = offOf(wcs); const r = {}; for (const k in m) r[k] = m[k] - (f[k] || 0) - (st.loc[k] || 0); return r; };
+  const toMach = (w, wcs = st.wcs) => { const f = offOf(wcs); const r = {}; for (const k in w) r[k] = w[k] + (f[k] || 0) + (st.loc[k] || 0); return r; };
   const noteAssign = (n, v, p, e) => {
     if (e) { (e.assigns || (e.assigns = [])).push({ n, v }); e.raw = p.raw; }
     assignLog.set(n, { v, line: p.line, prog: curProg, raw: p.raw });
@@ -373,6 +375,32 @@ export function interpretMill(text, opts = {}) {
     if (iP === pc) pc = iQ + 1;
   };
 
+  // Fúróciklus egy furata (G17): gyorsjárat a pozícióra, R síkra, fúrás (csipegetve), vissza G98: kezdő / G99: R magasságra
+  const drillAt = (e, w) => {
+    const d = st.drill;
+    const W = () => (st.rot ? rotInv(toWork(st.m)) : toWork(st.m));
+    const go = (type, pos) => { const t = { ...W(), ...pos }; mkSeg(e, type, st.m, toMach(st.rot ? rotFwd(t) : t)); };
+    const c = W();
+    const x = w.X != null ? (st.abs ? w.X : c.x + w.X) : c.x, y = w.Y != null ? (st.abs ? w.Y : c.y + w.Y) : c.y;
+    const R = st.abs ? d.R : d.initZ + d.R, Z = st.abs ? d.Z : R + d.Z;
+    const dir = Z < R ? -1 : 1, depth = Math.abs(Z - R);
+    go('rapid', { x, y });
+    go('rapid', { z: R });
+    const q = Math.abs(d.Q || 0), back = 0.5;
+    if ((d.g === 83 || d.g === 73) && q > 0) {
+      let done = 0, guard = 0;
+      while (done < depth - 1e-6 && ++guard < 2000) {
+        const nx = Math.min(depth, done + q);
+        if (done > 0) go('rapid', { z: R + dir * Math.max(0, done - back) });
+        go('feed', { z: R + dir * nx }); done = nx;
+        if (done < depth - 1e-6) go('rapid', d.g === 83 ? { z: R } : { z: R + dir * Math.max(0, done - back) });
+      }
+    } else go('feed', { z: Z });
+    if (d.P && (d.g === 82 || d.g === 89 || d.g === 76)) { e.dur += d.P / 1000; }
+    const top = st.ret98 ? d.initZ : R;
+    if (d.g === 85 || d.g === 89 || d.g === 84 || d.g === 74) { go('feed', { z: R }); if (top !== R) go('rapid', { z: top }); }
+    else go('rapid', { z: top });
+  };
   // G73 első mondat, G74 / G75 (csipegetés), G76 (menet) – közös számítás a lathecycles.js-ből
   const latheCyc = (e, kind, w, p) => {
     const has = ['X', 'Z', 'U', 'W'].some(a => w[a] != null);
@@ -450,6 +478,7 @@ export function interpretMill(text, opts = {}) {
     if (++steps > o.maxSteps) { warn(lines[pc]?.line ?? 0, 'Túl sok mondat – végtelen ciklus?', 'error'); break; }
     const p = lines[pc]; const curPc = pc; pc++;
     curLine = p.line; curProg = prog;
+    if (p.dialectWarn && prog === 0 && !p._dw) { p._dw = true; for (const msg of p.dialectWarn) warn(p.line, 'Sinumerik: ' + msg, 'warn'); }
     if (p.error) { if (prog === 0) warn(p.line, 'Szintaktikai hiba: ' + p.error, 'error'); continue; }
     if (p.percent) continue;
     if (p.prog != null && p.words.length === 0 && !p.stmt) {
@@ -509,7 +538,7 @@ export function interpretMill(text, opts = {}) {
     const entry = pushEntry(p, { kind: 'block', gcodes: gs, mcodes: ms, wv: { ...w, ...(ts.length ? { T: ts[0] } : {}) } });
 
     let g28 = false, g30 = false, g53 = false, g4 = false, g10 = false, g65 = false, g92 = false, wcsChange = null, g91once = null, g50 = false;
-    let g109 = false, cycle = null, g68 = false;
+    let g109 = false, cycle = null, g68 = false, g52 = false, drillG = null;
     for (const g of gs) {
       if (MT) {
         let done = true;
@@ -543,9 +572,13 @@ export function interpretMill(text, opts = {}) {
         if (done) continue;
       }
       switch (g) {
-        case 0: case 1: case 2: case 3: st.motion = g; break;
+        case 0: case 1: case 2: case 3: st.motion = g; if (!MT) st.drill = null; break;
         case 4: g4 = true; break;
-        case 9: case 61: case 61.1: case 64: case 21: case 80: case 49.1: break;
+        case 80: if (!MT) st.drill = null; break;
+        case 52: g52 = true; break;
+        case 98: if (!MT) st.ret98 = true; break;
+        case 99: if (!MT) st.ret98 = false; break;
+        case 9: case 61: case 61.1: case 64: case 21: case 49.1: break;
         case 10: g10 = true; break;
         case 17: case 18: case 19: st.plane = g; break;
         case 28: g28 = true; break;
@@ -563,10 +596,12 @@ export function interpretMill(text, opts = {}) {
         case 94: st.feedMode = 94; break;
         case 95: st.feedMode = 95; break;
         case 20: warn(p.line, 'G20 (hüvelyk) – a szimuláció mm-ben számol', 'warn'); break;
-        case 68: case 68.2: case 69: case 43.4: case 43.5: case 49.2:
+        case 68: g68 = true; break;
+        case 69: st.rot = null; break;
+        case 68.2: case 43.4: case 43.5: case 49.2:
           warn(p.line, `G${g} (döntött sík / TCP) még nem szimulált`, 'warn'); break;
         case 73: case 74: case 76: case 81: case 82: case 83: case 84: case 85: case 86: case 87: case 88: case 89:
-          warn(p.line, `G${g} fúróciklus még nem szimulált`, 'warn'); entry.warn = `G${g} ciklus nem szimulált`; break;
+          drillG = g; break;
         default: break;
       }
     }
@@ -613,7 +648,28 @@ export function interpretMill(text, opts = {}) {
     }
     let hasAxis = [...Object.keys(AXU), ...Object.keys(INC)].some(a => w[a] != null);
     if (g109) hasAxis = false;
-    if (MT && g68) {
+    if (g52) {
+      // G52 helyi koordináta-rendszer: a megadott tengelyek eltolása a munkadarab-nullponthoz képest
+      for (const [A, k] of Object.entries(AXU)) if (w[A] != null && (k === 'x' || k === 'y' || k === 'z')) st.loc[k] = sc(k, w[A]);
+      hasAxis = false;
+    }
+    if (!MT && g68) hasAxis = false;
+    // fúróciklusok (marón): G73 G74 G76 G81–G89, G98/G99, R Z Q P K
+    if (!MT && drillG != null) {
+      const d0 = st.drill;
+      st.drill = { g: drillG, R: w.R ?? d0?.R ?? null, Z: w.Z ?? d0?.Z ?? null, Q: w.Q ?? d0?.Q ?? null, P: w.P ?? d0?.P ?? null, initZ: d0 ? d0.initZ : (st.rot ? rotInv(toWork(st.m)) : toWork(st.m)).z };
+    } else if (!MT && st.drill) {
+      for (const a of ['R', 'Z', 'Q', 'P']) if (w[a] != null) st.drill[a] = w[a];
+    }
+    if (!MT && st.drill && !g28 && !g30 && !g53 && !g10 && !g65 && !g52 && (drillG != null || w.X != null || w.Y != null)) {
+      const K = w.K != null ? Math.round(w.K) : 1;
+      if (st.plane !== 17) warn(p.line, 'Fúróciklus csak G17 síkban szimulált', 'warn');
+      else if (st.drill.Z == null || st.drill.R == null) warn(p.line, `G${st.drill.g}: hiányzik a Z vagy az R`, 'warn');
+      else for (let n = 0; n < Math.min(K, 999); n++) drillAt(entry, w);
+      hasAxis = false;
+      entry.note = entry.note || `G${st.drill.g} fúróciklus`;
+    }
+    if (g68) {
       // 3D koordináta-forgatás: G68 X Y Z I J K R (I J K nélkül: a munkasík normálisa körül)
       let ax = [w.I ?? 0, w.J ?? 0, w.K ?? 0];
       if (w.I == null && w.J == null && w.K == null) ax = st.plane === 18 ? [0, 1, 0] : st.plane === 19 ? [1, 0, 0] : [0, 0, 1];

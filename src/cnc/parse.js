@@ -1,5 +1,6 @@
 // Egy NC program sorainak feldolgozása mondatokká
 import { parseExpr, ExprError } from './expr.js';
+import { isSinumerik, translateSinumerik, SUB_SEP } from './sinumerik.js';
 
 // Egy sor -> { n, comment, words:[{a, e}], stmt, blockDelete, error, empty }
 // e: kifejezés-AST (szám esetén {num})
@@ -141,6 +142,25 @@ function parseBody(s, out) {
 // Teljes program -> sorok tömbje
 export function parseProgram(text) {
   const lines = text.split('\n');
+  // Siemens Sinumerik program: soronként a saját belső alakra fordítjuk (a sorszámok nem változnak)
+  if (isSinumerik(text)) {
+    const tr = translateSinumerik(text);
+    const tl = tr.text.split('\n');
+    const out = [];
+    tl.forEach((t, idx) => {
+      const parts = t.split(SUB_SEP);
+      parts.forEach((part, j) => {
+        const p = parseLine(part);
+        p.line = idx; p.raw = lines[idx]; p.sub = j; p.dialect = 'sinumerik';
+        if (j === 0 && tr.notes.has(idx)) p.dialectWarn = tr.notes.get(idx);
+        // több mondatból álló sor: csak az első számít külön sornak a megjelenítésben
+        if (j > 0 && p.empty) return;
+        out.push(p);
+      });
+    });
+    out.dialect = 'sinumerik';
+    return out;
+  }
   return lines.map((raw, idx) => {
     const p = parseLine(raw);
     p.line = idx;

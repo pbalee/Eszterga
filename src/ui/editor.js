@@ -3,7 +3,8 @@ import { EditorView, keymap, lineNumbers, drawSelection, highlightActiveLine, Vi
 import { EditorState, StateField, StateEffect, RangeSetBuilder, Compartment } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap, indentWithTab, undo, redo, undoDepth, redoDepth } from '@codemirror/commands';
 import { searchKeymap, search, highlightSelectionMatches } from '@codemirror/search';
-import { tokenizeLine, modalMotionPerLine } from '../cnc/highlight.js';
+import { tokenizeLine, tokenizeSinumerik, modalMotionPerLine } from '../cnc/highlight.js';
+import { isSinumerik } from '../cnc/sinumerik.js';
 
 const setInfo = StateEffect.define();
 
@@ -51,6 +52,7 @@ function syntaxPlugin(getSync) {
         const lines = [];
         for (let i = 1; i <= doc.lines; i++) lines.push(doc.line(i).text);
         this.modal = modalMotionPerLine(lines);
+        this.sinu = isSinumerik(lines.join('\n'));
       }
       const sync = getSync();
       const b = new RangeSetBuilder();
@@ -60,7 +62,7 @@ function syntaxPlugin(getSync) {
           const line = doc.lineAt(pos);
           const mm = this.modal[line.number - 1];
           if (mm) b.add(line.from, line.from, Decoration.line({ class: 'mot-' + mm }));
-          for (const t of tokenizeLine(line.text, sync)) {
+          for (const t of (this.sinu ? tokenizeSinumerik(line.text, sync) : tokenizeLine(line.text, sync))) {
             if (t.to > t.from) b.add(line.from + t.from, line.from + t.to, Decoration.mark({ class: 'tk-' + t.cls }));
           }
           pos = line.to + 1;
