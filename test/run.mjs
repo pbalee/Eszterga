@@ -366,3 +366,12 @@ M30
   assert.deepEqual(interpret('G0G99X50Z5\nG50S2000\nG96S200M3\nG1X0F0.2\nM30', {}).warnings, [], 'G50 S-sel nincs G96-figyelmeztetés');
   console.log('OK – N újraszámozás, határérték-figyelmeztetések');
 }
+
+// ---- üzemmód felismerése (rossz üzemmódban megnyitott program) ----
+{
+  const { guessProgMode } = await import('../src/cnc/guessmode.js');
+  assert.equal(guessProgMode('O1(MARO)\nG17G90G54\nT1M6\nG43H1Z50.\nG0X10.Y20.\nM30').mode, 'mill');
+  assert.equal(guessProgMode(readFileSync(new URL('../samples/pelda/tengely.nc', import.meta.url), 'utf8')).mode, 'lathe');
+  assert.equal(guessProgMode('G0X10.Z5.\nG1Z-5.F0.2\nM30'), null, 'kétes esetben nem kérdez');
+  console.log('OK – üzemmód felismerése');
+}

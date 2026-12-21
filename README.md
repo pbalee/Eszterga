@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.7.6** · Készítő: **pbalee**
+Jelenlegi verzió: **0.7.7** · Készítő: **pbalee**
 
 ---
 
@@ -120,7 +120,7 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 
 ## Első lépések
 
-1. **Üzemmód**: az eszköztár bal szélén válassz: **Eszterga | Marás | Eszt.-marás**.
+1. **Üzemmód**: az eszköztár bal szélén válassz: **Eszterga | Marás | Eszt.-marás**. A megnyitott programok üzemmódonként külön vannak. Ha egy programot rossz üzemmódban nyitsz meg (pl. maróprogramot Esztergában), a program felismeri (G43, M6, Y tengely – illetve G96, G50 S, T0101, U/W), és felajánlja az átvitelt; később is: ☰ → **Program átvitele másik üzemmódba…** (a fájl és a nem mentett módosítás megmarad).
 2. **Gép**: a Gép mezőbe írd be a gép nevét (vagy válassz a ▾ listából). Új név = új gép a mostani beállításokkal. Mellette a **nézet** lenyíló: esztergán *Sima eszterga* (vízszintes kép) vagy *Két revolver*, marón és esztergamarón a nézet iránya (és esztergamarón a kivitel).
 3. **Program megnyitása**: 📂 **Bal** / 📂 **Jobb** (esztergán), 📂 **Megnyitás** (marón és esztergamarón), 🗂 **Könyvtár**, vagy asztali gépen egyszerűen **húzd be a fájlt** az ablakba (új fülön nyílik). Példa: ☰ → **Példa betöltése** (kitalált program – esztergán kétrevolveres, esztergamarón B/C tengelyes).
 4. **Esztergán első futtatáskor** a program kéri a bal és jobb **referenciapontot** (G28) – gépenként egyszer kell megadni. Esztergamarón a **kivitelt** (vízszintes / függőleges) a nézet lenyílóban, a **nyersdarabot** (Ø × hossz) a ⚙ Beállításokban add meg; esztergán a nyersdarab nem kötelező (⚙ → Gép → *Nyersdarab használata*).
