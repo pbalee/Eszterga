@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.8.3**-as verzióra.
+Érvényes a **0.8.4**-es verzióra.
 
 ---
 
@@ -154,7 +154,7 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 ## 6. Rajzolás (`src/ui/simview.js`, `src/ui/millview.js`)
 
 - **Eszterga (2D)**: vízszintes nézetben (egy revolver) Z jobbra, X felfelé; függőlegesben a bal revolver a bal oldalon (tükrözve), a jobb a jobbon, Z felfelé. Egyetlen leképezés (`P(oldal, r, z)`) és annak megfordítása (`toWorld`) dönti el, hol jelenik meg egy pont – a mérés, a kijelölés és a nagyítás is ezen megy át. Az ívek pontokra bontva, a vonalstílus a mozgás típusa szerint (G0 piros szaggatott, G1 zöld, G28/G53 szürke pontozott).
-- **Eszterga nézet forgatása**: a pont képernyőre vetítése egy 2×2-es mátrix (`M`): az alap a függőleges vagy a vízszintes kép, erre jön a gépnél megjegyzett forgatás (tetszőleges szög – ha a beállításokban be van kapcsolva, a jobb egérgombos húzás a kép közepe körül forgat; kikapcsolva a jobb gomb is mozgat). A mérés és a kijelölés ennek a megfordításával (a mátrix transzponáltjával) számol vissza, az illesztés pedig a pálya befoglaló téglalapjának elforgatott sarkaiból.
+- **Eszterga nézet forgatása**: a pont képernyőre vetítése egy 2×2-es mátrix (`M`): az alap a függőleges vagy a vízszintes kép, erre jön a gépnél megjegyzett forgatás (tetszőleges szög, Shift + jobb egérgombos húzással). A jobb egérgombos húzás ezen felül térben billent (`m.viewTilt` = [függőleges, vízszintes tengely körüli szög]): a megmunkálás síkját és a rá merőleges Y irányt a képernyő terében elfordítja, és merőlegesen vetít. Ez a sík pontjaira továbbra is egy 2×2-es (most már nem ortogonális) leképezés, ezért a pálya, a mérés és a nyersdarab rajza változatlan kóddal megy, a visszaszámolás pedig a mátrix inverzével. A térbeli pontokhoz (a nyersdarab forgástestének gyűrűi és alkotói, a kontúr két alkotója) a 2×3-as `M3` mátrix tartozik. A mérés és a kijelölés ennek a megfordításával (a mátrix transzponáltjával) számol vissza, az illesztés pedig a pálya befoglaló téglalapjának elforgatott sarkaiból.
 - **Nézetek**: a gépnév melletti nézetválasztó üzemmódonként mást kínál. Esztergán a revolverek számát és a képet (sima eszterga = vízszintes, két revolver = függőleges) a gép beállításaiba írja (`sides`, `orient`). Marón és esztergamarón a 3D nézet irányát (előre megadott forgatási szögek, „preset”) gépenként megjegyzi (`viewPreset`), így üzemmód- vagy gépváltás után ugyanaz a nézet jön vissza; esztergamarón itt választható a kivitel is (vízszintes / függőleges).
 - **Maró nyersdarab**: téglatest vagy függőleges tengelyű henger (furattal), a G54-hez képest. Csak rajz: a sarkokat / köríveket a 3D vetítés a képre viszi, a program egy halvány, kitöltött burkot (konvex burok) és szaggatott éleket rajzol. Gépi nézetben a G54 eltolásával kerül a helyére.
 - **Marás, esztergamarás (3D)**: a pontokat néhány **forgatási képlet** (balra-jobbra fordítás, döntés, 90°-os elforgatás) a képernyő síkjára vetíti – ennyi az egész „3D-motor”. A nézetgombok csak ezeket a szögeket állítják be. A szerszám teste a szerszámtábla szerinti átmérővel, hosszal és csúcs alakkal rajzolódik: a test körgyűrűinek vetületét a program egy burkoló sokszöggel köti össze.

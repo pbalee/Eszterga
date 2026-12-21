@@ -46,9 +46,26 @@ export class SimView {
     // forgatás az óramutató irányába (képernyő: y lefelé), tetszőleges szöggel
     const m = this.app.machine(), th = (((m && m.viewRot) || 0) % 360) * Math.PI / 180;
     if (th) { const co = Math.cos(th), si = Math.sin(th); [a, b, c, d] = [co * a - si * c, co * b - si * d, si * a + co * c, si * b + co * d]; }
-    return [a, b, c, d];
+    return this.tilt3([a, b, c, d]);
   }
-  get plain() { const m = this.app.machine(); return !this.horiz && !((m && m.viewRot) % 360); }
+  // 3D billentés (jobb egérgombos szabad forgatás): a megmunkálás síkja (wx = X, wy = Z) és a rá merőleges Y irány (wq)
+  // a képernyő terében elfordítva, merőleges vetítéssel. Az eredmény 2×3-as: [a, b, e, c, d, f].
+  get tiltAng() { const m = this.app.machine(), t = m && m.viewTilt; return t && (t[0] || t[1]) ? t : null; }
+  tilt3(m2) {
+    const [a, b, c, d] = m2, t = this.tiltAng;
+    this._M3 = [a, b, 0, c, d, 0];
+    if (!t) return m2;
+    const y = t[0] * Math.PI / 180, p = t[1] * Math.PI / 180, cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p);
+    // oszlopvektorok a képernyő terében: (u jobbra, v lefelé, q a néző felé)
+    const col = (u, v, q) => { const u1 = u * cy + q * sy, q1 = -u * sy + q * cy; const v1 = v * cp - q1 * sp; return [u1, v1]; };
+    const e1 = col(a, c, 0), e2 = col(b, d, 0), e3 = col(0, 0, 1);
+    this._M3 = [e1[0], e2[0], e3[0], e1[1], e2[1], e3[1]];
+    return [e1[0], e2[0], e1[1], e2[1]];
+  }
+  get M3() { this.M; return this._M3 || [1, 0, 0, 0, -1, 0]; }
+  // térbeli pont (wx = oldal·r·cos, wy = z, wq = r·sin) -> képernyő
+  W3(wx, wy, wq) { const [a, b, e, c, d, f] = this.M3; return [this.ox + this.k * (a * wx + b * wy + e * wq), this.oy + this.k * (c * wx + d * wy + f * wq)]; }
+  get plain() { const m = this.app.machine(); return !this.horiz && !((m && m.viewRot) % 360) && !this.tiltAng; }
   // világ (sugár r, z) -> képernyő
   P(side, r, z) { return this.W2S(SIDE_SIGN[side] * r, z); }
   sx(side, r) { return this.ox + SIDE_SIGN[side] * r * this.k; }   // csak az alap függőleges nézethez
@@ -57,7 +74,9 @@ export class SimView {
   W2S(wx, wy) { const [a, b, c, d] = this.M; return [this.ox + this.k * (a * wx + b * wy), this.oy + this.k * (c * wx + d * wy)]; }
   toWorld(px, py) {
     const [a, b, c, d] = this.M; const u = (px - this.ox) / this.k, v = (py - this.oy) / this.k;
-    return { wx: a * u + c * v, wy: b * u + d * v };             // M ortogonális: az inverze a transzponált
+    const det = a * d - b * c;
+    if (Math.abs(det) < 1e-4) return { wx: a * u + c * v, wy: b * u + d * v };   // élére állított sík: közelítés
+    return { wx: (d * u - b * v) / det, wy: (-c * u + a * v) / det };
   }
 
   boundsSigned() {
@@ -101,6 +120,24 @@ export class SimView {
 
   // ---------- Bemenet ----------
   // forgatás a képernyő egy pontja körül (jobb egérgomb húzása): a pont alatti világpont a helyén marad
+  // szabad 3D forgatás (jobb egérgomb húzása): dx -> függőleges tengely körül, dy -> vízszintes tengely körül
+  orbitBy(dx, dy, px, py) {
+    const m = this.app.machine(); if (!m) return;
+    const w = this.toWorld(px, py);
+    const t = m.viewTilt || [0, 0];
+    let yw = t[0] + dx, pt = Math.max(-90, Math.min(90, t[1] + dy));
+    yw = ((yw + 180) % 360 + 360) % 360 - 180;
+    m.viewTilt = [Math.round(yw * 10) / 10, Math.round(pt * 10) / 10];
+    const [sx, sy] = this.W2S(w.wx, w.wy); this.ox += px - sx; this.oy += py - sy;
+    this.userMoved = true; this.render();
+  }
+  resetTilt() {
+    const m = this.app.machine(); if (!m || !m.viewTilt) return false;
+    const c = this.toWorld(this.w / 2, this.h / 2);
+    delete m.viewTilt;
+    const [sx, sy] = this.W2S(c.wx, c.wy); this.ox += this.w / 2 - sx; this.oy += this.h / 2 - sy;
+    this.render(); return true;
+  }
   rotateBy(deg, px, py) {
     const m = this.app.machine(); if (!m) return;
     const w = this.toWorld(px, py);
@@ -128,9 +165,10 @@ export class SimView {
       const x = e.clientX - r.left, y = e.clientY - r.top;
       if (this.pointers.size === 1) {
         if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > 6) p.moved = true;
-        if (p.moved && p.btn === 2 && this.app.settings.view.rightRotate) {
-          // jobb gomb: forgatás a kép közepe körül (vízszintes húzás = szög)
-          this.rotateBy((x - p.x) * 0.4, this.w / 2, this.h / 2);
+        if (p.moved && p.btn === 2) {
+          // jobb gomb: szabad 3D forgatás; Shift-tel a képernyő síkjában forgat
+          if (e.shiftKey) this.rotateBy((x - p.x) * 0.4, this.w / 2, this.h / 2);
+          else this.orbitBy((x - p.x) * 0.5, -(y - p.y) * 0.5, this.w / 2, this.h / 2);
         } else if (p.moved) { this.ox += x - p.x; this.oy += y - p.y; this.userMoved = true; this.render(); }
         p.x = x; p.y = y;
       } else if (this.pointers.size === 2) {
@@ -149,10 +187,13 @@ export class SimView {
       this.pointers.delete(e.pointerId);
       if (this.pointers.size < 2) this.pinch = null;
       if (p.btn === 2) {
-        if (!this.app.settings.view.rightRotate) return;   // kikapcsolva: a jobb gomb csak mozgat
         const m = this.app.machine();
-        if (!p.moved) this.rotateBy(e.shiftKey ? -90 : 90, this.w / 2, this.h / 2);   // jobb klikk húzás nélkül: 90°
-        else if (m) { // a derékszög közelében (±6°) bepattan
+        if (!p.moved) { // jobb klikk húzás nélkül: a térbeli nézetből vissza a síkba, síkban 90°
+          if (!e.shiftKey && this.resetTilt()) this.app.status && this.app.status('Nézet visszaállítva síkba');
+          else this.rotateBy(e.shiftKey ? -90 : 90, this.w / 2, this.h / 2);
+        } else if (m && m.viewTilt) { // kis billentésnél visszapattan a síkba
+          if (Math.abs(m.viewTilt[0]) < 4 && Math.abs(m.viewTilt[1]) < 4) this.resetTilt();
+        } else if (m) { // a derékszög közelében (±6°) bepattan
           const r0 = m.viewRot || 0, snap = Math.round(r0 / 90) * 90;
           if (Math.abs(r0 - snap) < 6) this.rotateBy(snap - r0, this.w / 2, this.h / 2);
         }
@@ -355,6 +396,7 @@ export class SimView {
       if (ref) this.drawRef(...this.P(s, ref.x / 2, ref.z), C, 'REF ' + (s === 'L' ? 'B' : 'J'));
     }
     if (this.pick) this.drawPick(C);
+    if (this.tiltAng) this.drawTriad3(C);
     // nullpont eltérés kiemelése
     if (this.app.zeroIssues && this.app.zeroIssues.length && this.sides.length) {
       const ctx = this.ctx; ctx.save();
@@ -548,6 +590,8 @@ export class SimView {
     const T = this.app.time;
     const ctx = this.ctx; ctx.save();
     const col = C.simText || '#fff';
+    const [ma, mb, mc, md] = this.M, aligned = (Math.abs(mb) < 1e-9 && Math.abs(mc) < 1e-9) || (Math.abs(ma) < 1e-9 && Math.abs(md) < 1e-9);
+    if (this.tiltAng) this.drawRevolved(st, sim, C);
     for (const s of this.sides) {
       if (sim) {
         ctx.fillStyle = col; ctx.globalAlpha = 0.2;
@@ -559,9 +603,15 @@ export class SimView {
             while (i < nr && RT[j * nr + i] <= T) i++;
             if (i >= nr) break;
             const i0 = i; while (i < nr && RT[j * nr + i] > T) i++;
-            const a = this.P(s, st.Ri + i0 * hr, st.z0 + j * hz), b = this.P(s, st.Ri + i * hr, st.z0 + (j + 1) * hz);
-            const x = Math.floor(Math.min(a[0], b[0])), y = Math.floor(Math.min(a[1], b[1]));
-            ctx.rect(x, y, Math.ceil(Math.max(a[0], b[0])) - x, Math.ceil(Math.max(a[1], b[1])) - y);
+            const r0 = st.Ri + i0 * hr, r1 = st.Ri + i * hr, z0 = st.z0 + j * hz, z1 = st.z0 + (j + 1) * hz;
+            const a = this.P(s, r0, z0), b = this.P(s, r1, z1);
+            if (aligned) {
+              const x = Math.floor(Math.min(a[0], b[0])), y = Math.floor(Math.min(a[1], b[1]));
+              ctx.rect(x, y, Math.ceil(Math.max(a[0], b[0])) - x, Math.ceil(Math.max(a[1], b[1])) - y);
+            } else { // elforgatott / térben billentett nézet: a cella paralelogramma
+              const c = this.P(s, r1, z0), d = this.P(s, r0, z1);
+              ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(d[0], d[1]); ctx.closePath();
+            }
           }
         }
         ctx.fill();
@@ -570,6 +620,66 @@ export class SimView {
       ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath();
       if (!sim) { ctx.globalAlpha = 0.07; ctx.fillStyle = col; ctx.fill(); }
       ctx.globalAlpha = 0.4; ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+  // térbeli nézetben a nyersdarab (és a már leválasztott alak) forgástestként, drótvázzal
+  drawRevolved(st, sim, C) {
+    const ctx = this.ctx, T = this.app.time, col = C.simText || '#fff';
+    const N = 48, cs = [...Array(N + 1)].map((_, i) => [Math.cos(i / N * 2 * Math.PI), Math.sin(i / N * 2 * Math.PI)]);
+    // állomások Z mentén: külső és belső sugár az adott pillanatban
+    const nSt = 40, rows = [];
+    for (let k = 0; k <= nSt; k++) {
+      const z = st.z0 + (st.z1 - st.z0) * k / nSt;
+      let ro = st.R, ri = st.Ri;
+      if (sim) {
+        const { nr, nz, hr, T: RT } = sim, j = Math.min(nz - 1, Math.floor(k / nSt * nz));
+        let i1 = -1, i0 = -1;
+        for (let i = 0; i < nr; i++) if (RT[j * nr + i] > T) { if (i0 < 0) i0 = i; i1 = i; }
+        if (i1 < 0) { rows.push(null); continue; }
+        ro = st.Ri + (i1 + 1) * hr; ri = st.Ri + i0 * hr;
+      }
+      rows.push({ z, ro, ri });
+    }
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1;
+    const ring = (r, z) => { ctx.beginPath(); cs.forEach(([c, s], i) => { const [x, y] = this.W3(r * c, z, r * s); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.stroke(); };
+    // gyűrűk: a végeken, ahol a sugár változik, és ritkán közben
+    ctx.globalAlpha = 0.25; let last = null;
+    rows.forEach((q, k) => {
+      if (!q) { last = null; return; }
+      const nx = rows[k + 1];
+      if (!last || k === nSt || !nx || Math.abs(q.ro - last.ro) > 0.3 || Math.abs(nx.ro - q.ro) > 0.3 || k % 10 === 0) {
+        ring(q.ro, q.z); if (q.ri > 1e-6) ring(q.ri, q.z); last = q;
+      }
+    });
+    const gen = (c, s) => {
+      ctx.beginPath(); let pen = false;
+      for (const q of rows) {
+        if (!q) { pen = false; continue; }
+        const [x, y] = this.W3(q.ro * c, q.z, q.ro * s);
+        if (pen) ctx.lineTo(x, y); else ctx.moveTo(x, y); pen = true;
+      }
+      ctx.stroke();
+    };
+    // hosszanti vonalak (alkotók) 45°-onként, halványan
+    ctx.globalAlpha = 0.15;
+    for (let a = 0; a < 8; a++) gen(Math.cos(a * Math.PI / 4), Math.sin(a * Math.PI / 4));
+    // körvonal (kontúr): az alkotók, amelyek a nézésből a test szélét adják
+    const [ma, mb, me, mc, md, mf] = this.M3, nl = Math.hypot(mb, md) || 1, nx = -md / nl, ny = mb / nl;
+    const ph = Math.atan2(nx * me + ny * mf, nx * ma + ny * mc);
+    ctx.globalAlpha = 0.6; ctx.lineWidth = 1.5;
+    gen(Math.cos(ph), Math.sin(ph)); gen(-Math.cos(ph), -Math.sin(ph));
+    ctx.restore();
+  }
+  // tengelykereszt a bal alsó sarokban (térbeli nézetben)
+  drawTriad3(C) {
+    const ctx = this.ctx, ox = 34, oy = this.h - 34, L = 22, [a, b, e, c, d, f] = this.M3;
+    const ax = [['X', a, c, '#e53935'], ['Z', b, d, '#1e88e5'], ['Y', e, f, '#43a047']];
+    ctx.save(); ctx.lineWidth = 2; ctx.font = 'bold 11px sans-serif';
+    for (const [n, u, v, colr] of ax) {
+      ctx.strokeStyle = colr; ctx.fillStyle = colr;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + u * L, oy + v * L); ctx.stroke();
+      ctx.fillText(n, ox + u * (L + 7) - 4, oy + v * (L + 7) + 4);
     }
     ctx.restore();
   }
