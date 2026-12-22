@@ -31,7 +31,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.9.0';
+const VERSION = '0.9.1';
 
 class App {
   constructor() {
@@ -311,10 +311,23 @@ class App {
       items = [{ cap: 'Irány' }, ...LATHE_VIEWS.map(v => ({ label: v.label, on: cur === v.k, run: () => this.setLatheView(v.k) })),
         { row: [{ label: '⟲ −90°', run: () => $('#btnRotL').click() }, { label: '⟳ +90°', run: () => $('#btnRotR').click() }] }];
     } else if (mode === 'mt') items = [{ cap: 'Kivitel' }, ...opts.filter(o => o.kind === 'kiv')];
+    // segédrács minden üzemmódban
+    { const v = this.settings.view, cur = v.grid ? String(v.gridStep || 'auto') : 'off';
+      items.push(...(items.length ? [{ sep: true }] : []), { cap: 'Segédrács (osztás)' },
+        { row: [['off', 'Ki'], ['auto', 'Auto'], ['1', '1'], ['5', '5']].map(([k, l]) => ({ label: l, on: cur === k, run: () => this.setGrid(k !== 'off', k === 'off' ? undefined : k) })) },
+        { row: [['10', '10'], ['25', '25'], ['50', '50'], ['100', '100 mm']].map(([k, l]) => ({ label: l, on: cur === k, run: () => this.setGrid(true, k) })) }); }
     const run = [];
     const btn = o => { run.push(o.run); return `<button type="button" data-i="${run.length - 1}" class="${o.on ? 'on' : ''}">${esc(o.label)}</button>`; };
     box.innerHTML = items.map(o => o.sep ? '<hr>' : o.cap ? `<span class="vp-cap">${esc(o.cap)}</span>` : o.row ? `<span class="vp-row">${o.row.map(btn).join('')}</span>` : btn(o)).join('');
     box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { run[+b.dataset.i](); this.fillViewLbl(); this.saveSettings(); });
+  }
+  // segédrács a szimuláción: be / ki és osztás ('auto' vagy mm)
+  setGrid(on, step) {
+    const v = this.settings.view;
+    v.grid = !!on; if (step !== undefined) v.gridStep = step;
+    $('#btnGrid').classList.toggle('on', v.grid);
+    this.saveSettings(); this.fillViewLbl(); this.renderViews();
+    this.status(v.grid ? `Segédrács: ${v.gridStep && v.gridStep !== 'auto' ? v.gridStep + ' mm' : 'automatikus osztás'}` : 'Segédrács kikapcsolva');
   }
   // eszterga – nevezetes nézetek: a kép iránya (vízszintes / függőleges), elforgatás és térbeli billentés együtt
   // két revolvernél a kép alapból függőleges; a vízszinteshez 90°-kal elforgatja (Z jobbra)
@@ -527,6 +540,8 @@ class App {
     this.bindMacroPanel();
     this.cof = new ContourPanel(this);
     $('#btnCof').onclick = () => (this.cof.open_ ? this.cof.close() : this.cof.open());
+    $('#btnGrid').onclick = () => this.setGrid(!this.settings.view.grid);
+    $('#btnGrid').classList.toggle('on', !!this.settings.view.grid);
     $('#evClose').onclick = () => $('#evalPanel').classList.add('hidden');
     { // húzható kiértékelő ablak
       const P = $('#evalPanel'), head = P.querySelector('.mp-head');
