@@ -1,6 +1,6 @@
 // Program fényképről: több kép (sorba rendezve), szövegfelismerés a készüléken (Tesseract, internet nélkül),
 // G-kódra szabott javítás, ellenőrző ablak (bizonytalan sorok sárgán), majd új program vagy beszúrás.
-import { fixGcodeLine } from '../cnc/ocrfix.js';
+import { fixGcodeLine, fixGcodeLines } from '../cnc/ocrfix.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -37,7 +37,7 @@ async function engine(progress) {
     }), 90000, 'A felismerő nem indult el (időtúllépés).');
     await worker.setParameters({
       tessedit_pageseg_mode: '6',          // egységes szövegtömb
-      tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.-+=#[]()*/;:,<>%_ "\'',
+      tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.-+=#[]()*/;:,<>%_$ "\'',
       preserve_interword_spaces: '1',
     });
     return worker;
@@ -152,7 +152,8 @@ export function openPhotoImport(app) {
         const lines = [];
         for (const bl of r.data.blocks || []) for (const pa of bl.paragraphs || []) for (const ln of pa.lines || []) lines.push({ t: ln.text.replace(/\n$/, ''), conf: ln.confidence });
         if (!lines.length) for (const t of String(r.data.text || '').split('\n')) lines.push({ t, conf: r.data.confidence });
-        pages.push({ img: items[cur].url, rot: items[cur].rot, lines: lines.map(l => ({ raw: l.t, t: fix ? fixGcodeLine(l.t, { stripLineNo: strip }) : (strip ? l.t.replace(/^\d{1,4}\s+(?=[A-Za-z%#;(/])/, '') : l.t), conf: guessy(l.t) ? Math.min(l.conf, 60) : l.conf })).filter(l => l.t.trim()) });
+        const fixed = fix ? fixGcodeLines(lines.map(l => l.t), { stripLineNo: strip }) : null;
+        pages.push({ img: items[cur].url, rot: items[cur].rot, lines: lines.map((l, k) => ({ raw: l.t, t: fix ? fixed[k] : (strip ? l.t.replace(/^\d{1,4}\s+(?=[A-Za-z%#;(/])/, '') : l.t), conf: guessy(l.t) || (fix && fixed[k].replace(/\s+/g, '') !== fixGcodeLine(l.t, { stripLineNo: false }).replace(/\s+/g, '') && /_/.test(fixed[k])) ? Math.min(l.conf, 60) : l.conf })).filter(l => l.t.trim()) });
       }
       setProg('Kész.', 1);
     } catch (err) {

@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.8.8** · Készítő: **pbalee**
+Jelenlegi verzió: **0.8.9** · Készítő: **pbalee**
 
 ---
 
@@ -244,7 +244,7 @@ Az esztergaciklusok közül a G70–G76 (G270–G276) mind szimulált. Még nem 
 ☰ → **📷 Program fényképről…**: a programot nem kell begépelni, elég lefotózni (képernyőről vagy papírról).
 - **Több kép** is mehet egyszerre (🖼 Képek… / 📷 Fotó): a készítés ideje szerint sorba rendezi, a ▲ ▼ gombokkal átrendezhető, ⟳ elforgatja, ✕ kiveszi.
 - A felismerés **a készüléken fut, internet nélkül** (Tesseract) – a képek nem kerülnek sehová. Az első indításkor pár másodperc a betöltés.
-- A sor elején álló **sorszámokat** (a szerkesztő margóját) levágja, és **javítja a jellegzetes tévesztéseket**: GO → G0, X1OO → X100, vessző → pont, „52000” → S2000 (cím nélküli szám), ívnél „16.25” → I6.25.
+- A sor elején álló **sorszámokat** (a szerkesztő margóját) levágja, és **javítja a jellegzetes tévesztéseket**: GO → G0, Gl → G1, X1OO → X100, vessző → pont, $2200 → S2200, „52000” → S2000 (cím nélküli szám), ívnél „16.25” → I6.25. Sorszámnak csak a sorban következő számot veszi (1, 2, 3 …), így a betűjét vesztett „2200 M3” nem tűnik el. **Sinumerik** programnál a `DEF`-ben megadott változóneveket a program többi részében is felismeri, és az elírásaikat (DEP_2Z, DEP_2, RAD _P) a pontos névre javítja – egy elírt név a szimulációban végtelen ciklust okozhatna.
 - **Ellenőrző ablak**: a kép és a felismert sorok egymás mellett; a **sárga** sorok bizonytalanok (vagy a javítás tippelt) – ezeket mindenképp nézd át. Utána: **Megnyitás új programként** vagy **Beszúrás a kurzorhoz**.
 - Tipp: egyenesen, élesen, árnyék és tükröződés nélkül fotózz; képernyőnél kicsit oldalról, hogy ne legyen csíkos (moaré). Egy rosszul felismert tizedesjegy veszélyes lehet – a gépen mindig ellenőrizd!
 
