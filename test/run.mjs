@@ -414,6 +414,15 @@ M30
   assert.deepEqual(page, ['DEF REAL DEP_Z=0,RAD_P', 'G54 G0 X0 Y0', 'S2200 M3', 'DEP_Z=DEP_Z+2', 'G1 Z=-DEP_Z F80', 'RAD_P=RAD_P+5', 'WHILE DEP_Z<6']);
   // a szerkesztő képernyőképéről: sorban következő sorszámok levágása, a közbeeső „2200 M3” marad
   assert.deepEqual(fixGcodeLines(['6 G54 G0 X0 Y0', '2200 M3', '8 G0 Z50 M8', '9 G0 Z5']), ['G54 G0 X0 Y0', '2200 M3', 'G0 Z50 M8', 'G0 Z5']);
+  // szóközök nélküli (neurális) olvasat szétbontása, két felismerő összefésülése
+  const { respaceGcode } = await import('../src/cnc/ocrfix.js');
+  for (const [a, b] of [['GOZ5OM8', 'G0 Z50 M8'], ['G17G40G90G94G71', 'G17 G40 G90 G94 G71'], ['G2Y12.5X-37.516.25', 'G2 Y12.5 X-37.5 I6.25'], ['GIZ-5F500', 'G1 Z-5 F500'], ['G0 G54TRABS X0 Y0', 'G0 G54 TRABS X0 Y0'], ['G1220 F1200', 'G1 Z20 F1200']])
+    assert.equal(fixGcodeLine(respaceGcode(a), { stripLineNo: false }), b, a);
+  const { mergeOcr, gcodeScore } = await import('../src/cnc/ocrmerge.js');
+  assert.ok(gcodeScore('WHILE DEP_Z<6') > gcodeScore('WHILE DEP Z6'));
+  const P = ['; MACRO_10', 'DEF REALDEP Z=ORAD P', 'S2200M3', 'WHILE DEP Z6', 'DEPZ=DEPZ+2', 'GOZ5OM8'].map(t => ({ t, conf: 90 }));
+  const T = ['; MACRO_10', 'DEF REAL DEP_Z=0,RAD_P', '$2200 M3', 'WHILE DEP_Z<6', 'DEP_Z=DEP_2Z+2', 'GO Z50 M8', 'X F'].map(t => ({ t, conf: 70 }));
+  assert.deepEqual(mergeOcr(P, T, { respace: respaceGcode }).map(l => l.t), ['; MACRO_10', 'DEF REAL DEP_Z=0,RAD_P', 'S2200 M3', 'WHILE DEP_Z<6', 'DEP_Z=DEP_Z+2', 'G0 Z50 M8']);
   console.log('OK – fényképes beolvasás javítása');
 }
 

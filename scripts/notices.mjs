@@ -43,10 +43,12 @@ export function writeNotices(metafile, version) {
   const apache = existsSync('node_modules/@capacitor/android/LICENSE') ? '' : '';
   // szövegfelismerő (Program fényképről) – a www mellé másolt fájlok
   const ocr = [];
-  const addO = (dir, note) => { if (existsSync(join(dir, 'package.json'))) ocr.push({ ...pkgInfo(dir), note }); };
+  const addO = (dir, note, lic) => { if (existsSync(join(dir, 'package.json'))) { const i = pkgInfo(dir); ocr.push({ ...i, license: i.license === '?' && lic ? lic : i.license, note }); } };
   addO('node_modules/tesseract.js', 'Szövegfelismerés (ocr-main.js, ocr-worker.js). A worker-be fordítva: buffer (MIT), ieee754 (BSD-3-Clause), regenerator-runtime (MIT), zlib.js (MIT), wasm-feature-detect (Apache-2.0), is-url (MIT), bmp-js (MIT).');
   addO('node_modules/tesseract.js-core', 'A Tesseract OCR motor WebAssembly-fordítása (ocr-core.js). Benne: Tesseract OCR (Apache-2.0), Leptonica, libpng, libjpeg-turbo, libwebp, giflib, libtiff, zlib – ezek licencszövege lent.');
   addO('node_modules/@tesseract.js-data/eng', 'Angol nyelvi modell (ocr-eng.b64, tessdata_best int) – a tessdata Apache-2.0 licencű (Google / Tesseract), a csomagolás MIT.');
+  addO('node_modules/onnxruntime-web', 'A neurális felismerő futtatókörnyezete (ocr-paddle.js, ocr-ort.mjs, ocr-ort.wasm – ONNX Runtime WebAssembly-fordítása).');
+  addO('node_modules/paddle-ocr-onnx-models', 'PaddleOCR modellek ONNX formában (ocr-det.onnx: en_PP-OCRv3 szövegdetektáló, ocr-rec.onnx: en_PP-OCRv4 sorfelismerő) és a PaddleOCR angol jelkészlete (ocr-dict.txt) – PaddlePaddle / PaddleOCR, Apache-2.0.', 'Apache-2.0');
   const ocrLibs = ['leptonica', 'libpng', 'libjpeg-turbo', 'libwebp', 'giflib', 'libtiff', 'zlib', 'tessdata'].filter(n => existsSync(`licenses/ocr/${n}.txt`)).map(n => ({ name: n, text: readFileSync(`licenses/ocr/${n}.txt`, 'utf8').trim() }));
   // ---- Markdown (repó)
   let md = `# Külső komponensek és licencek (THIRD-PARTY-NOTICES)\n\nEszterga CNC Editor ${version} · automatikusan generálva (\`scripts/notices.mjs\`, minden fordításkor).\n\nA program saját kódja MIT licencű (lásd [LICENSE](LICENSE)). Az alábbi külső komponensek a saját licencük szerint használhatók; a licencszövegek lent, teljes terjedelmükben.\n\n`;
@@ -57,6 +59,11 @@ export function writeNotices(metafile, version) {
   md += `\n## Csak a fordításhoz (nem kerülnek a programba)\n\nesbuild (MIT), electron-builder (MIT), @capacitor/cli (MIT), Gradle / Android Gradle Plugin (Apache-2.0).\n`;
   md += `\n## Licencszövegek\n\n` + [...bundled, ...runtime, ...ocr].map(b => `### ${b.name} ${b.version} (${b.license})\n\n${b.url ? b.url + '\n\n' : ''}\`\`\`\n${b.text || '(a csomag nem tartalmaz külön licencfájlt – licenc: ' + b.license + ')'}\n\`\`\`\n`).join('\n');
   md += ocrLibs.map(l => `\n### ${l.name} (a tesseract.js-core része)\n\n\`\`\`\n${l.text}\n\`\`\`\n`).join('');
+  { // ONNX Runtime: a saját licence és a wasm-be fordított külső összetevők közleményei
+    const L = 'licenses/ocr/onnxruntime-LICENSE.txt', N = 'licenses/ocr/onnxruntime-ThirdPartyNotices.txt';
+    if (existsSync(L)) md += `\n### ONNX Runtime (licenc)\n\n\`\`\`\n${readFileSync(L, 'utf8').trim()}\n\`\`\`\n`;
+    if (existsSync(N)) md += `\n### ONNX Runtime – a wasm-be fordított külső összetevők (ThirdPartyNotices)\n\n\`\`\`\n${readFileSync(N, 'utf8').trim()}\n\`\`\`\n`;
+  }
   writeFileSync('THIRD-PARTY-NOTICES.md', md);
   // ---- egyszerű szöveg (a kiadott programban)
   let txt = `Eszterga CNC Editor ${version} - külső komponensek és licencek\n${'='.repeat(60)}\n\nA program saját kódja: MIT licenc, Copyright (c) 2026 pbalee.\n\n`;
@@ -64,6 +71,7 @@ export function writeNotices(metafile, version) {
   txt += ocr.map(b => `${b.name} ${b.version} - ${b.license}${b.url ? '\n' + b.url : ''}${b.note ? '\n' + b.note : ''}\n\n${b.text || ''}\n\n${'-'.repeat(60)}\n`).join('\n');
   txt += ocrLibs.map(l => `${l.name} (a tesseract.js-core része)\n\n${l.text}\n\n${'-'.repeat(60)}\n`).join('\n');
   txt += `\nAndroid könyvtárak (Apache-2.0, https://www.apache.org/licenses/LICENSE-2.0):\n` + android.map(([n, ver]) => `  ${n} ${ver}`).join('\n') + '\n';
+  for (const f of ['licenses/ocr/onnxruntime-LICENSE.txt', 'licenses/ocr/onnxruntime-ThirdPartyNotices.txt']) if (existsSync(f)) txt += `\nONNX Runtime – ${f.split('/').pop()}\n\n${readFileSync(f, 'utf8').trim()}\n\n${'-'.repeat(60)}\n`;
   writeFileSync('www/THIRD-PARTY-NOTICES.txt', txt);
   return { bundled: bundled.length, runtime: runtime.length };
 }

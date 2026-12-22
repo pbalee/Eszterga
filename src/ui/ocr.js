@@ -1,6 +1,7 @@
 // Program fényképről: több kép (sorba rendezve), szövegfelismerés a készüléken (Tesseract, internet nélkül),
 // G-kódra szabott javítás, ellenőrző ablak (bizonytalan sorok sárgán), majd új program vagy beszúrás.
-import { fixGcodeLine, fixGcodeLines } from '../cnc/ocrfix.js';
+import { fixGcodeLine, fixGcodeLines, respaceGcode } from '../cnc/ocrfix.js';
+import { mergeOcr } from '../cnc/ocrmerge.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -46,8 +47,38 @@ async function engine(progress) {
   return enginePromise;
 }
 
+// ---- a fő felismerő: PaddleOCR (neurális háló, ONNX) – ha nem indul el, csak a Tesseract dolgozik ----
+let paddlePromise = null;
+async function appBin(name) {
+  try { const r = await fetch(name); if (r.ok) return new Uint8Array(await r.arrayBuffer()); } catch { /* file:// */ }
+  if (window.cncNative && window.cncNative.readAppFileBin) return new Uint8Array(await window.cncNative.readAppFileBin(name));
+  throw new Error('nem olvasható: ' + name);
+}
+async function paddleEngine(progress) {
+  if (paddlePromise) return paddlePromise;
+  paddlePromise = (async () => {
+    progress('A neurális felismerő betöltése…');
+    if (!window.CncPaddle) await loadScript('ocr-paddle.js');
+    const [wasm, det, rec, dict, glue] = await Promise.all([appBin('ocr-ort.wasm'), appBin('ocr-det.onnx'), appBin('ocr-rec.onnx'), appText('ocr-dict.txt'), appText('ocr-ort.mjs')]);
+    return withTimeout(window.CncPaddle.createPaddle({ wasm, det, rec, dict, glue }), 90000, 'A neurális felismerő nem indult el.');
+  })();
+  paddlePromise.catch((e) => { console.warn('PaddleOCR', e); });
+  return paddlePromise;
+}
+// az eredeti (színes) kép a PaddleOCR-nek: tájolás, forgatás, a hosszabb oldal legfeljebb 2200 px
+async function plainImage(item) {
+  const bmp = await createImageBitmap(item.file, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(item.file));
+  const rot = ((item.rot || 0) % 360 + 360) % 360;
+  const k = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k), swap = rot === 90 || rot === 270;
+  const cv = document.createElement('canvas'); cv.width = swap ? h : w; cv.height = swap ? w : h;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.translate(cv.width / 2, cv.height / 2); ctx.rotate(rot * Math.PI / 180); ctx.drawImage(bmp, -w / 2, -h / 2, w, h);
+  return ctx.getImageData(0, 0, cv.width, cv.height);
+}
+
 // ---- kép előkészítése: elforgatás, méretezés, szürkeárnyalat, kontraszt ----
-async function prepImage(item) {
+async function prepImage(item, skew = 0) {
   const bmp = await createImageBitmap(item.file, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(item.file));
   const rot = ((item.rot || 0) % 360 + 360) % 360;
   const sw = bmp.width, sh = bmp.height;
@@ -58,7 +89,8 @@ async function prepImage(item) {
   const swap = rot === 90 || rot === 270;
   cv.width = swap ? h : w; cv.height = swap ? w : h;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
-  ctx.translate(cv.width / 2, cv.height / 2); ctx.rotate(rot * Math.PI / 180);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.translate(cv.width / 2, cv.height / 2); ctx.rotate((rot - skew) * Math.PI / 180);   // a ferde kép kiegyenesítése is
   ctx.drawImage(bmp, -w / 2, -h / 2, w, h);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   // szürkeárnyalat
@@ -97,7 +129,7 @@ export function openPhotoImport(app) {
   let busy = false;
   const dlg = app.dialog({
     title: '📷 Program fényképről',
-    body: `<p class="hint">Fotózd le a programot (képernyőről vagy papírról) egyenesen, élesen, a sorokkal vízszintesen. Több kép esetén a sorrendjük adja a programot – a készítés ideje szerint rendezem, de átrendezheted. A felismerés ezen a készüléken fut, a képek nem kerülnek sehová.</p>
+    body: `<p class="hint">Fotózd le a programot (képernyőről vagy papírról) egyenesen, élesen, a sorokkal vízszintesen. Több kép esetén a sorrendjük adja a programot – a készítés ideje szerint rendezem, de átrendezheted. Két felismerő dolgozik (egy neurális hálós és a Tesseract), soronként a jobbik olvasat marad; ahol eltérnek, a sor sárga, és alatta látod a másik olvasatot. Minden ezen a készüléken fut, a képek nem kerülnek sehová. Képernyőről a képernyőkép mindig jobb, mint a lefotózott monitor.</p>
       <div class="ocr-add">
         <label class="btn">🖼 Képek…<input type="file" accept="image/*" multiple hidden data-pick></label>
         <label class="btn">📷 Fotó<input type="file" accept="image/*" capture="environment" hidden data-pick></label>
@@ -105,7 +137,7 @@ export function openPhotoImport(app) {
       </div>
       <div class="ocr-list" data-list><p class="hint">Még nincs kép.</p></div>
       <label class="row">A sor elején álló sorszámok (szerkesztő margója) levágása<input type="checkbox" name="ocrStrip" checked></label>
-      <label class="row">Tipikus tévesztések javítása (GO → G0, X1OO → X100, vessző → pont)<input type="checkbox" name="ocrFix" checked></label>
+      <label class="row">Tipikus tévesztések javítása, a két felismerő összevetése (GO → G0, X1OO → X100, vessző → pont)<input type="checkbox" name="ocrFix" checked></label>
       <div class="ocr-prog" data-prog style="display:none"><div class="ocr-bar"><i></i></div><span></span></div>`,
     buttons: [['Mégse', null], ['Beolvasás', 'go', true]],
   });
@@ -142,16 +174,32 @@ export function openPhotoImport(app) {
     const strip = dlg.querySelector('[name=ocrStrip]').checked, fix = dlg.querySelector('[name=ocrFix]').checked;
     const pages = [];
     try {
-      let cur = 0;
-      const worker = await engine((t, f) => setProg(t ?? `${cur + 1}. kép felismerése…`, f != null ? (cur + f) / items.length : null));
-      for (cur = 0; cur < items.length; cur++) {
-        setProg(`${cur + 1} / ${items.length}. kép előkészítése…`, cur / items.length);
-        const cv = await prepImage(items[cur]);
-        setProg(`${cur + 1} / ${items.length}. kép felismerése…`, cur / items.length);
+      let cur = 0, phase = 0;   // phase: 0 = neurális (a kép első fele), 1 = Tesseract (második fele)
+      const N = items.length;
+      let pd = null;
+      try { pd = await paddleEngine(t => setProg(t, null)); } catch (e) { app.status('A neurális felismerő nem indult el – csak a Tesseract dolgozik (' + (e && e.message || e) + ').'); }
+      const worker = await engine((t, f) => setProg(t ?? `${cur + 1}. kép: második felismerő…`, f != null ? (cur + (pd ? 0.5 + f / 2 : f)) / N : null));
+      for (cur = 0; cur < N; cur++) {
+        let pl = null, skew = 0;
+        if (pd) {
+          setProg(`${cur + 1} / ${N}. kép: neurális felismerés…`, cur / N);
+          try {
+            const r = await pd.read(await plainImage(items[cur]), f => setProg(null, (cur + f / 2) / N));
+            pl = r.lines.map(l => ({ t: l.text, conf: l.conf })); skew = r.skew || 0;
+          } catch (e) { console.warn('PaddleOCR', e); pl = null; }
+        }
+        setProg(`${cur + 1} / ${N}. kép: második felismerő…`, (cur + (pd ? 0.5 : 0)) / N);
+        const cv = await prepImage(items[cur], Math.abs(skew) > 2 && Math.abs(skew) < 30 ? skew : 0);   // kis dőlést a Tesseract maga kezel
         const r = await worker.recognize(cv, {}, { text: true, blocks: true });
         const lines = [];
         for (const bl of r.data.blocks || []) for (const pa of bl.paragraphs || []) for (const ln of pa.lines || []) lines.push({ t: ln.text.replace(/\n$/, ''), conf: ln.confidence });
         if (!lines.length) for (const t of String(r.data.text || '').split('\n')) lines.push({ t, conf: r.data.confidence });
+        if (pl && fix) {   // két felismerő: soronként a jobbik
+          const m = mergeOcr(pl, lines, { stripLineNo: strip, respace: respaceGcode });
+          pages.push({ img: items[cur].url, rot: items[cur].rot, lines: m.map(l => ({ raw: l.raw, t: l.t, conf: l.conf, alt: l.alt })) });
+          continue;
+        }
+        if (pl && !fix) { pages.push({ img: items[cur].url, rot: items[cur].rot, lines: pl.map(l => ({ raw: l.t, t: strip ? l.t.replace(/^\d{1,4}\s+(?=[A-Za-z%#;(/])/, '') : l.t, conf: l.conf })) }); continue; }
         const fixed = fix ? fixGcodeLines(lines.map(l => l.t), { stripLineNo: strip }) : null;
         pages.push({ img: items[cur].url, rot: items[cur].rot, lines: lines.map((l, k) => ({ raw: l.t, t: fix ? fixed[k] : (strip ? l.t.replace(/^\d{1,4}\s+(?=[A-Za-z%#;(/])/, '') : l.t), conf: guessy(l.t) || (fix && fixed[k].replace(/\s+/g, '') !== fixGcodeLine(l.t, { stripLineNo: false }).replace(/\s+/g, '') && /_/.test(fixed[k])) ? Math.min(l.conf, 60) : l.conf })).filter(l => l.t.trim()) });
       }
@@ -172,7 +220,7 @@ function reviewDialog(app, pages) {
   const nLow = pages.reduce((a, p) => a + p.lines.filter(l => l.conf < LOW).length, 0);
   const body = `<p class="hint">Nézd át a felismert sorokat a kép mellett, és javítsd, ami hibás. <b>Sárga</b>: bizonytalan felismerés (${nLow} sor) – ezeket mindenképp ellenőrizd. Egy rosszul felismert tizedesjegy veszélyes lehet!</p>
     ${pages.map((p, pi) => `<div class="ocr-page"><div class="ocr-img"><img src="${p.img}" style="transform:rotate(${p.rot}deg)"></div>
-      <div class="ocr-lines">${p.lines.map((l, li) => `<input type="text" spellcheck="false" autocapitalize="characters" data-p="${pi}" data-l="${li}" class="${l.conf < LOW ? 'low' : ''}" value="${esc(l.t)}" title="${esc('felismerve: ' + l.raw + ' · ' + Math.round(l.conf) + '%')}">`).join('')}</div></div>`).join('')}`;
+      <div class="ocr-lines">${p.lines.map((l, li) => `<input type="text" spellcheck="false" autocapitalize="characters" data-p="${pi}" data-l="${li}" class="${l.conf < LOW ? 'low' : ''}" value="${esc(l.t)}" title="${esc('felismerve: ' + l.raw + ' · ' + Math.round(l.conf) + '%' + (l.alt ? ' · a másik felismerő szerint: ' + l.alt : ''))}">${l.alt ? `<span class="ocr-alt" data-p="${pi}" data-l="${li}" title="A másik felismerő így olvasta – koppints rá, ha ez a jó">↔ ${esc(l.alt)}</span>` : ''}`).join('')}</div></div>`).join('')}`;
   const side = app.focusSide ? app.focusSide() : 'L';
   const dlg = app.dialog({
     title: `Felismert program – ${pages.reduce((a, p) => a + p.lines.length, 0)} sor`,
@@ -190,4 +238,9 @@ function reviewDialog(app, pages) {
   });
   dlg.classList.add('wide', 'ocr-dlg');
   dlg.querySelectorAll('.ocr-lines input').forEach(inp => inp.addEventListener('input', () => inp.classList.remove('low')));
+  // a másik felismerő olvasata: koppintásra átveszi
+  dlg.querySelectorAll('.ocr-alt').forEach(sp => sp.addEventListener('click', () => {
+    const inp = dlg.querySelector(`input[data-p="${sp.dataset.p}"][data-l="${sp.dataset.l}"]`);
+    if (inp) { const cur = inp.value; inp.value = sp.textContent.replace(/^↔\s*/, ''); sp.textContent = '↔ ' + cur; inp.classList.remove('low'); }
+  }));
 }
