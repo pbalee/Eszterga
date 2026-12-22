@@ -36,6 +36,18 @@ function copyOcr() {
     writeFileSync('www/' + to, txt);
   }
   writeFileSync('www/ocr-eng.b64', readFileSync('node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz').toString('base64'));
+  // PaddleOCR (fő felismerő): ONNX futtatókörnyezet (wasm) + angol detektáló és sorfelismerő modell + jelkészlet
+  const pd = {
+    'ocr-ort.wasm': 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm',
+    'ocr-ort.mjs': 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs',
+    'ocr-det.onnx': 'node_modules/paddle-ocr-onnx-models/models/en_PP-OCRv3_det_infer.onnx',
+    'ocr-rec.onnx': 'node_modules/paddle-ocr-onnx-models/models/en_PP-OCRv4_rec.onnx',
+    'ocr-dict.txt': 'build-res/ocr/en_dict.txt',
+  };
+  for (const [to, from] of Object.entries(pd)) {
+    if (!existsSync(from)) { console.warn('OCR: hiányzik ' + from + ' (npm install?)'); continue; }
+    copyFileSync(from, 'www/' + to);
+  }
 }
 const opts = {
   entryPoints: ['src/app.js'], bundle: true, outfile: 'www/app.js', format: 'iife',
@@ -45,6 +57,8 @@ const opts = {
 if (watch) { const ctx = await esbuild.context(opts); await ctx.watch(); console.log('figyelés…'); }
 else {
   const r = await esbuild.build(opts);
+  // a PaddleOCR-csomag külön fájlba (csak a fényképes beolvasás tölti be)
+  await esbuild.build({ entryPoints: ['src/ocrpaddle.js'], bundle: true, outfile: 'www/ocr-paddle.js', format: 'iife', target: ['chrome100'], minify: true, logLevel: 'error' });
   const ver = JSON.parse(readFileSync('package.json', 'utf8')).version;
   const n = writeNotices(r.metafile, ver);
   console.log(`www/ kész (licencjegyzék: ${n.bundled} beépített csomag, ${n.runtime} futtatókörnyezet)`);

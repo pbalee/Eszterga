@@ -578,3 +578,7 @@ body.splitting, body.splitting * { cursor: col-resize !important; user-select: n
 .cof-panel .cof-list .ln { opacity: .6; text-align: right; }
 .cof-panel .cof-list .o { text-decoration: line-through; opacity: .6; word-break: break-all; }
 .cof-panel .cof-list .n { color: #2e9b3e; font-weight: 600; word-break: break-all; }
+
+.ocr-lines > * { flex-shrink: 0; }
+.ocr-lines .ocr-alt { display: block; font: 11px Consolas, "DejaVu Sans Mono", monospace; opacity: .75; margin: -1px 0 4px 6px; cursor: pointer; color: var(--c-uiAccent); white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.ocr-lines .ocr-alt:hover { opacity: 1; text-decoration: underline; }

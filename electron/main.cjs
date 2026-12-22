@@ -137,6 +137,7 @@ ipcMain.handle('setConfig', async (_e, c) => { await fs.mkdir(path.dirname(cfgPa
 ipcMain.handle('defaultFolder', () => defaultFolder());
 // a programmal szállított szövegfájl (pl. licencjegyzék) – csak a www mappából, csak fájlnév
 ipcMain.handle('readAppFile', (_e, name) => fs.readFile(path.join(__dirname, '..', 'www', path.basename(String(name))), 'utf8'));
+ipcMain.handle('readAppFileBin', (_e, name) => fs.readFile(path.join(__dirname, '..', 'www', path.basename(String(name)))));
 const ENC = new Set(['latin1', 'utf8', 'utf-8']);
 const enc = (e) => (ENC.has(e) ? e : 'latin1');
 // NC programok: latin1 (bájthű olvasás/írás), beállítások: utf8

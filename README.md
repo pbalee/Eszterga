@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.8.9** · Készítő: **pbalee**
+Jelenlegi verzió: **0.9.0** · Készítő: **pbalee**
 
 ---
 
@@ -243,10 +243,14 @@ Az esztergaciklusok közül a G70–G76 (G270–G276) mind szimulált. Még nem 
 
 ☰ → **📷 Program fényképről…**: a programot nem kell begépelni, elég lefotózni (képernyőről vagy papírról).
 - **Több kép** is mehet egyszerre (🖼 Képek… / 📷 Fotó): a készítés ideje szerint sorba rendezi, a ▲ ▼ gombokkal átrendezhető, ⟳ elforgatja, ✕ kiveszi.
-- A felismerés **a készüléken fut, internet nélkül** (Tesseract) – a képek nem kerülnek sehová. Az első indításkor pár másodperc a betöltés.
-- A sor elején álló **sorszámokat** (a szerkesztő margóját) levágja, és **javítja a jellegzetes tévesztéseket**: GO → G0, Gl → G1, X1OO → X100, vessző → pont, $2200 → S2200, „52000” → S2000 (cím nélküli szám), ívnél „16.25” → I6.25. Sorszámnak csak a sorban következő számot veszi (1, 2, 3 …), így a betűjét vesztett „2200 M3” nem tűnik el. **Sinumerik** programnál a `DEF`-ben megadott változóneveket a program többi részében is felismeri, és az elírásaikat (DEP_2Z, DEP_2, RAD _P) a pontos névre javítja – egy elírt név a szimulációban végtelen ciklust okozhatna.
+- **Két felismerő dolgozik, a készüléken, internet nélkül** – a képek nem kerülnek sehová:
+  - egy **neurális hálós** (PaddleOCR – detektáló és sorfelismerő modell, ONNX Runtime-mal), ami fényképen, ferde, rosszul megvilágított, moarés képen is jól olvas; a ferde képet magától kiegyenesíti;
+  - és a **Tesseract**, ami az írásjeleket (`<`, `_`, `,`) pontosabban adja vissza.
+  - A program a két olvasatot **soronként összeveti**, és azt tartja meg, amelyik jobban illik a G-kód szerkezetére (címszavak, kulcsszavak, változónevek, kifejezések) – ahol eltérnek, a sor **sárga**, és alatta ott a másik olvasat: koppintásra átveszi.
+  - Az első indításkor pár másodperc a betöltés; egy kép felismerése gépen kb. 5–10 másodperc, telefonon több. Ha a neurális felismerő nem indul el (nagyon régi böngészőmotor), a Tesseract egyedül dolgozik.
+- A sor elején álló **sorszámokat** (a szerkesztő margóját) levágja, a szóközök nélkül olvasott sort szavakra bontja (GOZ5OM8 → G0 Z50 M8), és **javítja a jellegzetes tévesztéseket**: GO → G0, Gl → G1, G1220 → G1 Z20, G54TRABS → G54 TRABS, X1OO → X100, vessző → pont, $2200 → S2200, „52000” → S2000 (cím nélküli szám), ívnél „16.25” → I6.25. Sorszámnak csak a sorban következő számot veszi (1, 2, 3 …), így a betűjét vesztett „2200 M3” nem tűnik el. **Sinumerik** programnál a `DEF`-ben megadott változóneveket a program többi részében is felismeri, és az elírásaikat (DEP_2Z, DEP_2, RAD _P) a pontos névre javítja – egy elírt név a szimulációban végtelen ciklust okozhatna.
 - **Ellenőrző ablak**: a kép és a felismert sorok egymás mellett; a **sárga** sorok bizonytalanok (vagy a javítás tippelt) – ezeket mindenképp nézd át. Utána: **Megnyitás új programként** vagy **Beszúrás a kurzorhoz**.
-- Tipp: egyenesen, élesen, árnyék és tükröződés nélkül fotózz; képernyőnél kicsit oldalról, hogy ne legyen csíkos (moaré). Egy rosszul felismert tizedesjegy veszélyes lehet – a gépen mindig ellenőrizd!
+- Tipp: ha a program képernyőn van, **képernyőképet** olvass be, ne a monitort fotózd. Egyébként egyenesen, élesen, árnyék és tükröződés nélkül fotózz; képernyőnél kicsit oldalról, hogy ne legyen csíkos (moaré). Egy rosszul felismert tizedesjegy veszélyes lehet – a gépen mindig ellenőrizd!
 
 ### Siemens Sinumerik programok
 
@@ -476,6 +480,8 @@ src/cnc/checks.js     határérték-figyelmeztetések
 src/cnc/renumber.js   N mondatszámok újraszámozása / törlése
 src/cnc/sinumerik.js  Siemens Sinumerik → saját belső alak (soronként)
 src/cnc/ocrfix.js     fényképről felismert G-kód javítása
+src/cnc/ocrmerge.js   a két felismerő olvasatának soronkénti összefésülése
+src/cnc/paddle.js     PaddleOCR (szövegdetektálás + sorfelismerés, ONNX)
 src/cnc/guessmode.js  melyik üzemmód programja (rossz üzemmódban megnyitva)
 src/cnc/expr.js       makró kifejezések (Custom Macro B)
 src/cnc/timeline.js   két revolver közös idővonala, szinkron
@@ -486,7 +492,8 @@ src/ui/millview.js    maró 3D nézet, arányos szerszám
 src/ui/macrogrid.js   makró táblázat, szerszámtábla
 src/ui/diff.js        összehasonlítás
 src/ui/toollist.js    szerszámlista, ciklusidő, beállítólap
-src/ui/ocr.js         program fényképről (Tesseract, a készüléken)
+src/ui/ocr.js         program fényképről (PaddleOCR + Tesseract, a készüléken)
+src/ocrpaddle.js      a PaddleOCR külön csomagja (www/ocr-paddle.js)
 src/ui/themes.js      témák
 src/platform/         fájlkezelés: böngésző / Electron / Tauri (Windows) / Android (SAF)
 electron/             Linux asztali ablak (Electron)
@@ -516,6 +523,9 @@ Röviden:
 | [Electron](https://www.electronjs.org) (Chromium, Node.js) | Linux keret | MIT (Chromium: BSD és mások – LICENSES.chromium.html) |
 | [Tauri](https://tauri.app) és függőségei (Rust) | Windows keret | MIT / Apache 2.0 (néhány: MPL-2.0, Unicode-3.0, BSD, Zlib – THIRD-PARTY-WINDOWS.md) |
 | [Capacitor](https://capacitorjs.com) | Android keret | MIT |
+| [Tesseract](https://github.com/tesseract-ocr/tesseract) (tesseract.js, tesseract.js-core, angol tessdata) | program fényképről | Apache 2.0 / MIT (a motorba fordított Leptonica, libpng, libjpeg-turbo, libwebp, giflib, libtiff, zlib: saját licencük – THIRD-PARTY-NOTICES.md) |
+| [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) modellek (en_PP-OCRv3 detektáló, en_PP-OCRv4 sorfelismerő, ONNX formában) és jelkészlet | program fényképről (neurális felismerő) | Apache 2.0 |
+| [ONNX Runtime Web](https://onnxruntime.ai) | a neurális felismerő futtatása (WebAssembly) | MIT (a beépített összetevők közleményei: THIRD-PARTY-NOTICES.md) |
 | AndroidX (appcompat, core, webkit, documentfile …), Apache Cordova framework | Android könyvtárak | Apache 2.0 |
 | esbuild, electron-builder, Tauri CLI, Gradle | csak a fordításhoz | MIT / Apache 2.0 |
 
