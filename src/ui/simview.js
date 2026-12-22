@@ -1,5 +1,6 @@
 // Szerszámpálya rajzoló vászon: zoom, mozgatás, mérés, technológia-info
 import { stateAt } from '../cnc/timeline.js';
+import { drawGrid, gridStep, gridLabel } from './grid.js';
 import { techAt, segPoint } from '../cnc/interp.js';
 import { stockOf } from '../cnc/stock.js';
 
@@ -326,6 +327,15 @@ export class SimView {
     const view = this.app.settings.view;
     const T = this.app.time;
 
+    // segédrács (bekapcsolható): a megmunkálás síkjában, valódi mm-ben (X itt sugár szerint, a négyzetek egyformák)
+    if (view.grid) {
+      const cs = [[0, 0], [this.w, 0], [0, this.h], [this.w, this.h]].map(([x, y]) => this.toWorld(x, y));
+      const cl = v => Math.max(-5000, Math.min(5000, v));
+      const range = { u0: cl(Math.min(...cs.map(c => c.wx))), u1: cl(Math.max(...cs.map(c => c.wx))), v0: cl(Math.min(...cs.map(c => c.wy))), v1: cl(Math.max(...cs.map(c => c.wy))) };
+      const [ma, mb, mc, md] = this.M, px = this.k * Math.max(Math.hypot(ma, mc), Math.hypot(mb, md), 0.2);
+      const step = gridStep(view.gridStep, px);
+      if (drawGrid(ctx, { w: this.w, h: this.h, toScreen: (u, v) => this.W2S(u, v), range, step, color: C.simText })) gridLabel(ctx, this.h, step, C.simText, this.tiltAng ? 70 : 8);
+    }
     // Z tengely (a programozott Z kiterjedés szerint)
     const b = this.boundsSigned();
     {

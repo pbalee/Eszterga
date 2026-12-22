@@ -1,5 +1,6 @@
 // Maró szerszámpálya: 3D ortografikus nézet (felül / elöl / oldal / 3D), forgatás, zoom, mérés
 import { stateAt } from '../cnc/timeline.js';
+import { drawGrid, gridStep, gridLabel } from './grid.js';
 import { millSegPoint } from '../cnc/mill.js';
 
 const PRESETS = {
@@ -213,6 +214,21 @@ export class MillView {
     const r = this.res; const tl = this.app.timeline; const T = this.app.time; const view = this.app.settings.view;
     if (this.mt && this.frame === 'part') this.drawStock(C);
     if (!this.mt) this.drawMillStock(C, r);
+    // segédrács (bekapcsolható): a munkadarab-nullpont XY síkjában (esztergamarón a ZX síkban), a pálya körül
+    if (view.grid) {
+      let o = [0, 0, 0];
+      if (this.frame === 'mach' && r) { const z = r.zero && (r.zero.G54 || Object.values(r.zero)[0]); if (z && z.off) o = [z.off.x || 0, z.off.y || 0, z.off.z || 0]; }
+      const b = r && r.bounds[this.frame === 'mach' ? 'mach' : this.frame === 'prog' ? 'prog' : 'part'];
+      const mt = this.mt && this.frame === 'part';
+      // a sík két iránya: marón X–Y, esztergamarón (munkadarab) Z–X
+      const ia = mt ? 2 : 0, ib = mt ? 0 : 1;
+      const lo = b ? [b.x0, b.y0, b.z0] : [-100, -100, -100], hi = b ? [b.x1, b.y1, b.z1] : [100, 100, 100];
+      const sz = Math.max(hi[ia] - lo[ia], hi[ib] - lo[ib], 20), pad = sz * 0.6;
+      const range = { u0: Math.min(lo[ia] - o[ia], 0) - pad, u1: Math.max(hi[ia] - o[ia], 0) + pad, v0: Math.min(lo[ib] - o[ib], 0) - pad, v1: Math.max(hi[ib] - o[ib], 0) + pad };   // a nullponthoz képest
+      const step = gridStep(view.gridStep, this.k);
+      const P3 = (u, v) => { const p = o.slice(); p[ia] += u; p[ib] += v; return this.proj(p); };
+      if (drawGrid(ctx, { w: this.w, h: this.h, toScreen: P3, range, step, color: C.simText })) gridLabel(ctx, this.h, step, C.simText);
+    }
     // tengelykereszt a nullpontban
     if (this.frame !== 'mach') this.drawTriad([0, 0, 0], C, 'G54');
     else if (r) for (const [k, z] of Object.entries(r.zero || {})) this.drawTriad([z.off.x, z.off.y, z.off.z], C, k);
