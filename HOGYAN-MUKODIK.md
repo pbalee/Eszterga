@@ -181,13 +181,13 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 
 ## Miért ilyen kicsi?
 
-A program maga szöveg és matematika: a lefordított kód kb. **700 KB**. A szövegfelismerő (fényképes beolvasás) ezen felül kb. 8 MB, de csak akkor töltődik be, ha használod.
+A program maga szöveg és matematika: a lefordított kód kb. **700 KB**. A két szövegfelismerő (fényképes beolvasás: Tesseract kb. 8 MB, a neurális PaddleOCR a futtatókörnyezetével kb. 21 MB) ezen felül van, de csak akkor töltődik be, ha használod.
 
 | Csomag | Méret | Mi van benne a program mellett |
 |---|---|---|
-| Android APK | ~10 MB | az Android-keret – a telefon **beépített** böngészőmotorja futtatja; ~4–5 MB ebből a szövegfelismerő |
-| Windows | ~8 MB | a Windows **beépített** böngészőmotorja (WebView2) futtatja – nem kell magával vinnie |
-| Linux | ~100–130 MB | egy **teljes Chromium böngészőmotor** (Electron) |
+| Android APK | ~23 MB | az Android-keret – a telefon **beépített** böngészőmotorja futtatja; ~17 MB ebből a két szövegfelismerő |
+| Windows | ~19 MB | a Windows **beépített** böngészőmotorja (WebView2) futtatja – nem kell magával vinnie; ~15 MB ebből a két szövegfelismerő |
+| Linux | ~110–145 MB | egy **teljes Chromium böngészőmotor** (Electron) |
 
 ## Mit használ készen, és mit nem?
 
