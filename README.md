@@ -43,6 +43,9 @@ Minden fájl a **[Legújabb fordítás](https://github.com/pbalee/Eszterga/relea
 | Arch Linux | [Eszterga-CNC-Editor-Arch.pacman](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Arch.pacman) |
 | Más Linux | [Eszterga-CNC-Editor-Linux.AppImage](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Linux.AppImage) |
 | Android | [Eszterga-CNC-Editor-Android.apk](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Android.apk) |
+| **Böngészőben, telepítés nélkül** | **[pbalee.github.io/Eszterga](https://pbalee.github.io/Eszterga/)** |
+
+A **webes változat** ugyanaz a program, minden feltöltés után automatikusan frissül. Minden a saját gépeden / telefonodon fut – a programjaid és a beolvasott fényképek nem kerülnek fel sehová, a beállítások és a könyvtár a böngészőben maradnak. Chrome-ban és Edge-ben a megnyitott fájlt a helyére menti, és egy egész mappát is megnyithatsz könyvtárnak; más böngészőben (Firefox, Safari) a mentés letöltésként érkezik. A fényképes beolvasás része (~30 MB) csak az első használatkor töltődik le.
 
 A programban a verziót a ☰ → **Névjegy** mutatja.
 
