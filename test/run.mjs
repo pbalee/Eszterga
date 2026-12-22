@@ -408,6 +408,12 @@ M30
     ['G2 Y12.5 X-37.5 16.25', 'G2 Y12.5 X-37.5 I6.25'], ['GO G28 WO UO', 'G0 G28 W0 U0'], ['M6 T1', 'M6 T1'], ['R1=R1+1 ; szamlalo', 'R1=R1+1 ; szamlalo'],
     ['G54 TRAHS X0 Y0', 'G54 TRANS X0 Y0'], ['N30 G0 X0 Y0 250.', 'N30 G0 X0 Y0 Z50.'], ['IF[#1EQ1]GOTO 200', 'IF[#1EQ1]GOTO 200']];
   for (const [a, b] of cases) assert.equal(fixGcodeLine(a), b, a);
+  const { fixGcodeLines } = await import('../src/cnc/ocrfix.js');
+  // Sinumerik-program: DEF-nevek elírása, $ → S, Gl → G1, a betűjét vesztett szám nem sorszám
+  const page = fixGcodeLines(['DEF REAL DEP_Z=0,RAD_P', 'G54 GO X0 YO', '$2200 M3', 'DEP_Z=DEP_2Z+2', 'Gl Z=-DEP_2 F80', 'RAD _P=RAD_P+5', 'WHILE DEP_Z<6']);
+  assert.deepEqual(page, ['DEF REAL DEP_Z=0,RAD_P', 'G54 G0 X0 Y0', 'S2200 M3', 'DEP_Z=DEP_Z+2', 'G1 Z=-DEP_Z F80', 'RAD_P=RAD_P+5', 'WHILE DEP_Z<6']);
+  // a szerkesztő képernyőképéről: sorban következő sorszámok levágása, a közbeeső „2200 M3” marad
+  assert.deepEqual(fixGcodeLines(['6 G54 G0 X0 Y0', '2200 M3', '8 G0 Z50 M8', '9 G0 Z5']), ['G54 G0 X0 Y0', '2200 M3', 'G0 Z50 M8', 'G0 Z5']);
   console.log('OK – fényképes beolvasás javítása');
 }
 

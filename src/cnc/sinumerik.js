@@ -266,7 +266,11 @@ export function translateSinumerik(text) {
           } else e = convExpr(val, ctx);
           words.push(nm + bracket(e)); k++; continue;
         }
-        msgs.push(`${nm}= nem ismert – kihagyva`); k++; continue;
+        { // elírás? a DEF-ben megadott nevek közül a legközelebbi
+          const near = [...ctx.names.keys()].find(n => n.length === nm.length && [...n].filter((ch, q) => ch !== nm[q]).length === 1);
+          msgs.push(`${nm}= nincs DEF-fel megadva – kihagyva${near ? ` (elírás? ${near})` : ''}`);
+        }
+        k++; continue;
       }
       // alprogram névvel: egy szó, ami nem cím
       if (/^[A-Z_][A-Z_0-9]{2,}$/i.test(tok) && !/^[A-Z]\d/i.test(tok) && !/^(?:[A-Z]\d+)+$/i.test(tok)) {

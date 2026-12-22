@@ -10,7 +10,7 @@ const END_DIGIT = { S: '5', B: '8', Z: '2', G: '6' };
 
 // egy sor javítása; opts.stripLineNo: a sor elején álló szerkesztő-sorszám („12 G1 X…”) levágása
 export function fixGcodeLine(raw, opts = {}) {
-  let s = String(raw).replace(/[\u2018\u2019`´]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
+  let s = String(raw).replace(/\$(?=\d)/g, 'S').replace(/[\u2018\u2019`´]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
   if (!s) return '';
   // a szerkesztő sorszám-margója: a sor elején álló szám + szóköz (G-kód sor nem kezdődik cím nélküli számmal)
   if (opts.stripLineNo !== false) s = s.replace(/^\d{1,4}(\s*[:|.]\s*|\s+)(?=\S)/, "");
@@ -41,6 +41,8 @@ function fixCode(code) {
       if (L.length > 1) {
         // „GO” → G0, „GOO” → G00, „MO6” → M06; egyéb több betűs szó (név, címke) változatlan
         if (/^[A-Z]O+$/.test(L)) out += L[0] + '0'.repeat(L.length - 1);
+        // „Gl” / „GI” → G1 (a kis l és az I egyesnek látszik), ha utána szám vagy szóköz jön
+        else if (/^[GM][LI][O0-9]?$/.test(L.slice(0, 2)) && L.length === 2 && !/[A-Z_]/.test(c[i] || '')) out += L[0] + '1';
         else { out += L; continue; }
       } else out += L;
       // a szám része: O → 0, vessző → pont, | → 1
@@ -56,7 +58,58 @@ function fixCode(code) {
   return out;
 }
 
+// a sor eleji szám csak akkor szerkesztő-sorszám, ha sorban következik (1, 2, 3 …) – így a betűjét vesztett
+// „2200 M3” (S2200) nem tűnik el
+function lineNoMask(raws) {
+  const nums = raws.map(r => { const m = /^\s*(\d{1,4})(\s*[:|.]\s*|\s+)(?=\S)/.exec(String(r)); return m ? +m[1] : null; });
+  const mask = nums.map(() => false);
+  let last = null;
+  nums.forEach((n, i) => {
+    if (n == null) return;
+    // előre nézve: a következő néhány sor közül valamelyik sorszáma a távolságnak megfelelően nő
+    let fwd = false;
+    for (let j = i + 1; j < Math.min(nums.length, i + 5); j++) if (nums[j] != null && Math.abs(nums[j] - n - (j - i)) <= 1) { fwd = true; break; }
+    const seq = last != null ? (n > last && n - last <= 3) || fwd : fwd;
+    if (seq) { mask[i] = true; last = n; }
+  });
+  return mask;
+}
+// Sinumerik változónevek: a DEF-ben megadott nevek elírásait (DEP_2Z, DEP_2, RAD _P) a pontos névre javítja
+const CONF = { Z: '2', '2': 'Z', O: '0', '0': 'O', S: '5', '5': 'S', B: '8', '8': 'B', I: '1', '1': 'I', L: '1', G: '6', '6': 'G' };
+function nameDist(a, b) {
+  const m = a.length, n = b.length, d = [...Array(m + 1)].map((_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    const sub = a[i - 1] === b[j - 1] ? 0 : CONF[a[i - 1]] === b[j - 1] ? 0.4 : 1;
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + sub);
+  }
+  return d[m][n];
+}
+export function fixSinumerikNames(lines) {
+  const names = new Set();
+  for (const l of lines) { const m = /^\s*DEF\s+(?:REAL|INT|BOOL|CHAR|STRING(?:\[\d+\])?|AXIS|FRAME)\s+(.+)$/i.exec(l.replace(/;.*$/, '')); if (m) for (const p of m[1].split(',')) { const k = /^\s*([A-Z_][A-Z0-9_]*)/i.exec(p.replace(/\s*_\s*/g, '_')); if (k) names.add(k[1].toUpperCase()); } }
+  if (!names.size) return lines;
+  const list = [...names];
+  return lines.map(l => {
+    if (/^\s*DEF\s/i.test(l)) return l;
+    const [code, cm] = l.split(/(?=;)/);
+    let c = code.replace(/([A-Z0-9])\s+_(?=[A-Z0-9])/g, '$1_').replace(/([A-Z0-9])_\s+(?=[A-Z0-9])/g, '$1_');
+    c = c.replace(/[A-Z_][A-Z0-9_]*/g, tok => {
+      if (names.has(tok) || tok.length < 3 || !/_/.test(tok) || KEYWORDS.test(tok)) return tok;
+      let best = null, bd = 9, tie = false;
+      for (const nm of list) { const dd = nameDist(tok, nm); if (dd < bd) { bd = dd; best = nm; tie = false; } else if (dd === bd) tie = true; }
+      return best && !tie && bd <= 1.2 ? best : tok;
+    });
+    return c + (cm || '');
+  });
+}
+// egy oldal sorai együtt (sorszám-felismerés és változónevek miatt); vissza: a javított sorok tömbje
+export function fixGcodeLines(raws, opts = {}) {
+  const mask = opts.stripLineNo === false ? raws.map(() => false) : lineNoMask(raws);
+  const out = raws.map((r, i) => fixGcodeLine(r, { ...opts, stripLineNo: mask[i] }));
+  return fixSinumerikNames(out);
+}
 // több sor; visszaad: szöveg (az egymás utáni üres sorokból egy marad)
 export function fixGcodeText(text, opts = {}) {
-  return String(text).split(/\r?\n/).map(l => fixGcodeLine(l, opts)).filter((l, i, a) => l || (i > 0 && a[i - 1] !== '')).join('\n').replace(/\n+$/, '');
+  return fixGcodeLines(String(text).split(/\r?\n/), opts).filter((l, i, a) => l || (i > 0 && a[i - 1] !== '')).join('\n').replace(/\n+$/, '');
 }
