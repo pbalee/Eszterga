@@ -33,7 +33,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.11.0';
+const VERSION = '0.11.1';
 
 class App {
   constructor() {
@@ -367,7 +367,7 @@ class App {
     const was = this.latheNamed();
     m.sides = sides; m.turrets = turrets;
     if (sides !== 'dual' && !m.orient) m.orient = 'h';
-    this.setLatheView(was || (sides === 'dual' ? 'v' : 'h'));
+    this.setLatheView(was || (sides === 'dual' || turrets === 2 ? 'v' : 'h'));
     this.saveSettings();
     this.status(turrets === 1 ? 'Egy revolveres (sima) eszterga' : sides === 'dual' ? 'Két revolver' : sides === 'L' ? 'Két revolverből csak a bal' : 'Két revolverből csak a jobb');
   }
