@@ -70,6 +70,7 @@
   <button data-act="sample">Példa betöltése (kitalált esztergaprogram)</button>
   <button data-act="calc">🧮 Forgácsolási számoló…</button>
   <button data-act="tools">⏱ Szerszámlista, ciklusidő, beállítólap…</button>
+  <button class="lathe-only" data-act="stops">⛔ Megállás-próba (lapkaszámlálók)…</button>
   <button data-act="ref">⌖ Referenciapontok…</button>
   <button data-act="settings">⚙ Beállítások…</button>
   <button data-act="about">ℹ Névjegy</button>
@@ -111,6 +112,7 @@
 
   <section class="pane sim" id="paneSim">
     <div class="sim-area" id="simArea">
+      <div id="stopMsg" class="hidden" role="status"></div>
       <div class="cvwrap" id="wrapA"><canvas id="cvA"></canvas></div>
       <div class="cvwrap" id="wrapB"><canvas id="cvB"></canvas></div>
       <div class="cvwrap hidden" id="wrapM"><canvas id="cvM"></canvas></div>
@@ -143,8 +145,9 @@
       <button id="btnFuture" class="on" title="Hátralévő pálya halványan">◌</button>
       <button id="btnLabels" class="on" title="Feliratok, technológia doboz">🏷</button>
     </div>
+    <div id="probeBar" class="hidden"></div>
     <div class="sim-bar">
-      <button id="btnStart" title="Elejére">⏮</button>
+      <button id="btnStart" title="Vissza a program legelejére, két revolvernél mindkét oldalon (Shift+F5)">⏮</button>
       <button id="btnPrev" title="Előző mondat">◀▏</button>
       <button id="btnPlay" class="play" title="Indítás / megállítás (F5)">▶</button>
       <button id="btnNext" title="Következő mondat (F10)">▕▶</button>

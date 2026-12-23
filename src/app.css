@@ -582,3 +582,16 @@ body.splitting, body.splitting * { cursor: col-resize !important; user-select: n
 .ocr-lines > * { flex-shrink: 0; }
 .ocr-lines .ocr-alt { display: block; font: 11px Consolas, "DejaVu Sans Mono", monospace; opacity: .75; margin: -1px 0 4px 6px; cursor: pointer; color: var(--c-uiAccent); white-space: pre; overflow: hidden; text-overflow: ellipsis; }
 .ocr-lines .ocr-alt:hover { opacity: 1; text-decoration: underline; }
+
+/* megállás (riasztás), megállás-próba, kontúr eltolása beírt sorszámmal */
+#probeBar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 8px; background: var(--c-uiPanel); border-top: 2px solid var(--c-uiAccent); } #probeBar.hidden { display: none; } #probeBar span { flex: 1 1 200px; }
+#probeBar button { height: 30px; padding: 0 10px; border: 1px solid var(--c-uiBorder); background: var(--c-uiBg); color: var(--c-uiText); border-radius: 3px; }
+#stopMsg.hidden { display: none; }
+#stopMsg { position: absolute; z-index: 4; left: 8px; top: 28px; width: max-content; max-width: calc(100% - 64px); padding: 6px 12px; border: 2px solid var(--c-err); border-radius: 5px; background: var(--c-uiPanel); color: var(--c-uiText); font-size: 13px; line-height: 1.4; pointer-events: none; } #stopMsg .s { font-weight: 700; } #stopMsg .b { color: var(--c-err); font-weight: 700; }
+.sc-pick { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 12px; align-items: center; } .sc-pick .btn { display: inline-flex; align-items: center; gap: 6px; min-width: 50px; height: 34px; } .dlg-body .sc-pick .btn.on { background: var(--c-uiAccent); color: var(--on-accent, #fff); }
+.sc-pick i { width: 9px; height: 9px; border-radius: 5px; background: #8d9499; flex: none; } .sc-pick i.ok, .sc-c.ok::before { background: #2e9b57; } .sc-pick i.warn, .sc-c.warn::before { background: #e09a20; } .sc-pick i.bad, .sc-c.bad::before { background: #d33a2c; } .sc-pick .btn.on i { box-shadow: 0 0 0 2px var(--on-accent, #fff); }
+.sc-c { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 5px 0; border: 1px solid var(--c-uiBorder); border-radius: 4px; background: var(--c-uiPanel); } .sc-c::before { content: ""; align-self: stretch; width: 5px; flex: none; } .sc-c > div { flex: 1; min-width: 0; } .sc-c p { margin: 3px 0 0; line-height: 1.4; } .sc-c .btn { flex: none; min-height: 32px; }
+.sc h4 { margin: 14px 0 4px; } .sc-sum { font-size: 15px; font-weight: 700; } @media (max-width: 820px) { .sc-c { flex-wrap: wrap; } .sc-c .btn { width: 100%; } }
+.cof-num { display: inline-flex; gap: 4px; } .cof-panel .cof-num input { width: 80px; height: 34px; text-align: center; font-family: var(--code-font); font-size: 16px; background: var(--c-uiBg); color: var(--c-uiText); border: 1px solid var(--c-uiBorder); } .cof-panel .cof-num button { width: 38px; height: 34px; padding: 0; font-size: 18px; } .cof-panel .cof-row > button { min-height: 34px; }
+.cof-info { min-height: 19px; margin: 0 0 5px 70px; font-size: 12.5px; } .cof-info code { font-family: var(--code-font); word-break: break-all; } .cof-info .cof-warn { margin: 0; } @media (max-width: 820px) { .cof-info { margin-left: 0; } }
+@media (max-width: 820px) { #stopMsg { max-width: calc(100% - 116px); font-size: 12px; } }
