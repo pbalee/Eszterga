@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.13.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.14.0** · Készítő: **pbalee**
 
 ---
 
@@ -123,7 +123,7 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 
 ## Első lépések
 
-1. **Üzemmód**: az eszköztár bal szélén válassz: **Eszterga | Marás | Eszt.-marás**. A megnyitott programok üzemmódonként külön vannak. Ha egy programot rossz üzemmódban nyitsz meg (pl. maróprogramot Esztergában), a program felismeri (G43, M6, Y tengely – illetve G96, G50 S, T0101, U/W), és felajánlja az átvitelt; később is: ☰ → **Program átvitele másik üzemmódba…** (a fájl és a nem mentett módosítás megmarad).
+1. **Üzemmód**: az eszköztár bal szélén válassz: **Eszterga | Marás | Eszt.-marás**. A megnyitott programok közösek: ha másik gépet választasz, a program, amin dolgozol, megy vele (a nem mentett módosítás is). Minden fül megjegyzi a saját gépét, a fülre kattintva a program magától arra vált. Ha egy programot rossz üzemmódban nyitsz meg (pl. maróprogramot Esztergában), a program felismeri (G43, M6, Y tengely – illetve G96, G50 S, T0101, U/W), és felajánlja az átvitelt; később is: ☰ → **Program átvitele másik üzemmódba…** (a fájl és a nem mentett módosítás megmarad).
 2. **Gép**: a Gép mezőbe írd be a gép nevét (vagy válassz a ▾ listából). Új név = új gép a mostani beállításokkal. A **nézetet** a szimuláció jobb alsó sarkában lévő, kinyitható **„Nézet: …”** panelen választod: esztergán a nevezetes irányok (*Sima eszterga*, *Függőleges eszterga*, *Felülnézet*, *Izometrikus*) és a ±90° forgatás; marón a nézet iránya; esztergamarón a kivitel és a nézet iránya. Esztergán a **revolvereket** (egy revolver / két revolver / két revolverből csak a bal vagy a jobb) a ☰ menüben választod.
 3. **Program megnyitása**: 📂 **Bal** / 📂 **Jobb** (esztergán), 📂 **Megnyitás** (marón és esztergamarón), 🗂 **Könyvtár**, vagy asztali gépen egyszerűen **húzd be a fájlt** az ablakba (új fülön nyílik). Példa: ☰ → **Példa betöltése** (kitalált program – esztergán kétrevolveres, esztergamarón B/C tengelyes).
 4. **Esztergán első futtatáskor** a program kéri a bal és jobb **referenciapontot** (G28) – gépenként egyszer kell megadni. Esztergamarón a **kivitelt** (vízszintes / függőleges) a nézet lenyílóban, a **nyersdarabot** (Ø × hossz) a ⚙ Beállításokban add meg (a kivitel a szimuláció Nézet panelján); esztergán a nyersdarab nem kötelező (⚙ → Gép → *Nyersdarab használata*).
@@ -179,7 +179,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - Színezés: G0 / G1 / G2-G3 / G28-G53 / egyéb G, M, M5xx szinkron, T, S, F, koordináták, `#` változók, makró kulcsszavak, megjegyzések. Kétféle mód: **teljes sor** a mozgás színével, vagy **kódonként**.
 - **Fülek**: oldalanként több program is nyitva lehet; a szimuláció mindig az aktív fület futtatja. Minden fülnek saját visszavonás-előzménye van.
 - **Gép a programhoz**: minden programhoz megjegyzi, melyik gépé – a fülön és a fejlécben látszik, fülváltáskor a gép is átvált.
-- **Munkamenet**: bezárás után (telefonon visszalépés után is) ugyanott folytatódik – nyitott fülek üzemmódonként, nem mentett módosítások, szimuláció helye.
+- **Munkamenet**: bezárás után (telefonon visszalépés után is) ugyanott folytatódik – nyitott fülek a saját gépükkel, nem mentett módosítások, szimuláció helye.
 - **Fájl behúzása egérrel** (asztali gépen): a kódpanelre húzott program(ok) mindig **új fülön** nyílnak meg azon az oldalon – a megnyitott programba nem kerül bele semmi. Máshová (pl. a szimulációra) húzva kétrevolveres gépnél a képernyő bal / jobb fele dönti el az oldalt. Több fájl egyszerre is behúzható. Ha ugyanaz a fájl már nyitva van, újratölti (módosított fülnél előbb rákérdez). Mappát nem lehet behúzni, és nyitott párbeszédablak mellett sem; az állapotsor mindig kiírja, mi történt.
 - Megnyitás tallózással (pendrive, memóriakártya is), mentés az eredeti fájlba, mentés másként, mentés a gép könyvtárába. A fájlokat bájthűen kezeli (az ékezetes megjegyzések sem sérülnek).
 
