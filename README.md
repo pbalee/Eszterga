@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.14.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.14.1** · Készítő: **pbalee**
 
 ---
 
@@ -417,7 +417,7 @@ CNC-Editor/
 
 | Billentyű / mozdulat | Funkció |
 |---|---|
-| F5 | lejátszás / megállítás |
+| F5 vagy szóköz | lejátszás / megállítás (a szóköz akkor, ha nem a kódban áll a kurzor) |
 | Shift+F5 | vissza a program legelejére, két revolvernél mindkét oldalon |
 | F10 / Shift+F10 | következő / előző mondat |
 | F9 | a kurzor sorának kiértékelése (fx) |
