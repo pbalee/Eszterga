@@ -211,7 +211,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 
 - Gépek: **Fanuc** (pl. 31i) és **Mazak EIA** vezérlés, 5 tengely (X Y Z A C).
 - **Fúróciklusok**: G73, G74, G76, G81–G89 (G98 / G99 visszatérés, R, Z, Q csipegetés, P várakozás, K ismétlés, K0 = csak megjegyzi), G80. **G52** helyi eltolás, **G68 / G69** forgatás a munkasíkban.
-- G0–G3 (I/J/K, R, teljes kör, csavarvonal), G17/G18/G19, G90/G91, G94/G95, G43 H, G41/G42 (a programozott pálya látszik), G54–G59, G54.1 P, G10 L2 / L20, G28, G30 P2, G53, G4, M6 (Mazak „T4T11M6” is), M98/M99, G65, makrók, M0/M1.
+- G0–G3 (I/J/K, R, teljes kör, csavarvonal), G17/G18/G19, G90/G91, G94/G95, G43 H, G41/G42 (az eltolt pálya is látszik), G54–G59, G54.1 P, G10 L2 / L20, G28, G30 P2, G53, G4, M6 (Mazak „T4T11M6” is), M98/M99, G65, makrók, M0/M1.
 - **`#3000` riasztás**: a szimuláció megáll, piros sávban a hibaüzenet.
 - Rendszerváltozók: `#4001…` modális adatok, `#5001…` / `#5021…` pozíciók, aktuális szerszám (Mazak `#3020`), szerszámhossz / -átmérő a szerszámtáblából (alap: Fanuc `#11000+T` / `#13000+T`, Mazak `#60000+T` / `#61000+T`, állítható).
 - **3D nézet**: gyorsgombok jobb alul (eszterga, felül, alul, elöl, hátul, bal, jobb, 4 izometrikus, ⟲ / ⟳ 90°-os elforgatás), szabad forgatás (↻ gomb, vagy jobb egérgomb, vagy Shift+húzás), zoom, mozgatás.
@@ -455,7 +455,6 @@ Nem teljes CAM-szimulátor: az anyagleválasztás csak esztergán és egyszerűs
 Még nem szimulált (a kódban figyelmeztetéssel jelölve):
 - marón a döntött sík / TCP (G68.2, G43.4), a G87 / G88 ciklus pontos útja (egyszerűsítve), a fúróciklus csak G17 síkban; Sinumerikből a SCALE / MIRROR, a CYCLE81–89-en kívüli ciklusok (POCKET, CYCLE71 …) és a tengely körüli ROT X/Y,
 - esztergamarón a G83–G89 fúróciklusok, G7.1 hengerpalást-interpoláció, TCP; a G71/G72 (G271/G272) nagyolás egyszerűsítve, fogásonként; a darabátadás (az ellenorsó W mozgása) csak időt ad,
-- a G41/G42 sugárkorrekció (a programozott kontúr látszik).
 
 Esztergamarón a G53 mozgások (szerszámcsere-hely) helye a beállításokban megadott G53 nullponttól függ – ha a program nem adja meg a nullpont-eltolást, ezek a szürke pontozott vonalak csak tájékoztató jellegűek; a megmunkálás helye ettől független.
 
