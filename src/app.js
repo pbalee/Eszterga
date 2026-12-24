@@ -6,6 +6,7 @@ import { SimView, fmt } from './ui/simview.js';
 import { THEMES, THEME_GROUPS, COLOR_LABELS, COLOR_GROUPS, defaultSettings, defaultMachine, defaultMillMachine, defaultMillTurnMachine, applyThemeCss, resolveTheme } from './ui/themes.js';
 import { interpretMill } from './cnc/mill.js';
 import { openStopCheck } from './ui/stopview.js';
+import { LatheTools } from './ui/lathetools.js';
 import { describeStop } from './cnc/stopcheck.js';
 import { MillView, MILL_PRESETS, tipLength, VIEW_LABELS, MT_NAMES } from './ui/millview.js';
 import { MacroGrid } from './ui/macrogrid.js';
@@ -33,7 +34,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.11.3';
+const VERSION = '0.12.0';
 
 class App {
   constructor() {
@@ -669,6 +670,7 @@ class App {
       if (a === 'settings') return this.openSettings();
       if (a === 'ref') return this.openRefDialog();
       if (a === 'stops') return openStopCheck(this);
+      if (a === 'ltools') { const d = this.dialog({ title: 'Szerszámtábla: a rajzolt szerszám alakja', body: '<div id="ltBox"></div>', buttons: [['Bezárás', null, true]] }); d.classList.add('wide'); return new LatheTools(this).render(d.querySelector('#ltBox'), true); }
       if (a === 'sample') return this.loadSample();
       if (a === 'calc') return openCutCalc(this);
       if (a === 'tools') return openToolList(this);

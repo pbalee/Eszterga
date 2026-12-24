@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.11.3** · Készítő: **pbalee**
+Jelenlegi verzió: **0.12.0** · Készítő: **pbalee**
 
 ---
 
@@ -191,6 +191,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - **Szélesség**: asztali gépen a szerkesztő és a szimuláció közti elválasztó csík húzható, a szélességet elrendezésenként (egy szerkesztő / két revolver) megjegyzi; dupla kattintás a csíkon visszaállítja.
 - **Segédrács**: a szimuláció ▦ gombjával kapcsolható be. Halvány, a kép közepén a legerősebb, a szélek felé elhalványul; minden ötödik vonal vastagabb. Az osztást a **Nézet** panel *Segédrács* sorában állítod: *Auto* (a nagyításhoz igazodik), 1, 5, 10, 25, 50 vagy 100 mm – ha a választott osztás a nagyításhoz túl sűrű lenne, tízszereset rajzol. A bal alsó sarokban kiírja a lépést. Esztergán a megmunkálás síkjában van, valódi méretben (X sugár szerint, így a négyzetek egyformák), térbeli nézetben is; marón a G54 nullpont XY síkjában, esztergamarón a munkadarab Z–X síkjában.
 - **Megállás-próba** (☰ menü, csak esztergán): végigpróbálja a makró számlálókhoz (például lapkacsere) kötött `#3000` riasztásokat, és megmutatja, hogy ha az egyik oldal kiáll, a másik vár vagy tovább dolgozik. A makrótáblázat nem változik. A `#3000` a szimulációt is megállítja.
+- **Szerszámtábla esztergán** (☰ menü): szerszámonként megadható a rajzolt lapka alakja, mérete, csúcssugara, állásszöge és a szár. A programozott pont az elméleti csúcs. Csak a rajzot érinti, a pályát és az anyagleválasztást nem.
 - **Kontúr másolása**: az eltolás ablakában a *Másolás* jelölővel az eredeti is megmarad, és egy vagy több eltolt példány kerül elé vagy utána, köztük kiállással.
 - **Beírható sorszám a kontúr eltolásánál**: a kontúr eleje és vége sorszámmal vagy N számmal is megadható, − / + gombbal léptethető.
 - **Kontúr eltolás (ráhagyás)**: ☰ → *Kontúr eltolás* vagy a szimuláció ⇲ gombja. Jelöld ki a kontúr első és utolsó elemét a szimuláción (◎ gomb, majd érintsd meg a pályát) vagy a sorokat a szerkesztőben, válaszd az irányt (X− / X+, Z− / Z+, marón Y− / Y+ is) és írd be az értéket (esztergán X átmérőben). Az ablak soronként mutatja a változást, a szimuláción narancs a kijelölés, szaggatott az eltolt helyzet; *Alkalmaz* után Ctrl+Z visszavonja. A kijelölt elemek egészükben eltolódnak (az ívek érvényesek maradnak), az előttük lévő bemenő és az utánuk jövő kimenő mozgás igazodik; ha egy mondat nem írta az adott tengelyt, a program beírja (ismert abszolút értékkel, különben esztergán U / W-vel). Képletes értékeknél X[…+0.5] alakot ír. Figyelmeztet, ha a kijelölés ívvel kezdődik vagy ugrást, alprogram-hívást tartalmaz. G71 / G72 ciklusnál a kontúrsorokat (P…Q) a szerkesztőben jelöld ki.
