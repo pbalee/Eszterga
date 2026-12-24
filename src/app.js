@@ -16,6 +16,7 @@ import { progNumOf } from './platform/common.js';
 import { SAMPLES } from './samples.gen.js';
 import { diffLines, inlineDiff } from './ui/diff.js';
 import { CompareView } from './ui/cmpview.js';
+import { toolShape, toolNum } from './cnc/lathetool.js';
 import { evalExpr, exprToString, subExprs } from './cnc/expr.js';
 import { stockOf, simulateStock, rapidWarnings } from './cnc/stock.js';
 import { openToolList } from './ui/toollist.js';
@@ -34,7 +35,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.12.0';
+const VERSION = '0.13.0';
 
 class App {
   constructor() {
@@ -1097,6 +1098,11 @@ class App {
     d.res = interpret(text, { ...lo, resolveSub: n => subs.get(n) || null });
     this.rebuildTimeline();
   }
+  // a szerszámtáblában megadott lapka körvonala az anyagleválasztáshoz: (oldal, mondat) -> sokszög | null
+  insertOf() {
+    const all = this.machine().latheTools || {}, memo = new Map();
+    return (side, e) => { const n = toolNum(e.tool), k = side + n; if (!memo.has(k)) { const q = all[side] && all[side][n] && toolShape(all[side][n]); memo.set(k, q ? q.insert : null); } return memo.get(k); };
+  }
   rebuildTimeline() {
     const sides = this.activeSides();
     const chans = {};
@@ -1118,7 +1124,7 @@ class App {
     this.stockSim = null;
     if (stk && this.timeline) {
       const chs = sides.filter(s => this.docs[s].res && this.timeline.ch[s]).map(s => ({ side: s, trace: this.timeline.ch[s].res.trace, t0: this.timeline.ch[s].t0 }));
-      this.stockSim = simulateStock(chs, stk);
+      this.stockSim = simulateStock(chs, stk, { shape: this.insertOf() });
       const hits = this.stockSim ? this.stockSim.hits : [];
       for (const h of hits) h.e.segs[h.seg].crash = true;
       for (const s of sides) this.docs[s].stockWarn = rapidWarnings(hits.filter(h => h.side === s));
