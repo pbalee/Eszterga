@@ -12,7 +12,7 @@ export const COLOR_LABELS = {
   // szimuláció
   simBg1: 'Szimuláció háttér (fent)', simBg2: 'Szimuláció háttér (lent)', rapid: 'G0 pálya (pontvonal)', feed: 'G1 pálya', arc: 'G2/G3 pálya',
   ref: 'G28/G53 pálya', axis: 'Z tengely vonal', zero: 'Nullpont jel', tool: 'Szerszám jel', simText: 'Szimuláció szöveg',
-  boxBg: 'Szövegdoboz háttér', boxText: 'Szövegdoboz szöveg', measure: 'Mérés', future: 'Hátralévő pálya', sync: 'Szinkronpont',
+  boxBg: 'Szövegdoboz háttér', boxText: 'Szövegdoboz szöveg', measure: 'Mérés', future: 'Hátralévő pálya', comp: 'Korrekciós pálya (G41/G42)', sync: 'Szinkronpont',
 };
 
 export const COLOR_GROUPS = {
@@ -27,7 +27,7 @@ const base = {
   n: '#000000', g0: '#d50000', g1: '#00a000', g23: '#0000e0', gref: '#808080', g: '#000080', m: '#000000', msync: '#e65100', msyncBg: '#ffe0b2',
   t: '#000000', s: '#000000', f: '#000000', ax: '#000000', p: '#000000', var: '#008080', kw: '#0000ff', op: '#000080', cmt: '#8000ff', num: '#000000', prog: '#000000', err: '#ff0000',
   simBg1: '#000040', simBg2: '#2a2aff', rapid: '#ff3030', feed: '#40ff40', arc: '#40ff40', ref: '#c0c0c0', axis: '#9aa4ff', zero: '#ffffff', tool: '#ff2080',
-  simText: '#ffffff', boxBg: '#fffde7', boxText: '#111111', measure: '#ffeb3b', future: '#7f86c9', sync: '#ff9800',
+  simText: '#ffffff', boxBg: '#fffde7', boxText: '#111111', measure: '#ffeb3b', future: '#7f86c9', comp: '#e64bff', sync: '#ff9800',
 };
 
 export const THEMES = {
@@ -434,7 +434,7 @@ export function defaultSettings() {
       defaultMillTurnMachine('Függőleges esztergamaró', 'v'),
     ],
     millAdded: true, mtAdded: true, mtvAdded: true, hLatheAdded: true,
-    view: { layout: 'split', showFuture: true, showLabels: true, hideSim: false, hideCode: false, linkZoom: false, codeTab: 'L', millFrame: 'part', millPreset: 'iso' },
+    view: { layout: 'split', showFuture: true, showComp: true, showLabels: true, hideSim: false, hideCode: false, linkZoom: false, codeTab: 'L', millFrame: 'part', millPreset: 'iso' },
     sim: { speed: 5, optStop: false },
     recent: [],
   };
