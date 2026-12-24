@@ -10,7 +10,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.11.2** · Készítő: **pbalee**
+Jelenlegi verzió: **0.11.3** · Készítő: **pbalee**
 
 ---
 
