@@ -35,7 +35,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.14.0';
+const VERSION = '0.14.1';
 
 class App {
   constructor() {
@@ -604,6 +604,8 @@ class App {
       else if (mod && k === 'n') { e.preventDefault(); this.newProgram(this.focusSide()); }
       else if (mod && k === 'o') { e.preventDefault(); this.action('open' + this.focusSide()); }
       else if (e.key === 'F5') { e.preventDefault(); e.shiftKey ? this.toStart() : this.togglePlay(); }
+      // szóköz: lejátszás / megállítás, ha épp nem írsz valahová
+      else if (e.code === 'Space' && !mod && !e.altKey && !e.shiftKey && !(e.target.closest && e.target.closest('input, textarea, select, [contenteditable=true], dialog, [role=menu]'))) { e.preventDefault(); if (!e.repeat) this.togglePlay(); }
       else if (e.key === 'F9') { e.preventDefault(); this.showEval(this.focusSide()); }
       else if (e.key === 'F10') { e.preventDefault(); this.step(e.shiftKey ? -1 : 1); }
       else if (e.key === 'Escape') { if (this.mode !== 'info') this.setMode('info'); this.allViews().forEach(v => v.clearOverlays()); this.selection = { L: null, R: null }; SIDES.forEach(s => this.docs[s].editor.setPickLine(null, false)); this.renderViews(); }
@@ -2457,7 +2459,7 @@ class App {
       <p>Készítő: <b>pbalee</b></p>
       <p>CNC program szerkesztő és szerszámpálya-szimulátor esztergákhoz (egy vagy két revolver, M5xx szinkron), 5 tengelyes marógépekhez (A/C, Fanuc és Mazak EIA) és esztergamaró központokhoz (X Y Z, B fej, C orsó; vízszintes és függőleges kivitel, alsó revolver, ellenorsó). Makró táblázat, szerszámtábla, sorkiértékelés, összehasonlítás.</p>
       <table class="kbd">
-        <tr><td>F5</td><td>lejátszás / megállítás</td></tr>
+        <tr><td>F5 / szóköz</td><td>lejátszás / megállítás (a szóköz akkor, ha nem a kódba írsz)</td></tr>
         <tr><td>Shift+F5</td><td>vissza a program legelejére</td></tr>
         <tr><td>F10 / Shift+F10</td><td>következő / előző mondat</td></tr>
         <tr><td>F9</td><td>a kurzor sorának kiértékelése (fx)</td></tr>
