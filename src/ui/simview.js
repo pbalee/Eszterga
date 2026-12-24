@@ -318,6 +318,7 @@ export class SimView {
     requestAnimationFrame(() => { this.needs = false; this.draw(); });
   }
   draw() {
+    this.syncBoxes = [];
     const ctx = this.ctx, C = this.app.theme.colors, dpr = this.dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const g = ctx.createLinearGradient(0, 0, 0, this.h);
@@ -511,21 +512,33 @@ export class SimView {
     for (const e of tr) for (const sg of e.segs) if (sg.crash) this.strokeSeg(side, sg, 0, 1);
     ctx.stroke(); ctx.restore();
     // szinkronpontok
-    const tl = this.app.timeline;
-    ctx.font = '10px sans-serif';
-    for (let i = 0; i < tr.length; i++) {
-      const e = tr[i]; if (e.sync == null || !e.pos1) continue;
-      const [x, y] = this.P(side, e.pos1.r, e.pos1.z);
-      const bad = e.syncSkipped || e.syncOrphan || e.syncMismatch;
-      ctx.save();
+    ctx.font = '600 12px sans-serif';
+    const at = new Map();   // az azonos helyen lévő kódok egy felirattal
+    for (const e of tr) if (e.sync != null && e.pos1) { const k = `${e.pos1.r.toFixed(2)} ${e.pos1.z.toFixed(2)}`; if (at.has(k)) at.get(k).push(e); else at.set(k, [e]); }
+    // a felirat a buboréktól függetlenül látszik; ami a képen kívülre esik (pl. referenciapont), azt a kép szélén nyíl jelzi
+    const X0 = 8, X1 = this.w - 8, Y0 = 50, Y1 = this.h - 26, font = '600 12px sans-serif', used = this.syncBoxes || (this.syncBoxes = []);
+    for (const es of at.values()) {
+      const e = es[0], [x, y] = this.P(side, e.pos1.r, e.pos1.z);
+      const bad = es.some(q => q.syncSkipped || q.syncOrphan || q.syncMismatch);
+      const t = [...new Set(es.map(q => 'M' + q.sync))].join(', ') + (bad ? ' ⚠' : '');
+      ctx.save(); ctx.font = font; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      const tw = ctx.measureText(t).width, out = x < 0 || x > this.w || y < 0 || y > this.h;
+      let px = x, py = y;
+      if (out) { px = Math.max(X0, Math.min(X1, x)); py = Math.max(Y0, Math.min(Y1, y)); if (px > this.w - this.rightPad() && py < 150) px = this.w - this.rightPad() - 4; }
+      let tx = Math.max(4, Math.min(this.w - tw - 4, (out ? px > this.w / 2 : side === 'L') ? px - tw - 10 : px + 10)), ty = out ? py + 4 : py - 8;
+      // egymásra eső feliratok: lejjebb, amíg szabad helyet talál
+      const hit = () => (this.boxes || []).some(q => tx < q[0] + q[2] && tx + tw > q[0] && ty > q[1] && ty - 11 < q[1] + q[3]);
+      for (let k = 0; k < 12 && (hit() || used.some(q => tx < q[0] + q[2] + 4 && tx + tw + 4 > q[0] && Math.abs(ty - q[1]) < 14)); k++) { ty += 15; if (out) py += 15; }
+      used.push([tx, ty, tw]);
       ctx.fillStyle = bad ? 'rgba(0,0,0,0)' : C.sync; ctx.strokeStyle = C.sync; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      if (view.showLabels) {
-        ctx.fillStyle = C.sync; const t = 'M' + e.sync + (bad ? ' ⚠' : '');
-        const tw = ctx.measureText(t).width;
-        ctx.fillText(t, side === 'L' ? x - tw - 8 : x + 8, y + 3 + (i % 2 ? 9 : 0));
-      }
+      ctx.beginPath();
+      if (out) {
+        const a = Math.atan2(y - py, x - px), c = Math.cos(a), q = Math.sin(a), pt = (u, v) => [px + u * c - v * q, py + u * q + v * c];
+        ctx.moveTo(...pt(7, 0)); ctx.lineTo(...pt(-4, 5)); ctx.lineTo(...pt(-4, -5));
+      } else { ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = C.simBg1 || '#000'; ctx.strokeText(t, tx, ty);   // körvonal, hogy a pályán is olvasható legyen
+      ctx.fillStyle = C.sync; ctx.fillText(t, tx, ty);
       ctx.restore();
     }
   }
