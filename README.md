@@ -8,11 +8,13 @@ CNC program szerkesztő és szerszámpálya-szimulátor **esztergákhoz** (egy v
 
 > Hogyan működik belül (értelmező, makrók, ciklusok, rajzolás)? → **[HOGYAN-MUKODIK.md](HOGYAN-MUKODIK.md)**
 
+> **[Használati útmutató képekkel](docs/UTMUTATO.md)** ([PDF](docs/Eszterga-utmutato.pdf)). A programban is megvan: ☰ → *Használati útmutató*.
+
 Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.github.io/Eszterga/): **Android (APK)**, **Windows (hordozható, telepítés nélkül)**, **Arch Linux (pacman csomag / AppImage)**.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.22.1** · Készítő: **pbalee**
+Jelenlegi verzió: **0.23.0** · Készítő: **pbalee**
 
 ---
 
@@ -169,7 +171,7 @@ Kódpanel fejléc gombjai:
 
 Marón és esztergamarón egy kódpanel van (a felső fej és az alsó revolver programja egy fájlban, G109 L1 / L2), a szimuláció 3D nézet. Jobb alul a **Nézet** panel gyorsgombjai: **Eszterga** (esztergarajz: Z vízszintesen jobbra, X felfelé – bármelyik gépen), **Felül, Alul, Elöl, Hátul, Bal, Jobb**, négy **izometrikus** nézet (↗ ↖ ↘ ↙), és **⟲ / ⟳**: a nézet elforgatása 90°-kal a képernyő síkjában. Vízszintes esztergamarón a Jobb / Bal gomb **Homlok** / **Tokmány** felirattal. A „Nézet ▾” gombbal a panel összecsukható. A lejátszó mellett a **Munkadarab / Program / Gép** koordináta-választó.
 
-Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, visszavonás, újra, bezárás) látszanak, a többi a **⋯** gomb menüjében van. Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BAL / JOBB** gombbal váltasz a két program között. Fekvő tájolásban egymás mellé kerülnek. A **Kód** / **Szim** gombbal bármelyik elrejthető.
+Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, visszavonás, újra, bezárás) látszanak, a többi a **⋯** gomb menüjében van. Telefonon a szimuláció felül, a kód alul van; kétrevolveres gépnél a **BAL / JOBB** gombbal váltasz a két program között. Fekvő tájolásban egymás mellé kerülnek. A **Kód** / **Szim** gombbal bármelyik elrejthető. Érintőképernyőn a számmezőkhöz saját számbillentyűzet jön fel, ami nem takarja ki az ablakot; a *Telefoné* gomb előhozza a rendszerét.
 
 ---
 

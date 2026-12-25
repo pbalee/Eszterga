@@ -18,6 +18,7 @@ import { diffLines, inlineDiff } from './ui/diff.js';
 import { CompareView } from './ui/cmpview.js';
 import { dragWindow, closeTop } from './ui/windows.js';
 import { NumPad } from './ui/numpad.js';
+import { openGuide } from './ui/guide.js';
 import { toolShape, toolNum, noseOf } from './cnc/lathetool.js';
 import { compLathe, compMill } from './cnc/comp.js';
 import { finishContour } from './cnc/finish.js';
@@ -39,7 +40,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.22.1';
+const VERSION = '0.23.0';
 
 class App {
   constructor() {
@@ -737,6 +738,7 @@ class App {
       if (a === 'stops') return openStopCheck(this);
       if (a === 'finish') return this.toggleFinish();
       if (a === 'comp') { const v = this.settings.view; v.showComp = v.showComp === false; this.saveSettings(); this.renderViews(); return this.status(v.showComp ? 'Korrekciós pálya (G41/G42) látszik' : 'Korrekciós pálya (G41/G42) elrejtve'); }
+      if (a === 'guide') return openGuide(this);
       if (a === 'ltools') { const d = this.dialog({ title: 'Szerszámtábla: a rajzolt szerszám alakja', body: '<div id="ltBox"></div>', buttons: [['Bezárás', null, true]] }); d.classList.add('wide'); return new LatheTools(this).render(d.querySelector('#ltBox'), true); }
       if (a === 'sample') return this.loadSample();
       if (a === 'calc') return openCutCalc(this);
