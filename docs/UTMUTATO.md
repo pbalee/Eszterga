@@ -116,6 +116,7 @@ Az **O+** gomb felsorolja, milyen alprogramokat hív a program, és melyik hián
 
 - Fent a rajz, alatta a kód. Két revolvernél a **BAL / JOBB** gombbal váltasz.
 - A **Kód** és a **Szim** gombbal bármelyiket elrejtheted.
+- **Megnyitás:** a program saját tallózója nyílik. Egyszer add meg a mappát, amelyikben a programjaid vannak, utána mindig ott folytatod, ahol legutóbb jártál (a bal és a jobb oldal külön jegyzi meg). A *Mégse* vagy a telefon Vissza gombja azonnal bezárja. Ha máshonnan nyitnál meg valamit, ott a *A telefon tallózója* gomb.
 - Számmezőknél a saját **számbillentyűzet** jön fel. A nyilak a következő mezőre visznek, a *Telefoné* gomb előhozza a telefon billentyűzetét.
 - Első használatkor válassz mappát: *⚙ → Adatmappa*. Itt lesznek a programjaid és a beállításaid.
 
