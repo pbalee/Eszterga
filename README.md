@@ -12,7 +12,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.20.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.20.1** · Készítő: **pbalee**
 
 ---
 
@@ -348,7 +348,7 @@ A szimuláció jobb oldali gombjai:
 - **⌖ Nullponthoz**: egy pont koordinátája a G54 nullponthoz képest (marón sugár és szög, esztergamarón az átmérő is).
 - **Ablakok**: gépen minden ablak a fejlécénél fogva odébb húzható, a fejlécre dupla kattintás visszateszi a helyére. Telefonon a rendszer Vissza gombja előbb a nyitott menüt vagy ablakot zárja be.
 - **Adatdobozok a rajzon**: a futó és a rákattintott mondat adatai a szerszám mellett vagy rögzítve, a rajz szélén jelennek meg. A rögzített doboz odébb húzható, dupla kattintásra visszakerül a helyére. Kikapcsolt buboréknál a rákattintott mondat adatai is rögzítve látszanak.
-- **Kész kontúr** esztergán (☰ menü): pontvonallal mutatja, mit hagynak a beállított lapkák a darabon a program végén. Alapból ki van kapcsolva; ahhoz a szerszámhoz látszik, amelyiknek a lapkája meg van adva a Szerszámtáblában.
+- **Kész kontúr** esztergán (☰ menü): mutatja, milyen kontúrt ad a programozott út a beállított lapka alakjával. Nem anyagleválasztás: minden fogás a sajátját mutatja. Alapból ki van kapcsolva; ahhoz a szerszámhoz látszik, amelyiknek a lapkája meg van adva a Szerszámtáblában.
 - **Betűméret** a szerkesztőben: Ctrl + görgő.
 - **Mérés célkereszttel**: egérrel vékony szálkereszt jelenik meg a kéz helyett, és kattintás előtt látszik, melyik pontra ugrik (végpont, nullpont, ívközép vagy a pálya egy pontja), a koordinátájával és az első ponttól mért távolsággal. Shifttel nem ugrik pontra, görgővel nagyítható, Esc: vége. Ugyanez a célkereszt jelenik meg a kontúr eltolásánál is, ott a kijelölendő elem emelkedik ki a sorával együtt. Sima nézetben az egér alatti pályaszakasz halványan kiemelkedik.
 - **Esc** kilép a mérésből, vissza info módba.
