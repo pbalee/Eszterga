@@ -12,7 +12,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.20.1** · Készítő: **pbalee**
+Jelenlegi verzió: **0.21.0** · Készítő: **pbalee**
 
 ---
 
@@ -155,7 +155,7 @@ Kódpanel fejléc gombjai:
 | Gomb | Jelentés |
 |---|---|
 | 📂 | megnyitás (új fülön) |
-| 📄 | **új program** vagy alprogram új fülön: programszám (pl. `34` → `O0034`), megjegyzés, főprogram (M30) vagy alprogram (M99) – az első 💾 mentéskor kérdezi a helyét és a nevét (☰ menüben is: *Új bal / jobb program*) |
+| 📄 | **új program** vagy alprogram új fülön: eszterga, maró vagy esztergamaró, gép, programszám (pl. `34` → `O0034`), megjegyzés, főprogram (M30) vagy alprogram (M99) – az első 💾 mentéskor kérdezi a helyét és a nevét (☰ menüben is: *Új bal / jobb program*) |
 | 💾 | mentés az eredeti fájlba (Ctrl+S) |
 | ↶ ↷ | visszavonás / újra (Ctrl+Z / Ctrl+Y vagy Ctrl+Shift+Z) – fülenként külön előzmény |
 | ⤓ | szimuláció ugrása a kurzor sorához (dupla kattintás a sorra ugyanezt teszi) |
