@@ -625,3 +625,4 @@ dialog[open] { display: flex; flex-direction: column; } dialog[open] > form { mi
 }
 .eval-panel, .macro-panel { max-height: calc(100dvh - var(--sat) - var(--sab) - 12px); }
 .eval-panel { max-height: min(70vh, calc(100dvh - var(--sat) - var(--sab) - 12px)); }
+.cvwrap canvas.onbox { cursor: move; }

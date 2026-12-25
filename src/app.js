@@ -37,7 +37,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.18.0';
+const VERSION = '0.19.0';
 
 class App {
   constructor() {
@@ -565,7 +565,7 @@ class App {
     $('#btnZoomOut').onclick = () => this.visibleViews().forEach(v => v.zoomAt(v.w / 2, v.h / 2, 1 / 1.4));
     $('#btnLayout').onclick = () => { const v = this.settings.view; v.layout = v.layout === 'split' ? 'common' : 'split'; this.applyLayout(); this.saveSettings(); };
     $('#btnFuture').onclick = () => { const v = this.settings.view; v.showFuture = !v.showFuture; this.applyLayout(); this.saveSettings(); };
-    $('#btnLabels').onclick = () => { const v = this.settings.view; v.showLabels = !v.showLabels; this.applyLayout(); this.saveSettings(); };
+    $('#btnLabels').onclick = () => { const v = this.settings.view; const k = !v.showLabels ? 'tool' : v.boxFix ? 'off' : 'fix'; v.showLabels = k !== 'off'; v.boxFix = k === 'fix'; this.applyLayout(); this.saveSettings(); this.renderViews(); this.status({ tool: 'Buborék: a szerszám mellett', fix: 'Buborék: rögzítve a rajzon, odébb húzható', off: 'Buborék: kikapcsolva' }[k]); };
     $('#btnPlay').onclick = () => this.togglePlay();
     $('#btnStart').onclick = () => this.toStart();
     $('#btnEnd').onclick = () => { this.pause(); this.setTime(this.timeline ? this.timeline.total : 0); };
