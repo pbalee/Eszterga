@@ -499,7 +499,7 @@ class App {
     document.querySelectorAll('.tabsw button').forEach(b => b.classList.toggle('on', b.dataset.tab === (v.codeTab || 'L')));
     const split = sides.length === 2 && v.layout === 'split';
     $('#btnLayout').style.display = sides.length === 2 ? '' : 'none';
-    $('#btnLayout').textContent = split ? '◫' : '▭';
+    $('#btnLayout').textContent = split ? '◫' : v.layout === 'fold' ? '◨' : '▭';
     $('#wrapB').classList.toggle('hidden', !split || mill);
     if (!mill) { if (split) { this.views[0].setSides(['L']); this.views[1].setSides(['R']); } else this.views[0].setSides(sides); }
     this.rebuildTimeline();
@@ -584,7 +584,7 @@ class App {
     $('#btnRotR').onclick = () => rot(90);
     $('#btnZoomIn').onclick = () => this.visibleViews().forEach(v => v.zoomAt(v.w / 2, v.h / 2, 1.4));
     $('#btnZoomOut').onclick = () => this.visibleViews().forEach(v => v.zoomAt(v.w / 2, v.h / 2, 1 / 1.4));
-    $('#btnLayout').onclick = () => { const v = this.settings.view; v.layout = v.layout === 'split' ? 'common' : 'split'; this.applyLayout(); this.saveSettings(); };
+    $('#btnLayout').onclick = () => { const v = this.settings.view; v.layout = { split: 'common', common: 'fold' }[v.layout] || 'split'; this.applyLayout(); this.saveSettings(); this.status({ split: 'Két revolver: külön rajzon', common: 'Két revolver: egy rajzon, két oldalon', fold: 'Két revolver: egy oldalra tükrözve, külön színnel' }[v.layout]); };
     $('#btnFuture').onclick = () => { const v = this.settings.view; v.showFuture = !v.showFuture; this.applyLayout(); this.saveSettings(); };
     $('#btnLabels').onclick = () => { const v = this.settings.view; const k = !v.showLabels ? 'tool' : v.boxFix ? 'off' : 'fix'; v.showLabels = k !== 'off'; v.boxFix = k === 'fix'; this.applyLayout(); this.saveSettings(); this.renderViews(); this.status({ tool: 'Buborék: a szerszám mellett', fix: 'Buborék: rögzítve a rajzon, odébb húzható', off: 'Buborék: kikapcsolva' }[k]); };
     $('#btnPlay').onclick = () => this.togglePlay();
@@ -2117,7 +2117,7 @@ class App {
   }
   setCursorCoords(side, wx, wy) {
     const r = side === 'L' ? -wx : wx;
-    $('#stCursor').textContent = `${side === 'L' ? 'B' : 'J'} X${(2 * r).toFixed(2)} Z${wy.toFixed(2)}`;
+    $('#stCursor').textContent = `${!side ? '' : side === 'L' ? 'B ' : 'J '}X${(2 * r).toFixed(2)} Z${wy.toFixed(2)}`;
   }
   // ---------- Maró segédek ----------
   wcsLabel(w) { return typeof w === 'number' ? 'G' + w : 'G54.1P' + w.p; }
@@ -2303,7 +2303,7 @@ class App {
         <label class="row">Felület mérete (%) <input type="number" name="uiScale" min="60" max="150" step="5" value="${S.uiScale || 100}"></label>
         <p class="hint">A szerkesztő betűmérete gyorsan is állítható: ☰ → A− / A+, Ctrl + / Ctrl −, vagy érintőképernyőn két ujjal csippentve a kódban.</p>
         <p class="hint">A szerkesztő és a szimuláció közti szélesség az elválasztó csík húzásával állítható, dupla kattintás visszaállítja.</p>
-        <label class="row">Két revolver nézete <select name="layout">${opt('split', S.view.layout, 'Osztott (bal | jobb külön ablak)')}${opt('common', S.view.layout, 'Közös (tengely középen)')}</select></label>
+        <label class="row">Két revolver nézete <select name="layout">${opt('split', S.view.layout, 'Osztott (bal | jobb külön ablak)')}${opt('common', S.view.layout, 'Közös (tengely középen)')}${opt('fold', S.view.layout, 'Egy oldalra tükrözve (külön színnel)')}</select></label>
       </div>
       <div class="tabpage" data-page="szin">
         <p class="hint">A félkövér nevűek egyedileg beállított színek. A téma váltása megtartja az egyedi színeket.</p>

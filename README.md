@@ -207,7 +207,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - **Alprogramok** (M98 P…, G65 P…, az alprogramokból hívottak is): lásd [Alprogramok](#alprogramok). Alprogram közben a hívó M98 sor világít. M99 a főprogramban: vége.
 - **Nullpont-ellenőrzés**: ha a bal és jobb program nullpontja (#5221/#5222, G10 L2) vagy koordináta-rendszere eltér, a sorokat pirossal jelöli és a ⚠ listába teszi; felugró ablak nincs (pl. típusváltásnál, amíg a másik oldalt is átírod), pár másodperc múlva csak az állapotsor jelez.
 - Szerszám mellett szövegdoboz: sor, N, szerszám, X Ø / Z, fordulat, **vágósebesség az aktuális átmérőn**, előtolás mm/ford és mm/perc.
-- Osztott (bal | jobb) vagy közös nézet.
+- Osztott (bal | jobb) vagy közös nézet, illetve **egy oldalra tükrözve**: a két revolver pályája ugyanazon a félen, külön színnel.
 
 ### Marószimuláció
 
