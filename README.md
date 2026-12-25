@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.23.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.23.1** · Készítő: **pbalee**
 
 ---
 
@@ -120,7 +120,8 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 4. Első használatkor: **⚙ Beállítások → Adatmappa → Mappa kiválasztása…** – válaszd a memóriakártyát vagy a belső tárat. Itt jön létre a `CNC-Editor` mappa.
 
 - Frissítés: töltsd le és telepítsd az új APK-t – felülírja a régit, a beállítások megmaradnak. **Egyszer, utoljára:** ha a telefonon a 2026. december 18. előtti (régi kulccsal aláírt) változat van, azt előbb törölni kell, utána az adatmappát és a mappaengedélyt újra meg kell adni (a programfájlok a mappában megmaradnak).
-- Pendrive (USB OTG): a 📂 megnyitásnál a fájlválasztóban a pendrive is megjelenik, és a program az eredeti fájlba is vissza tud menteni.
+- **Megnyitás és mentés másként**: a program saját tallózója nyílik. Egyszer add meg a mappát, amelyikben a programjaid vannak (*Mappa hozzáadása*), utána oldalanként ott folytatod, ahol legutóbb jártál. A *Mégse* vagy a telefon Vissza gombja azonnal bezárja, *A telefon tallózója* gomb a rendszerét nyitja.
+- Pendrive (USB OTG): mappaként hozzáadva, vagy a telefon tallózójában is megjelenik, és a program az eredeti fájlba is vissza tud menteni.
 - Ha a programot tallózással nyitod meg, az Android csak azt az egy fájlt engedi elérni. Ha a program alprogramot hív, a program rákérdez egy **mappa-engedélyre** – válassz egyszer egy felsőbb mappát (pl. ahol a gépek könyvtárai vannak), és onnantól a főprogram saját mappájában keresi az alprogramokat (lásd [Alprogramok](#alprogramok)).
 
 ---

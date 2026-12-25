@@ -19,6 +19,7 @@ import { CompareView } from './ui/cmpview.js';
 import { dragWindow, closeTop } from './ui/windows.js';
 import { NumPad } from './ui/numpad.js';
 import { openGuide } from './ui/guide.js';
+import { useBrowser } from './ui/filebrowser.js';
 import { toolShape, toolNum, noseOf } from './cnc/lathetool.js';
 import { compLathe, compMill } from './cnc/comp.js';
 import { finishContour } from './cnc/finish.js';
@@ -39,12 +40,12 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // fájlhivatkozás azonosítója (ugyanaz a fájl, akárhonnan nyitották)
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
-const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.23.0';
+const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
+const VERSION = '0.23.1';
 
 class App {
   constructor() {
-    this.platform = createPlatform();
+    this.platform = createPlatform(); useBrowser(this);
     this.settings = defaultSettings();
     // fülek oldalanként; this.docs.L / this.docs.R mindig az aktív fül
     this.editors = {}; this.subEd = {}; this.subView = {};
@@ -762,7 +763,7 @@ class App {
   // ---------- Fájlok ----------
   async openProgram(side) {
     if (!this.activeSides().includes(side)) side = this.activeSides()[0];
-    const r = await this.platform.openProgram();
+    const r = await this.platform.openProgram(side);
     if (!r) return;
     this.loadDoc(side, r.name, r.text, r.ref);
   }
@@ -1120,7 +1121,7 @@ class App {
   }
   async saveProgramAs(side) {
     const d = this.docs[side]; if (!d.loaded) return;
-    const r = await this.platform.saveProgramAs(d.name || 'O0001', d.editor.getText());
+    const r = await this.platform.saveProgramAs(d.name || 'O0001', d.editor.getText(), side);
     if (!r) return;
     d.name = r.name; d.ref = r.ref; d.dirty = false; this.updateName(side);
     this.syncSubText(d, d.editor.getText());
