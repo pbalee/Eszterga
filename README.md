@@ -2,11 +2,13 @@
 
 CNC program szerkesztő és szerszámpálya-szimulátor **esztergákhoz** (egy vagy két revolver, M5xx szinkron), **5 tengelyes marógépekhez** (A/C asztal, Fanuc és Mazak EIA) és **esztergamaró központokhoz** (X Y Z, B fej, C orsó; vízszintes és függőleges kivitel, EIA/ISO). Fanuc jellegű G-kódok, makrók, alprogramok, Excel-szerű makró táblázat.
 
-> ⚠ **FIGYELMEZTETÉS – A szimuláció kizárólag tájékoztató jellegű.** Nem garantálja a CNC-program tényleges gépi végrehajtásának helyességét vagy biztonságosságát. Nem helyettesíti a gépgyártói dokumentációt, a vezérlő tényleges viselkedésének ellenőrzését, az ütközésvizsgálatot és a megfelelő biztonsági eljárásokat; anyagleválasztást és ütközést nem vizsgál, egyes funkciókat nem vagy csak egyszerűsítve szimulál (lásd [Korlátok](#korlátok)). A programot a gépen kizárólag megfelelő szakmai ellenőrzés után futtasd.
+> **Van újabb:** a program újragondolt felületű utódja a **[ChipLine](https://github.com/pbalee/chipline)**. Az Eszterga CNC Editor is használható marad, a számoló rész javításait ez is megkapja.
+
+> ⚠ **FIGYELMEZTETÉS – A szimuláció kizárólag tájékoztató jellegű.** Nem garantálja a CNC-program tényleges gépi végrehajtásának helyességét vagy biztonságosságát. Nem helyettesíti a gépgyártói dokumentációt, a vezérlő tényleges viselkedésének ellenőrzését, az ütközésvizsgálatot és a megfelelő biztonsági eljárásokat; anyagleválasztást csak esztergán, egyszerűsítve mutat, ütközést csak a gyorsjárat és a nyersdarab között vizsgál, egyes funkciókat nem vagy csak egyszerűsítve szimulál (lásd [Korlátok](#korlátok)). A programot a gépen kizárólag megfelelő szakmai ellenőrzés után futtasd.
 
 > Hogyan működik belül (értelmező, makrók, ciklusok, rajzolás)? → **[HOGYAN-MUKODIK.md](HOGYAN-MUKODIK.md)**
 
-Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, telepítés nélkül)**, **Arch Linux (pacman csomag / AppImage)**.
+Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.github.io/Eszterga/): **Android (APK)**, **Windows (hordozható, telepítés nélkül)**, **Arch Linux (pacman csomag / AppImage)**.
 
 ![ikon](docs/icon.png)
 
@@ -451,7 +453,7 @@ CNC-Editor/
 
 ## Korlátok
 
-Nem teljes CAM-szimulátor: az anyagleválasztás csak esztergán és egyszerűsítve látszik (a szerszám alakja nélkül), ütközést csak a gyorsjárat és a nyersdarab között vizsgál.
+Nem teljes CAM-szimulátor: az anyagleválasztás csak esztergán és egyszerűsítve látszik, ütközést csak a gyorsjárat és a nyersdarab között vizsgál.
 
 Még nem szimulált (a kódban figyelmeztetéssel jelölve):
 - marón a döntött sík / TCP (G68.2, G43.4), a G87 / G88 ciklus pontos útja (egyszerűsítve), a fúróciklus csak G17 síkban; Sinumerikből a SCALE / MIRROR, a CYCLE81–89-en kívüli ciklusok (POCKET, CYCLE71 …) és a tengely körüli ROT X/Y,
