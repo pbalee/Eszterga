@@ -17,6 +17,7 @@ import { SAMPLES } from './samples.gen.js';
 import { diffLines, inlineDiff } from './ui/diff.js';
 import { CompareView } from './ui/cmpview.js';
 import { dragWindow, closeTop } from './ui/windows.js';
+import { NumPad } from './ui/numpad.js';
 import { toolShape, toolNum, noseOf } from './cnc/lathetool.js';
 import { compLathe, compMill } from './cnc/comp.js';
 import { finishContour } from './cnc/finish.js';
@@ -378,6 +379,7 @@ class App {
     const horiz = dual ? rot === this.dualHorizRot() : (m.orient === 'h' && rot === 0);
     const vert = dual ? rot === 0 : (m.orient !== 'h' && rot === 0);
     if (!t) return horiz ? 'h' : vert ? 'v' : null;
+    if (vert && t[0] === -20 && t[1] === -28) return 'iso';
     if (!horiz) return null;
     if (t[0] === 0 && t[1] === 90) return 'top';
     if (t[0] === 45 && t[1] === 35) return 'iso';
@@ -393,10 +395,11 @@ class App {
     const m = this.machine(), dual = m.sides === 'dual';
     delete m.viewTilt; m.viewRot = 0;
     if (dual) m.orient = 'v';
-    if (k === 'v') { if (!dual) m.orient = 'v'; }
+    const up = k === 'iso' && (dual || m.turrets === 2 || m.orient === 'v');   // függőleges eszterga térben is állva
+    if (k === 'v' || up) { if (!dual) m.orient = 'v'; }
     else { if (dual) m.viewRot = this.dualHorizRot(); else m.orient = 'h'; }
     if (k === 'top') m.viewTilt = [0, 90];
-    if (k === 'iso') m.viewTilt = [45, 35];
+    if (k === 'iso') m.viewTilt = up ? [-20, -28] : [45, 35];
     this.views.forEach(v => { v.fitted = false; });
     this.afterMachineChange();
     this.views.forEach(v => v.fit());
@@ -600,6 +603,7 @@ class App {
     this.bindMacroPanel();
     this.cof = new ContourPanel(this);
     window.addEventListener('wheel', e => this.fontWheel(e), { passive: false, capture: true });
+    if (window.matchMedia('(pointer: coarse)').matches) this.numpad = new NumPad();   // számmezőkhöz saját billentyűzet a telefoné helyett
     window.cncBack = () => closeTop(this);   // Android Vissza gomb (MainActivity)
     $('#btnCof').onclick = () => (this.cof.open_ ? this.cof.close() : this.cof.open());
     $('#btnGrid').onclick = () => this.setGrid(!this.settings.view.grid);
