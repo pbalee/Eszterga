@@ -148,7 +148,7 @@ export class MillView {
       this.pointers.delete(e.pointerId); if (this.pointers.size < 2) this.pinch = null;
       if (!p.moved && this.pointers.size === 0 && p.btn === 0) {
         const now = performance.now();
-        if (this.app.mode === 'info' && now - this.lastTap < 300 && Math.hypot(p.x - this.lastTapX, p.y - this.lastTapY) < 20) { this.fit(); this.lastTap = 0; return; }
+        if (this.app.mode === 'info' && !this.app.cof.picking && now - this.lastTap < 300 && Math.hypot(p.x - this.lastTapX, p.y - this.lastTapY) < 20) { this.fit(); this.lastTap = 0; return; }
         this.lastTap = now; this.lastTapX = p.x; this.lastTapY = p.y;
         this.tap(p.x, p.y, p.type === 'touch' ? 22 : 12, e.shiftKey);
       }
@@ -210,6 +210,7 @@ export class MillView {
     }
     this.render();
   }
+  hitEntry(px, py, tol) { const h = this.nearest(px, py, tol); return h && { side: 'L', idx: h.i, pts: h.e.segs.map(s => this.pts(s).map(q => this.proj(q))) }; }
   hoverInfo(px, py, free) {
     const s = this.snap(px, py, 12, free), one = this.app.mode === 'measure' && this.measure.length === 1 ? this.measure[0] : null;
     const lines = [`X${s.w[0].toFixed(3)}  Y${s.w[1].toFixed(3)}  Z${s.w[2].toFixed(3)}`, s.label]; if (one) lines.push(`Távolság: ${Math.hypot(...s.w.map((q, i) => q - one.w[i])).toFixed(3)}`);
