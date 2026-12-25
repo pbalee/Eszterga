@@ -96,9 +96,12 @@ export class ContourPanel {
     const mv = !res || res.trace.some(e => e.prog === 0 && e.line === v && e.segs.length);
     return `<code>${esc(this.lineText(v)) || '(üres sor)'}</code>${this.st.byN ? ` <small>${v + 1}. sor</small>` : ''}${mv ? '' : ' <span class="cof-warn">Ebben a sorban nincs mozgás.</span>'}`;
   }
+  // esztergán az X eltolás átmérőben (Ø) vagy sugárban (R) is beírható; a program értékei átmérők, ezért a sugár duplán számít
+  get xRad() { return !this.mill && !!this.app.settings.view.cofXr; }
+  xNote() { const d = this.delta().X; return this.xRad && d ? `A programban átmérőben: X${d > 0 ? '+' : ''}${d}` : ''; }
   delta() {
     const d = {};
-    for (const a of this.axes) { const v = parseFloat(String(this.st.val[a] ?? '').replace(/[−–]/g, '-').replace(/\s+/g, '').replace(',', '.')); if (v) d[a] = v; }
+    for (const a of this.axes) { const v = parseFloat(String(this.st.val[a] ?? '').replace(/[−–]/g, '-').replace(/\s+/g, '').replace(',', '.')); if (v) d[a] = a === 'X' && this.xRad ? Math.round(v * 2e6) / 1e6 : v; }
     return d;
   }
   // a kontúr első eleme kezdőpontjának is mozdulnia kell: a tartomány az előző mozgó mondattól indul
@@ -189,6 +192,7 @@ export class ContourPanel {
     P.innerHTML = !out ? '' : (out.warnings.length ? `<div class="cof-warn">${out.warnings.map(w => '⚠ ' + esc(w)).join('<br>')}</div>` : '') +
       (ch.length ? `<div class="cof-list${out.copy ? ' add' : ''}">${ch.slice(0, 80).map(c => `<div><span class="ln">${c.line == null ? '+' : c.line + 1}</span><span class="o">${esc(c.old.trim())}</span><span class="n">${esc(c.new.trim())}</span></div>`).join('')}${ch.length > 80 ? `<div>… és még ${ch.length - 80} sor</div>` : ''}</div>` : '<p class="note">Add meg az eltolást – itt látod, melyik sor hogyan változik.</p>');
     $('#cofApply').disabled = !ch.length; $('#cofApply').textContent = this.st.copy ? 'Másolatok beillesztése' : 'Alkalmaz a programon';
+    const xn = $('#cofXn'); if (xn) { xn.textContent = this.xNote(); xn.hidden = !xn.textContent; }
     const sf = $('#cofBody [data-safe]'), co = sf && this.copyOpts(); if (co) sf.placeholder = String(co.auto);
   }
   render() {
@@ -199,9 +203,9 @@ export class ContourPanel {
     const shown = v => (v == null ? '' : st.byN ? this.nOf(v) ?? '' : v + 1);
     const lnRow = (k, name, pk) => `<div class="cof-row"><span class="cof-l">${name}</span><span class="cof-num"><button type="button" data-step="${k}" data-v="-1" aria-label="${name}: előző sor">−</button><input type="text" inputmode="numeric" data-line="${k}" value="${shown(st[k])}" placeholder="${st.byN ? 'N szám' : 'sor'}" aria-label="${name}: ${st.byN ? 'N szám' : 'sorszám'}"><button type="button" data-step="${k}" data-v="1" aria-label="${name}: következő sor">+</button></span>${pickBtn(pk, '◎ A rajzról')}</div><div class="cof-info" data-info="${k}">${this.lineInfo(k)}</div>`;
     const pickBtn = (k, lbl) => `<button type="button" data-pick="${k}" class="${st.picking === k ? 'on' : ''}">${st.picking === k ? '… érintsd meg a pályát' : lbl}</button>`;
-    const axRow = a => `<div class="cof-ax"><span class="cof-l">${a}${!this.mill && a === 'X' ? ' <small>(átmérő)</small>' : ''}</span>
+    const axRow = a => `<div class="cof-ax"><span class="cof-l">${a}${!this.mill && a === 'X' ? ` <small>(${this.xRad ? 'sugár' : 'átmérő'})</small>` : ''}</span>
       <input type="text" inputmode="decimal" data-val="${a}" value="${esc(st.val[a])}" placeholder="0" aria-label="Eltolás ${a} irányban, előjellel"> <small>mm</small>
-      <button type="button" data-sgn="${a}" aria-label="${a} előjelének váltása" title="Előjel váltása">±</button></div>`;
+      <button type="button" data-sgn="${a}" aria-label="${a} előjelének váltása" title="Előjel váltása">±</button>${!this.mill && a === 'X' ? `<button type="button" data-xr="" class="${this.xRad ? '' : 'on'}" aria-pressed="${!this.xRad}" aria-label="X átmérőben" title="Átmérőben adom meg">Ø</button><button type="button" data-xr="1" class="${this.xRad ? 'on' : ''}" aria-pressed="${this.xRad}" aria-label="X sugárban" title="Sugárban adom meg">R</button>` : ''}</div>${!this.mill && a === 'X' ? '<div class="cof-info" id="cofXn"></div>' : ''}`;
     B.innerHTML = `<p class="note">Írd be a kontúr első és utolsó sorát, vagy jelöld ki a rajzon. A rajzon narancs a kijelölés, szaggatott az új helyzet.</p>
       ${dual ? `<div class="cof-row"><span class="cof-l">Program</span><select id="cofSideSel"><option value="L"${st.side === 'L' ? ' selected' : ''}>Bal revolver</option><option value="R"${st.side === 'R' ? ' selected' : ''}>Jobb revolver</option></select></div>` : ''}
       <div class="cof-row"><span class="cof-l">Számozás</span><button type="button" data-byn="" class="${st.byN ? '' : 'on'}">Sorszám</button><button type="button" data-byn="1" class="${st.byN ? 'on' : ''}">N szám</button></div>
@@ -245,6 +249,7 @@ export class ContourPanel {
       if (st.picking) app.status('Érintsd meg a szimuláción a kontúr ' + (st.picking === 'from' ? 'első' : 'utolsó') + ' elemét.');
       this.render();
     });
+    B.querySelectorAll('[data-xr]').forEach(b => { hold(b); b.onclick = () => { app.settings.view.cofXr = !!b.dataset.xr; app.saveSettings(); if (B.contains(document.activeElement)) document.activeElement.blur(); this.render(); app.renderViews(); }; });
     B.querySelectorAll('[data-sgn]').forEach(b => {
       hold(b);
       b.onclick = () => { const a = b.dataset.sgn, i = B.querySelector(`[data-val="${a}"]`), t = i.value.trim(); i.value = st.val[a] = /^[-−–]/.test(t) ? t.slice(1) : '-' + t.replace(/^\+/, ''); this.preview(); app.renderViews(); };
