@@ -36,7 +36,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.15.1';
+const VERSION = '0.16.0';
 
 class App {
   constructor() {
@@ -667,7 +667,7 @@ class App {
     this.mode = m;
     document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
     this.allViews().forEach(v => v.clearOverlays());
-    this.status({ info: 'Info mód: érints meg egy pályaszakaszt a technológiához.', measure: 'Mérés: két pont kijelölése (végpontokra ugrik).', zero: 'Nullpont mérés: jelölj ki egy pontot – X/Z a G54 nullponttól.' }[m]);
+    this.status({ info: 'Info mód: érints meg egy pályaszakaszt a technológiához.', measure: 'Mérés: jelölj ki két pontot. A jelölt pontra ugrik, Shifttel nem; görgővel nagyíthatsz, Esc: vége.', zero: 'Nullpont mérés: jelölj ki egy pontot – X/Z a G54 nullponttól.' }[m]);
   }
   async afterMachineChange() {
     const t = this.time;
