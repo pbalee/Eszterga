@@ -16,6 +16,7 @@ import { progNumOf } from './platform/common.js';
 import { SAMPLES } from './samples.gen.js';
 import { diffLines, inlineDiff } from './ui/diff.js';
 import { CompareView } from './ui/cmpview.js';
+import { dragWindow, closeTop } from './ui/windows.js';
 import { toolShape, toolNum, noseOf } from './cnc/lathetool.js';
 import { compLathe, compMill } from './cnc/comp.js';
 import { evalExpr, exprToString, subExprs } from './cnc/expr.js';
@@ -36,7 +37,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path))) || null;
-const VERSION = '0.17.1';
+const VERSION = '0.18.0';
 
 class App {
   constructor() {
@@ -577,6 +578,7 @@ class App {
     $('#chkStop').onchange = e => { this.settings.sim.optStop = e.target.checked; this.saveSettings(); };
     this.bindMacroPanel();
     this.cof = new ContourPanel(this);
+    window.cncBack = () => closeTop(this);   // Android Vissza gomb (MainActivity)
     $('#btnCof').onclick = () => (this.cof.open_ ? this.cof.close() : this.cof.open());
     $('#btnGrid').onclick = () => this.setGrid(!this.settings.view.grid);
     $('#btnGrid').classList.toggle('on', !!this.settings.view.grid);
@@ -2521,6 +2523,7 @@ class App {
       dlg.remove();
     });
     dlg.showModal();
+    dragWindow(dlg, dlg.querySelector('.dlg-head'), title);
     return dlg;
   }
   alert(title, html) { return new Promise(r => this.dialog({ title, body: html, onClose: () => r() })); }

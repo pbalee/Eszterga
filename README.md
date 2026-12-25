@@ -12,7 +12,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.17.1** · Készítő: **pbalee**
+Jelenlegi verzió: **0.18.0** · Készítő: **pbalee**
 
 ---
 
@@ -346,6 +346,7 @@ A szimuláció jobb oldali gombjai:
 - **ℹ Info**: pályaszakasz érintése → technológia az adott pontban, a kódban a sor kijelölve.
 - **📏 Mérés**: két pont távolsága, ΔX Ø / ΔZ (marón ΔX ΔY ΔZ, esztergamarón az átmérőkkel is), szög. A végpontokra és a **munkadarab nullpontjára** ugrik.
 - **⌖ Nullponthoz**: egy pont koordinátája a G54 nullponthoz képest (marón sugár és szög, esztergamarón az átmérő is).
+- **Ablakok**: gépen minden ablak a fejlécénél fogva odébb húzható, a fejlécre dupla kattintás visszateszi a helyére. Telefonon a rendszer Vissza gombja előbb a nyitott menüt vagy ablakot zárja be.
 - **Mérés célkereszttel**: egérrel vékony szálkereszt jelenik meg a kéz helyett, és kattintás előtt látszik, melyik pontra ugrik (végpont, nullpont, ívközép vagy a pálya egy pontja), a koordinátájával és az első ponttól mért távolsággal. Shifttel nem ugrik pontra, görgővel nagyítható, Esc: vége. Ugyanez a célkereszt jelenik meg a kontúr eltolásánál is, ott a kijelölendő elem emelkedik ki a sorával együtt. Sima nézetben az egér alatti pályaszakasz halványan kiemelkedik.
 - **Esc** kilép a mérésből, vissza info módba.
 
