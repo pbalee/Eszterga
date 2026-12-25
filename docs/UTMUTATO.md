@@ -1,0 +1,150 @@
+# Eszterga CNC Editor útmutató
+
+Rövid bemutató arról, mit hogyan lehet megcsinálni a programban. A képeken kitalált programok és darabok vannak.
+
+> A szimuláció tájékoztató jellegű. Nem helyettesíti a gépen végzett ellenőrzést, a száraz futást és az ütközésvizsgálatot.
+
+## 1. Az első öt perc
+
+1. Fent válaszd ki az üzemmódot: **Eszterga**, **Marás** vagy **Eszt.-marás**. Mellette a **Gép** mezőben a gépet.
+2. Nyiss meg egy programot a **📂** gombbal, vagy húzd a fájlt az ablakba. Ha csak nézelődnél: **☰ → Példa betöltése**.
+3. Esztergán az első alkalommal a program megkérdezi a **referenciapontot** (hova megy a G28). Gépenként egyszer kell megadni.
+4. Nyomd meg a **▶** gombot (F5 vagy szóköz).
+
+![A program felülete](utmutato/felulet.webp)
+
+Balra a program, jobbra a rajz, alatta a lejátszás. A rajz jobb szélén vannak a gombok, lent a **Nézet** panel, ahol a rajz irányát és a segédrácsot állítod. Bármelyik gomb fölött megállva az egérrel kiírja, mire való.
+
+## 2. Mozgás a rajzon
+
+| Mit szeretnél? | Hogyan? |
+|---|---|
+| Odébb húzni | húzás |
+| Nagyítani | görgő, telefonon két ujj széthúzása |
+| Térben forgatni | jobb gombbal húzás |
+| Mindent látni | dupla kattintás, vagy a **⤢** gomb |
+| 90°-kal elforgatni | **⟲** és **⟳** |
+| Egy sorhoz ugrani | dupla kattintás a kódban |
+
+A pálya színei: a gyorsjárat piros szaggatott, az előtolás folytonos. A **vastag piros** vonal azt jelenti, hogy a gyorsjárat a még meglévő anyagba menne.
+
+**Mérés:** a **📏** gombbal két pont távolsága, a **⌖** gombbal egy pont nullponttól mért helye. Az **ℹ** gombbal térsz vissza. A célkereszt magától a végpontokra és ívközepekre ugrik.
+
+## 3. A program szerkesztése
+
+- **💾** vagy Ctrl+S: mentés az eredeti fájlba. **↶ ↷**: visszavonás és újra.
+- **N#**: a mondatszámok újraszámozása vagy törlése. A GOTO és a P/Q hivatkozásokat is átírja.
+- **fx** vagy F9: kiszámolja a kurzor sorának képleteit.
+- **⇄**: összehasonlítás egy másik nyitott programmal.
+- **☰ → Program fényképről**: a programot képernyőről vagy papírról olvassa be. A sárga sorokat mindig nézd át.
+- **☰ → A+ / A−**: nagyobb vagy kisebb betű.
+
+## 4. Szerszámok
+
+**Esztergán** *☰ → Szerszámtábla*: szerszámonként a lapka alakja, élhossza, csúcssugara és állása. A rajz mutatja, hol van a programozott pont.
+
+![Szerszámtábla esztergán](utmutato/szerszamtabla.webp)
+
+**Marón** a **#** gomb, majd a *Szerszámtábla* fül: hossz, átmérő és a csúcs alakja.
+
+Ezekből számol a G41/G42 pálya, esztergán az anyagleválasztás és a *☰ → Kész kontúr a lapka szerint* is.
+
+## 5. Nyersdarab
+
+*⚙ Beállítások → Gép → Nyersdarab*. Nem kötelező.
+
+- **Esztergán** pipáld be a *Nyersdarab használata* jelölőt, és add meg az átmérőt, a hosszt, a furatot és a homlok Z helyét. Lejátszás közben látszik, hogyan fogy az anyag, és a program szól, ha gyorsjárat menne bele.
+- **Marón** tégla vagy henger adható meg, furattal is. Itt a darab csak körvonalként látszik, az anyag nem fogy.
+
+A nyersdarabot a program elejére is beírhatod megjegyzésben: `(NYERS D60 X 105)`.
+
+Alakos előgyártmányt, térbeli metszetet és marós anyagleválasztást a program utódja, a [ChipLine](https://github.com/pbalee/chipline) tud.
+
+## 6. Két revolver
+
+![Két revolver, két oldalon](utmutato/ket-revolver.webp)
+
+- A két program egyszerre fut, és a szinkronkódoknál bevárják egymást.
+- A **◫** gomb lépked a három rajz között: külön rajzon, egy rajzon két oldalon, **egy oldalra tükrözve**.
+- *☰ → Megállás-próba* megmutatja, mi történik, ha az egyik oldal lapkacsere miatt kiáll.
+- Ha a gépen csak az egyik revolver dolgozik: *☰ → Két revolverből csak a bal* vagy *csak a jobb*.
+
+![Egy oldalra tükrözve](utmutato/tukrozve.webp)
+
+Tükrözve a bal és a jobb pálya külön színű. A képen a vastag piros vonal egy hibát mutat: a gyorsjárat itt az anyagon megy át.
+
+## 7. Kontúr eltolása, nagyolás simítóból
+
+A rajz melletti **⇲** gomb, vagy *☰ → Kontúr eltolás*.
+
+1. Add meg a kontúr **elejét** és **végét** sorszámmal vagy N számmal, vagy jelöld ki a rajzon.
+2. Írd be az eltolást, például X **2** mm. Átmérőben (Ø) vagy sugárban (R) is megadhatod.
+3. A lista soronként mutatja, mi változik. A rajzon narancs a kijelölés, szaggatott az új hely.
+4. **Alkalmaz a programon**. Ctrl+Z visszavonja.
+
+![Kontúr eltolása](utmutato/kontur.webp)
+
+Ha a **Másolás** jelölőt is bepipálod, az eredeti kontúr megmarad. Az **Elé (nagyolás)** gombbal a simító kontúrból így nagyoló fogásokat készíthetsz.
+
+## 8. Makrók
+
+A **#** gomb nyitja a makrótáblázatot.
+
+- A **Kezdőérték** oszlopba írod be, amit a gépen is be kell állítani. A szimuláció azonnal ezzel számol.
+- Az **Aktuális** oszlop a lejátszás pillanatnyi helyén érvényes érték.
+- **Piros sor:** a program olyan változót olvas, aminek nincs értéke.
+- **Következő darab:** a számlálók léptetése, így kipróbálhatod, mi történik például a 20. darabnál.
+
+![Makrótáblázat](utmutato/makro.webp)
+
+## 9. Alprogramok
+
+Az **O+** gomb felsorolja, milyen alprogramokat hív a program, és melyik hiányzik. Betöltheted őket egyenként, vagy megadhatsz egy mappát, ahol keresse. Lejátszás közben a kód alatt megjelenik a futó alprogram szövege.
+
+## 10. Marás és esztergamarás
+
+1. Válaszd a **Marás** vagy **Eszt.-marás** üzemmódot, és nyisd meg a programot.
+2. Töltsd ki a szerszámtáblát, hogy a szerszám valódi méretben látsszon.
+3. A Nézet panelen választasz irányt. A **↻** gombbal a húzás forgat.
+4. Az idő melletti listában állítod, hogy a koordináták a munkadarabhoz, a programhoz (G54…) vagy a géphez tartozzanak.
+
+![Marás térbeli nézetben](utmutato/maras.webp)
+
+## 11. Telefonon
+
+![Telefonon: felület, menü, számbillentyűzet](utmutato/telefon.webp)
+
+- Fent a rajz, alatta a kód. Két revolvernél a **BAL / JOBB** gombbal váltasz.
+- A **Kód** és a **Szim** gombbal bármelyiket elrejtheted.
+- Számmezőknél a saját **számbillentyűzet** jön fel. A nyilak a következő mezőre visznek, a *Telefoné* gomb előhozza a telefon billentyűzetét.
+- Első használatkor válassz mappát: *⚙ → Adatmappa*. Itt lesznek a programjaid és a beállításaid.
+
+## 12. Beállítások átvitele másik gépre
+
+Minden a **CNC-Editor** mappában van. A `settings.json` fájlban vannak a gépek, a szerszámtáblák, a makrók és a színek.
+
+1. A másik gépen zárd be a programot, és másold át az egész mappát.
+2. Indítsd el, és a *⚙ → Adatmappa* alatt azt a mappát válaszd, **amelyikben a CNC-Editor van**.
+
+## 13. Ha valami nem jó
+
+| Mit látsz? | Mit tegyél? |
+|---|---|
+| A pálya rossz helyre megy, vagy hiányzik | Kattints lent a **figyelmeztetésekre**: ott van, mit nem értett vagy mi hiányzik. |
+| Hiányzó alprogram | **O+** gomb: töltsd be, vagy add meg a mappáját. |
+| Rossz üzemmódban nyílt meg | *☰ → Program átvitele másik üzemmódba, oldalra*. |
+| Valami nem frissült | **⟳** gomb a kód fölött. |
+| Nem fogy az anyag | Esztergán kapcsold be a nyersdarabot, és add meg a méretét. |
+
+## Fontosabb billentyűk
+
+| Billentyű | Mit csinál |
+|---|---|
+| F5 vagy szóköz | lejátszás, megállítás (szóköz: ha nem a kódba írsz) |
+| Shift+F5 | vissza a program elejére |
+| F10, Shift+F10 | következő, előző mondat |
+| F9 | a sor kiértékelése |
+| Ctrl+S, Ctrl+O, Ctrl+N | mentés, megnyitás, új program |
+| Ctrl+Z, Ctrl+Y | visszavonás, újra |
+| Ctrl+F | keresés a kódban |
+| Ctrl + / Ctrl − | betűméret a kódban |
