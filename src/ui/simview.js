@@ -647,7 +647,7 @@ export class SimView {
     if (view.showLabels) this.drawBox(this.techLines(side, st.e, st.pos, st), x, y, side, C, false);
   }
   // a rögzített dobozok alaphelye és a szabad terület
-  boxArea() { return { top: 22, padBelow: 1e9, right: k => k === 'R' && this.sides.length === 2, y: (k, h) => (k === 'R' && this.sides.length === 2 ? 30 : this.h - h - 44) }; }
+  boxArea() { return { top: 22, padBelow: 1e9, right: k => k === 'R' && this.sides.length === 2, y: (k, h) => (k === 'R' ? 30 : this.h - h - 44) }; }
   drawBox(lines, x, y, side, C, alt, near) {
     if (!near && this.info.fixed) return this.info.add(lines, side, alt);
     const ctx = this.ctx;
