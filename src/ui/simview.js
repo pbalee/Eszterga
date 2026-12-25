@@ -72,8 +72,14 @@ export class SimView {
   W3(wx, wy, wq) { const [a, b, e, c, d, f] = this.M3; return [this.ox + this.k * (a * wx + b * wy + e * wq), this.oy + this.k * (c * wx + d * wy + f * wq)]; }
   get plain() { const m = this.app.machine(); return !this.horiz && !((m && m.viewRot) % 360) && !this.tiltAng; }
   // világ (sugár r, z) -> képernyő
-  P(side, r, z) { return this.W2S(SIDE_SIGN[side] * r, z); }
-  sx(side, r) { return this.ox + SIDE_SIGN[side] * r * this.k; }   // csak az alap függőleges nézethez
+  P(side, r, z) { return this.W2S(this.sg(side) * r, z); }
+  // két revolver egy oldalra tükrözve: mindkét pálya ugyanazon a félen, oldalanként külön színnel
+  get fold() { return this.sides.length === 2 && this.app.settings.view.layout === 'fold'; }
+  get oneSided() { return this.sides.length === 1 || this.fold; }
+  sg(side) { return this.fold ? 1 : SIDE_SIGN[side]; }
+  foldCol(side, C) { return side === 'L' ? C.feed : C.arc !== C.feed ? C.arc : C.sync; }
+  sideAt(wx) { return this.sides.length === 1 ? this.sides[0] : this.fold ? 'R' : wx < 0 ? 'L' : 'R'; }
+  sx(side, r) { return this.ox + this.sg(side) * r * this.k; }   // csak az alap függőleges nézethez
   sy(z) { return this.oy - z * this.k; }
   // előjeles világ-koordináta (wx = oldal·r, wy = z) <-> képernyő
   W2S(wx, wy) { const [a, b, c, d] = this.M; return [this.ox + this.k * (a * wx + b * wy), this.oy + this.k * (c * wx + d * wy)]; }
@@ -88,7 +94,7 @@ export class SimView {
     const tl = this.app.timeline; let b = null;
     for (const s of this.sides) {
       const ch = tl && tl.ch[s]; if (!ch || !ch.res.bounds) continue;
-      const rb = ch.res.bounds; const sg = SIDE_SIGN[s];
+      const rb = ch.res.bounds; const sg = this.sg(s);
       const x1 = sg * rb.rMin, x2 = sg * rb.rMax;
       const nb = { x0: Math.min(x1, x2), x1: Math.max(x1, x2), z0: rb.zMin, z1: rb.zMax };
       b = b ? { x0: Math.min(b.x0, nb.x0), x1: Math.max(b.x1, nb.x1), z0: Math.min(b.z0, nb.z0), z1: Math.max(b.z1, nb.z1) } : nb;
@@ -218,7 +224,7 @@ export class SimView {
       if (this.pointers.size) return;
       const r = cv.getBoundingClientRect();
       const { wx, wy } = this.toWorld(e.clientX - r.left, e.clientY - r.top);
-      this.app.setCursorCoords(this.sides.length === 1 ? this.sides[0] : (wx < 0 ? 'L' : 'R'), wx, wy);
+      this.app.setCursorCoords(this.fold ? '' : this.sideAt(wx), wx, wy);
     });
   }
   pinchInfo() {
@@ -262,7 +268,7 @@ export class SimView {
   }
   snap(px, py, tol, free) {
     // Shift: nem ugrik pontra
-    if (free) { const { wx } = this.toWorld(px, py); return { x: px, y: py, side: this.sides.length === 1 ? this.sides[0] : (wx < 0 ? 'L' : 'R'), label: 'szabad' }; }
+    if (free) { const { wx } = this.toWorld(px, py); return { x: px, y: py, side: this.sideAt(wx), label: 'szabad' }; }
     // végpontok, nullpont
     let best = null;
     const cand = (x, y, side, label) => {
@@ -284,11 +290,11 @@ export class SimView {
     const on = this.nearestOnSegs(px, py, tol * 0.7);
     if (on) return { x: on.qx, y: on.qy, side: on.side, label: 'pályán' };
     const { wx } = this.toWorld(px, py);
-    return { x: px, y: py, side: this.sides.length === 1 ? this.sides[0] : (wx < 0 ? 'L' : 'R'), label: 'szabad' };
+    return { x: px, y: py, side: this.sideAt(wx), label: 'szabad' };
   }
   ptInfo(sn) {
     const { wx, wy } = this.toWorld(sn.x, sn.y);
-    const r = wx * SIDE_SIGN[sn.side];
+    const r = wx * this.sg(sn.side);
     return { side: sn.side, r, z: wy, wx, wy, label: sn.label };
   }
 
@@ -309,7 +315,7 @@ export class SimView {
       const hit = this.nearestOnSegs(px, py, tol);
       if (hit) {
         const { wx, wy } = this.toWorld(hit.qx, hit.qy);
-        this.pick = { side: hit.side, idx: hit.idx, pt: { r: wx * SIDE_SIGN[hit.side], z: wy } };
+        this.pick = { side: hit.side, idx: hit.idx, pt: { r: wx * this.sg(hit.side), z: wy } };
         this.app.onPathPick(hit.side, hit.idx, this.pick.pt);
       } else {
         this.pick = null; this.app.onPathPick(null);
@@ -447,12 +453,14 @@ export class SimView {
     // oldal felirat
     ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = C.simText; ctx.globalAlpha = 0.75;
     if (this.app.isSingle && this.app.isSingle()) { /* sima esztergán nincs oldalfelirat */ }
+    else if (this.fold) { ctx.globalAlpha = 1; ctx.fillStyle = this.foldCol('L', C); ctx.fillText('BAL revolver', 8, 16); const w = ctx.measureText('BAL revolver').width; ctx.fillStyle = this.foldCol('R', C); ctx.fillText('JOBB revolver', 24 + w, 16); }
     else if (this.sides.length === 2) { ctx.fillText('◀ BAL revolver', 8, 16); const t = 'JOBB revolver ▶'; ctx.fillText(t, this.w - ctx.measureText(t).width - 8, 16); }
     else if (!this.app.isSingle()) { const t = SIDE_NAME[this.sides[0]] + ' revolver'; ctx.fillText(t, this.sides[0] === 'L' ? 8 : this.w - ctx.measureText(t).width - 8, 16); }
     ctx.globalAlpha = 1;
   }
 
-  styleFor(type, C) {
+  styleFor(type, C, side) {
+    if (this.fold && (type === 'feed' || type === 'arc')) return { c: this.foldCol(side, C), w: 1.6, dash: [] };
     switch (type) {
       case 'rapid': return { c: C.rapid, w: 1, dash: [6, 4] };
       case 'feed': return { c: C.feed, w: 1.4, dash: [] };
@@ -466,7 +474,7 @@ export class SimView {
       const n = Math.max(4, Math.ceil(Math.abs(sg.sweep * (u1 - u0)) * sg.rad * this.k / 4));
       for (let i = 0; i <= n; i++) { const q = segPoint(sg, u0 + (u1 - u0) * i / n), [x, y] = this.P(side, q.r, q.z); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
     } else if (sg.type === 'arc') {
-      const sgn = SIDE_SIGN[side];
+      const sgn = this.sg(side);
       const cx = this.sx(side, sg.c.r), cy = this.sy(sg.c.z), R = Math.abs(sg.rad * this.k);
       const th = a => sgn > 0 ? -a : Math.PI + a;
       const a0 = sg.a0 + sg.sweep * u0, a1 = sg.a0 + sg.sweep * u1;
@@ -488,7 +496,7 @@ export class SimView {
     if (view.showFuture) {
       ctx.save(); ctx.globalAlpha = 0.45;
       for (const ty of types) {
-        const sty = this.styleFor(ty, C);
+        const sty = this.styleFor(ty, C, side);
         ctx.beginPath(); ctx.strokeStyle = C.future; ctx.lineWidth = 1; ctx.setLineDash(sty.dash);
         for (let i = Math.max(cur, 0); i < tr.length; i++) {
           const e = tr[i];
@@ -507,7 +515,7 @@ export class SimView {
     }
     // megtett pálya
     for (const ty of types) {
-      const sty = this.styleFor(ty, C);
+      const sty = this.styleFor(ty, C, side);
       ctx.beginPath(); ctx.strokeStyle = sty.c; ctx.lineWidth = sty.w; ctx.setLineDash(sty.dash);
       for (let i = 0; i <= cur && i < tr.length; i++) {
         const e = tr[i];
@@ -686,7 +694,7 @@ export class SimView {
     const col = C.simText || '#fff';
     const [ma, mb, mc, md] = this.M, aligned = (Math.abs(mb) < 1e-9 && Math.abs(mc) < 1e-9) || (Math.abs(ma) < 1e-9 && Math.abs(md) < 1e-9);
     if (this.tiltAng) this.drawRevolved(st, sim, C);
-    for (const s of this.sides) {
+    for (const s of this.fold ? ['R'] : this.sides) {   // egymásra tükrözve elég egyszer
       if (sim) {
         ctx.fillStyle = col; ctx.globalAlpha = 0.2;
         const { nr, nz, hr, hz, T: RT } = sim;
