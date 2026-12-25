@@ -629,3 +629,10 @@ dialog[open] { display: flex; flex-direction: column; } dialog[open] > form { mi
 
 .np-row { display: flex; flex-wrap: wrap; gap: 4px 18px; } .np-row label { display: inline-flex; align-items: center; gap: 6px; } .np-side.hidden { display: none; }
 body[data-mtype="mill"]:not(.is-mt) .turn-only { display: none !important; }
+
+/* számbillentyűzet: alul, a mező ablaka fölé húzódik */
+#numpad { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; padding: 6px 6px calc(6px + max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px))); background: var(--c-uiPanel); box-shadow: 0 -6px 24px rgba(0,0,0,.4); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#numpad.hidden { display: none; } #numpad button { height: 44px; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 8px; background: var(--c-uiRaise, var(--c-uiBg)); color: var(--c-uiText); font-size: 16px; font-weight: 500; display: grid; place-items: center; } #numpad button.num { font-size: 21px; } #numpad button.pri { background: var(--c-uiAccent); color: var(--on-accent, #fff); } #numpad svg { width: 22px; height: 22px; } #numpad button:active { filter: brightness(1.25); }
+#numpad.wide { grid-template-columns: repeat(9, 1fr); } #numpad.wide button { height: 36px; } #numpad button[data-k=os] { font-size: 13px; }
+.np-open dialog[open]:not(.palette) { inset: calc(var(--sat, 0px) + 6px) 0 calc(var(--np) + 6px) !important; margin: auto !important; height: auto; max-height: none !important; }
+.np-open :is(.eval-panel, .side-panel):not(.hidden) { top: auto !important; bottom: calc(var(--np) + 6px) !important; max-height: calc(100dvh - var(--np) - var(--sat, 0px) - 12px) !important; }
