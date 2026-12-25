@@ -628,3 +628,4 @@ dialog[open] { display: flex; flex-direction: column; } dialog[open] > form { mi
 .cvwrap canvas.onbox { cursor: move; }
 
 .np-row { display: flex; flex-wrap: wrap; gap: 4px 18px; } .np-row label { display: inline-flex; align-items: center; gap: 6px; } .np-side.hidden { display: none; }
+body[data-mtype="mill"]:not(.is-mt) .turn-only { display: none !important; }
