@@ -448,7 +448,7 @@ export class SimView {
     ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = C.simText; ctx.globalAlpha = 0.75;
     if (this.app.isSingle && this.app.isSingle()) { /* sima esztergán nincs oldalfelirat */ }
     else if (this.sides.length === 2) { ctx.fillText('◀ BAL revolver', 8, 16); const t = 'JOBB revolver ▶'; ctx.fillText(t, this.w - ctx.measureText(t).width - 8, 16); }
-    else { const t = SIDE_NAME[this.sides[0]] + ' revolver'; ctx.fillText(t, this.sides[0] === 'L' ? 8 : this.w - ctx.measureText(t).width - 8, 16); }
+    else if (!this.app.isSingle()) { const t = SIDE_NAME[this.sides[0]] + ' revolver'; ctx.fillText(t, this.sides[0] === 'L' ? 8 : this.w - ctx.measureText(t).width - 8, 16); }
     ctx.globalAlpha = 1;
   }
 
@@ -619,7 +619,7 @@ export class SimView {
       if (st && st.waiting) lines.push(`⏳ M${e.sync}`);
       return lines;
     }
-    lines.push(`${SIDE_NAME[side]}  ${sub}sor ${e.line + 1}${e.n != null ? '  N' + e.n : ''}  ${mot === 'G0' ? 'G0 gyorsjárat' : mot}`);
+    lines.push(`${this.app.isSingle() ? 'Program' : SIDE_NAME[side]}  ${sub}sor ${e.line + 1}${e.n != null ? '  N' + e.n : ''}  ${mot === 'G0' ? 'G0 gyorsjárat' : mot}`);
     if (e.tool) lines.push(`${e.tool}${e.toolName ? '  ' + e.toolName.slice(0, 30) : ''}`);
     lines.push(`X Ø${f3(2 * pos.r)}  Z${f3(pos.z)}`);
     if (t) {
