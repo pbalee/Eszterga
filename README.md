@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.31.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.32.0** · Készítő: **pbalee**
 
 ---
 
@@ -216,6 +216,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - **G41/G42 sugárkorrekció**: a programozott kontúr mellett látszik a szerszám tényleges, sugárral eltolt útja, marón és esztergán is, és a szerszám ezen halad. A sugár a szerszámtáblából jön (marón a programban lévő D szám szerinti sor átmérőjének fele vagy a D sugár, D nélkül a szerszám saját sora, esztergán a lapka csúcssugara). Szól, ha a szerszám nem fér el egy belső sarokban vagy ívben.
 - **Kontúr másolása**: az eltolás ablakában a *Másolás* jelölővel az eredeti is megmarad, és egy vagy több eltolt példány kerül elé vagy utána, köztük kiállással.
 - **Beírható sorszám a kontúr eltolásánál**: a kontúr eleje és vége sorszámmal vagy N számmal is megadható, − / + gombbal léptethető. Esztergán az X eltolás átmérőben (Ø) vagy sugárban (R) is megadható.
+- **Pálya szerkesztése a rajzon** (Ctrl+E): vonalak és sarkok kijelölése kattintással vagy AutoCAD-szerű kerettel, húzás, eltolás számmal több tengelyen egyszerre, forgatás, méretezés, törlés, lekerekítés, letörés. A kód követi a rajzot, és csak akkor íródik át, ha az ellenőrzés szerint pontosan a kívánt pálya jön ki.
 - **Kontúr eltolás (ráhagyás)**: Szerkesztés → *Kontúr eltolás* vagy a szimuláció ⇲ gombja. Jelöld ki a kontúr első és utolsó elemét a szimuláción (◎ gomb, majd érintsd meg a pályát) vagy a sorokat a szerkesztőben, válaszd az irányt (X− / X+, Z− / Z+, marón Y− / Y+ is) és írd be az értéket (esztergán X átmérőben). Az ablak soronként mutatja a változást, a szimuláción narancs a kijelölés, szaggatott az eltolt helyzet; *Alkalmaz* után Ctrl+Z visszavonja. A kijelölt elemek egészükben eltolódnak (az ívek érvényesek maradnak), az előttük lévő bemenő és az utánuk jövő kimenő mozgás igazodik; ha egy mondat nem írta az adott tengelyt, a program beírja (ismert abszolút értékkel, különben esztergán U / W-vel). Képletes értékeknél X[…+0.5] alakot ír. Figyelmeztet, ha a kijelölés ívvel kezdődik vagy ugrást, alprogram-hívást tartalmaz. G71 / G72 ciklusnál a kontúrsorokat (P…Q) a szerkesztőben jelöld ki.
 - **Két nézet**: egyrevolveres gépen alapból **vízszintes**, mint egy esztergarajzon (Z+ jobbra, X+ felfelé); két revolvernél **függőleges**: bal revolver a bal oldalon (X+ balra, tükrözve), jobb a jobb oldalon, Z+ felfelé. A G54 nullpont jelölve. Gépenként átállítható (⚙ → Gép → Nézet). A revolverek a Nézet menüben (és a ⚙ → Gép fülön): **Egy revolver (sima eszterga)**, **Két revolver**, **Két revolverből csak a bal / csak a jobb** – a kép iránya közben megmarad. Sima esztergán nincs bal / jobb: a szerkesztő fejléce *PROGRAM*, a szimuláción nincs oldalfelirat, az állapotsor „Program sor …”-t ír. A **nézetválasztó** minden üzemmódban a szimuláció jobb alsó sarkában van, a felirata mutatja az aktuális nézetet; rákattintva kinyílik / becsukódik (telefonon alapból becsukva). Esztergán a nevezetes nézetek: *Sima eszterga* (Z jobbra, X fel), *Függőleges eszterga* (Z fel, X oldalra), *Felülnézet* (mint marásnál), *Izometrikus (3D)*, valamint ⟲ −90° / ⟳ +90°. Bármilyen szabad forgatás után egy kattintással visszaáll a nevezetes nézet. Marón a nevezetes nézetek rácsa (felül, elöl, oldalt, hátul, alul, ferde nézetek, esztergarajz), esztergamarón ugyanez és a kivitel (vízszintes / függőleges). A választást gépenként megjegyzi, üzemmódváltás után is.
 - **Nyersdarab – nem kötelező** (alapból kikapcsolva, alakos előgyártmánynál nem kell): ⚙ → Gép → *Nyersdarab használata*, Ø × hossz, furat Ø, homlok Z. Bekapcsolva a nézetben **látszik a még meglévő anyag**: lejátszás közben fogy, ahogy a szerszám leválasztja – így ránézésre kiderül, ha valahol anyag maradt. Ha egy **gyorsjárat (G0) a még le nem esztergált anyagba** menne, a sort pirossal jelöli, a mozgást vastag piros vonallal rajzolja, és a ⚠ listába teszi. Ha a szerszám lapkája meg van adva a Szerszámtáblában, a leválasztás annak az alakját követi. Ha nincs, a program becsül: minden forgácsoló mozgásnál megnézi, a pálya melyik oldalán van kevesebb anyag (onnan jön a szerszám), és arrafelé egy 10 mm-es sávot választ le; két revolvernél időrendben mindkettőét. A gyorsjárat csak akkor hiba, ha legalább 1 mm-re az anyagban halad – a felület menti mozgás nem.
@@ -460,6 +461,7 @@ A gépenkénti mappák csak akkor jönnek létre, amikor először mentesz belé
 | Ctrl+O | megnyitás (📂) |
 | Ctrl+Tab / Ctrl+Shift+Tab | következő / előző fül (azon az oldalon, ahol a kurzor van) |
 | Ctrl+W | a szerkesztőben lévő program bezárása |
+| Ctrl+E | a pálya szerkesztése a rajzon |
 | Ctrl+Q | minden nyitott program bezárása (nem mentettnél egyszer kérdez) |
 | Ctrl+F | keresés a kódban |
 | Esc | mérés vége, kijelölés törlése, listák bezárása |
@@ -535,6 +537,7 @@ src/ui/diff.js        összehasonlítás
 src/ui/project.js     projektfájl (.cncproj)
 src/ui/tooling.js     szerszámozás programonként
 src/ui/toollist.js    szerszámlista, ciklusidő, beállítólap
+src/cnc/pathedit.js   a pálya szerkesztése a rajzon (felülete: src/ui/pathedit.js)
 src/ui/sketch.js      a beállítólap méretezett skicce
 src/cnc/surface.js    a megmaradt darab pontos körvonala (blank.js: sarkok, lekerekítések)
 src/ui/ocr.js         program fényképről (PaddleOCR + Tesseract, a készüléken)
