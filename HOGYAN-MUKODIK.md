@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.32.1**-s verzióra.
+Érvényes a **0.32.2**-s verzióra.
 
 ---
 
@@ -215,6 +215,10 @@ A `test/run.mjs` önellenőrzés minden fordítás előtt lefut, és ismert ered
 ## Korlátok
 
 A szimuláció a **dokumentált** Fanuc / Mazak EIA szabályokat és a valós programokon szerzett tapasztalatot követi, nem a gyári vezérlőszoftvert. Gépi paraméterektől függő apróságokban (pl. egyes ciklusok pontos útja, alapértelmezett módok) eltérhet a valódi géptől. Az anyagleválasztás a szerszámtáblában megadott alakkal számol, enélkül becsül, ütközést csak a gyorsjárat és a nyersdarab között vizsgál. A nem szimulált funkciók listája a [README Korlátok](README.md#korlátok) részében.
+
+## A rajzvászon telefonon
+
+`src/ui/ctx2d.js`. Érintőképernyős eszközön a vászon `willReadFrequently` jelzéssel készül, így a processzor rajzol rá. Egyes telefonok megjelenítője a gyorsított vásznon a friss kép helyett régit vagy fehéret mutatott. Az `onScreen` a vonalak képernyőre eső részét adja: nagyításnál a kilógó szaggatott vonalak több ezer vonalkára esnének szét.
 
 ## Pálya szerkesztése a rajzon
 
