@@ -8,6 +8,93 @@
 </head>
 <body data-sides="dual">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></symbol><symbol id="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-jump" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-cmp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3L3 7l4 4M3 7h14M17 13l4 4-4 4M21 17H7"/></symbol><symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol><symbol id="i-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></symbol></svg>
+<nav id="menu" class="menu hidden" aria-label="Menü">
+  <section>
+    <button type="button" class="mh" aria-haspopup="true" aria-expanded="false">Fájl</button>
+    <div class="mi">
+      <button type="button" data-act="newL">📄 Új bal program…</button>
+      <button type="button" data-act="newR">📄 Új jobb program…</button>
+      <button type="button" data-act="openL">📂 Bal program megnyitása…</button>
+      <button type="button" data-act="openR">📂 Jobb program megnyitása…</button>
+      <button type="button" data-act="lib">🗂 CNC-Editor könyvtár…</button>
+      <button type="button" data-act="ocr">📷 Program fényképről…</button>
+      <button type="button" data-act="sample">Példa betöltése</button>
+      <hr>
+      <button type="button" data-act="saveL">💾 Bal mentése (felülírás)</button>
+      <button type="button" data-act="saveR">💾 Jobb mentése (felülírás)</button>
+      <button type="button" data-act="saveAsL">Bal mentése másként…</button>
+      <button type="button" data-act="saveAsR">Jobb mentése másként…</button>
+      <button type="button" data-act="toLibL">Bal mentése a könyvtárba</button>
+      <button type="button" data-act="toLibR">Jobb mentése a könyvtárba</button>
+      <hr>
+      <button type="button" data-act="closeL">✕ Bal program bezárása</button>
+      <button type="button" data-act="closeR">✕ Jobb program bezárása</button>
+      <button type="button" data-act="quit" class="only-quit">⏻ Kilépés</button>
+    </div>
+  </section>
+  <section>
+    <button type="button" class="mh" aria-haspopup="true" aria-expanded="false">Szerkesztés</button>
+    <div class="mi">
+      <button type="button" data-act="undo">↶ Visszavonás</button>
+      <button type="button" data-act="redo">↷ Újra</button>
+      <hr>
+      <button type="button" data-act="cof">⇲ Kontúr eltolás (ráhagyás)…</button>
+      <button type="button" data-act="renum">N# Mondatszámok újraszámozása / törlése…</button>
+      <button type="button" data-act="cmpL">⇄ Bal program összehasonlítása…</button>
+      <button type="button" data-act="cmpR">⇄ Jobb program összehasonlítása…</button>
+      <hr>
+      <button type="button" data-act="fontUp">A+ Nagyobb betű a szerkesztőben</button>
+      <button type="button" data-act="fontDown">A− Kisebb betű a szerkesztőben</button>
+    </div>
+  </section>
+  <section>
+    <button type="button" class="mh" aria-haspopup="true" aria-expanded="false">Program</button>
+    <div class="mi">
+      <button type="button" data-act="macroL"># Makró táblázat…</button>
+      <button type="button" data-act="subL">O+ Alprogramok (bal)…</button>
+      <button type="button" data-act="subR">O+ Alprogramok (jobb)…</button>
+      <button type="button" class="turn-only" data-act="ltools">🔧 Szerszámtábla (a rajzolt szerszám alakja)…</button>
+      <button type="button" data-act="tools">⏱ Szerszámlista, ciklusidő, beállítólap…</button>
+      <hr>
+      <button type="button" class="lathe-only" data-act="stops">⛔ Megállás-próba (lapkaszámlálók)…</button>
+      <button type="button" data-act="moveMode">⇆ Program átvitele másik üzemmódba, oldalra…</button>
+      <button type="button" data-act="ref">⌖ Referenciapontok…</button>
+    </div>
+  </section>
+  <section>
+    <button type="button" class="mh" aria-haspopup="true" aria-expanded="false">Nézet</button>
+    <div class="mi">
+      <span class="menu-cap lathe-only">Revolverek</span>
+      <button type="button" class="lathe-only" data-act="layoutS">◻ Egy revolver (sima eszterga)</button>
+      <button type="button" class="lathe-only" data-act="layoutD">◫ Két revolver</button>
+      <button type="button" class="lathe-only" data-act="layoutL">◧ Két revolverből csak a bal</button>
+      <button type="button" class="lathe-only" data-act="layoutR">◨ Két revolverből csak a jobb</button>
+      <hr class="lathe-only">
+      <button type="button" data-act="finish" class="lathe-only">◠ Kész kontúr a lapka szerint</button>
+      <button type="button" data-act="comp">⊙ Korrekciós pálya (G41/G42) mutatása / elrejtése</button>
+      <button type="button" data-act="grid">▦ Segédrács</button>
+      <button type="button" data-act="fit">⤢ Illesztés az ablakhoz</button>
+      <hr>
+      <button type="button" data-act="showCode">Kód megjelenítése / elrejtése</button>
+      <button type="button" data-act="showSim">Szimuláció megjelenítése / elrejtése</button>
+    </div>
+  </section>
+  <section>
+    <button type="button" class="mh" aria-haspopup="true" aria-expanded="false">Eszközök</button>
+    <div class="mi">
+      <button type="button" data-act="calc">🧮 Forgácsolási számoló…</button>
+      <button type="button" data-act="theme">🎨 Téma, színek…</button>
+      <button type="button" data-act="settings">⚙ Beállítások…</button>
+    </div>
+  </section>
+  <section>
+    <button type="button" class="mh" aria-haspopup="true" aria-expanded="false">Súgó</button>
+    <div class="mi">
+      <button type="button" data-act="guide">📖 Használati útmutató</button>
+      <button type="button" data-act="about">ℹ Névjegy</button>
+    </div>
+  </section>
+</nav>
 <header class="toolbar">
   <button id="btnMenu" class="tb" title="Menü">☰</button>
   <span class="modesw" id="modeSw" title="Üzemmód">
@@ -31,56 +118,6 @@
   <button id="btnTheme" class="tb" title="Téma választása">🎨</button>
   <button id="btnSettings" class="tb" title="Beállítások">⚙</button>
 </header>
-
-<div id="menu" class="menu hidden">
-  <button data-act="newL">📄 Új bal program…</button>
-  <button data-act="newR">📄 Új jobb program…</button>
-  <button data-act="openL">📂 Bal program megnyitása…</button>
-  <button data-act="openR">📂 Jobb program megnyitása…</button>
-  <button data-act="lib">🗂 CNC-Editor könyvtár…</button>
-  <hr>
-  <button data-act="saveL">💾 Bal mentése (felülírás)</button>
-  <button data-act="saveR">💾 Jobb mentése (felülírás)</button>
-  <button data-act="saveAsL">Bal mentése másként…</button>
-  <button data-act="saveAsR">Jobb mentése másként…</button>
-  <button data-act="cmpL">⇄ Bal program összehasonlítása…</button>
-  <button data-act="cmpR">⇄ Jobb program összehasonlítása…</button>
-  <button data-act="closeL">✕ Bal program bezárása</button>
-  <button data-act="closeR">✕ Jobb program bezárása</button>
-  <button data-act="toLibL">Bal mentése a könyvtárba</button>
-  <button data-act="toLibR">Jobb mentése a könyvtárba</button>
-  <hr>
-  <button data-act="renum">N# Mondatszámok újraszámozása / törlése…</button>
-  <button data-act="ocr">📷 Program fényképről…</button>
-  <button data-act="cof">⇲ Kontúr eltolás (ráhagyás)…</button>
-  <button data-act="moveMode">⇆ Program átvitele másik üzemmódba, oldalra…</button>
-  <button data-act="macroL"># Makró táblázat…</button>
-  <button data-act="subL">O+ Alprogramok (bal / marás)…</button>
-  <button data-act="subR">O+ Alprogramok (jobb)…</button>
-  <hr>
-  <span class="menu-cap lathe-only">Revolverek (eszterga)</span>
-  <button class="lathe-only" data-act="layoutS">◻ Egy revolver (sima eszterga)</button>
-  <button class="lathe-only" data-act="layoutD">◫ Két revolver</button>
-  <button class="lathe-only" data-act="layoutL">◧ Két revolverből csak a bal</button>
-  <button class="lathe-only" data-act="layoutR">◨ Két revolverből csak a jobb</button>
-  <hr class="lathe-only">
-  <button data-act="fontDown">A− Kisebb betű a szerkesztőben</button>
-  <button data-act="fontUp">A+ Nagyobb betű a szerkesztőben</button>
-  <hr>
-  <button data-act="sample">Példa betöltése (kitalált esztergaprogram)</button>
-  <button data-act="calc">🧮 Forgácsolási számoló…</button>
-  <button data-act="finish">◠ Kész kontúr a lapka szerint (eszterga)</button>
-  <button data-act="comp">⊙ Korrekciós pálya (G41/G42) mutatása / elrejtése</button>
-  <button data-act="tools">⏱ Szerszámlista, ciklusidő, beállítólap…</button>
-  <button class="turn-only" data-act="ltools">🔧 Szerszámtábla (a rajzolt szerszám alakja)…</button>
-  <button class="lathe-only" data-act="stops">⛔ Megállás-próba (lapkaszámlálók)…</button>
-  <button data-act="ref">⌖ Referenciapontok…</button>
-  <button data-act="settings">⚙ Beállítások…</button>
-  <button data-act="guide">📖 Használati útmutató</button>
-  <button data-act="about">ℹ Névjegy</button>
-  <hr class="only-quit">
-  <button data-act="quit" class="only-quit">⏻ Kilépés</button>
-</div>
 
 <main id="ws">
   <section class="pane code" id="paneL" data-side="L">

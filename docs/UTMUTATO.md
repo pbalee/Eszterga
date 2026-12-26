@@ -7,11 +7,13 @@ Rövid bemutató arról, mit hogyan lehet megcsinálni a programban. A képeken 
 ## 1. Az első öt perc
 
 1. Fent válaszd ki az üzemmódot: **Eszterga**, **Marás** vagy **Eszt.-marás**. Mellette a **Gép** mezőben a gépet.
-2. Nyiss meg egy programot a **📂** gombbal, vagy húzd a fájlt az ablakba. Ha csak nézelődnél: **☰ → Példa betöltése**.
+2. Nyiss meg egy programot a **📂** gombbal, vagy húzd a fájlt az ablakba. Ha csak nézelődnél: **Fájl → Példa betöltése**.
 3. Esztergán az első alkalommal a program megkérdezi a **referenciapontot** (hova megy a G28). Gépenként egyszer kell megadni.
 4. Nyomd meg a **▶** gombot (F5 vagy szóköz).
 
 ![A program felülete](utmutato/felulet.webp)
+
+Legfelül a menüsor: **Fájl**, **Szerkesztés**, **Program**, **Nézet**, **Eszközök**, **Súgó**. Telefonon ugyanezt a **☰** gomb nyitja, ott a csoport nevére koppintva jönnek elő a műveletei.
 
 Balra a program, jobbra a rajz, alatta a lejátszás. A rajz jobb szélén vannak a gombok, lent a **Nézet** panel, ahol a rajz irányát és a segédrácsot állítod. Bármelyik gomb fölött megállva az egérrel kiírja, mire való.
 
@@ -36,18 +38,18 @@ A pálya színei: a gyorsjárat piros szaggatott, az előtolás folytonos. A **v
 - **N#**: a mondatszámok újraszámozása vagy törlése. A GOTO és a P/Q hivatkozásokat is átírja.
 - **fx** vagy F9: kiszámolja a kurzor sorának képleteit.
 - **⇄**: összehasonlítás egy másik nyitott programmal.
-- **☰ → Program fényképről**: a programot képernyőről vagy papírról olvassa be. A sárga sorokat mindig nézd át.
-- **☰ → A+ / A−**: nagyobb vagy kisebb betű.
+- **Fájl → Program fényképről**: a programot képernyőről vagy papírról olvassa be. A sárga sorokat mindig nézd át.
+- **Szerkesztés → A+ / A−**: nagyobb vagy kisebb betű.
 
 ## 4. Szerszámok
 
-**Esztergán** *☰ → Szerszámtábla*: szerszámonként a lapka alakja, élhossza, csúcssugara és állása. A rajz mutatja, hol van a programozott pont.
+**Esztergán** *Program → Szerszámtábla*: szerszámonként a lapka alakja, élhossza, csúcssugara és állása. A rajz mutatja, hol van a programozott pont.
 
 ![Szerszámtábla esztergán](utmutato/szerszamtabla.webp)
 
 **Marón** a **#** gomb, majd a *Szerszámtábla* fül: hossz, átmérő és a csúcs alakja.
 
-Ezekből számol a G41/G42 pálya, esztergán az anyagleválasztás és a *☰ → Kész kontúr a lapka szerint* is.
+Ezekből számol a G41/G42 pálya, esztergán az anyagleválasztás és a *Nézet → Kész kontúr a lapka szerint* is.
 
 ## 5. Nyersdarab
 
@@ -66,8 +68,8 @@ Alakos előgyártmányt, térbeli metszetet és marós anyagleválasztást a pro
 
 - A két program egyszerre fut, és a szinkronkódoknál bevárják egymást.
 - A **◫** gomb lépked a három rajz között: külön rajzon, egy rajzon két oldalon, **egy oldalra tükrözve**.
-- *☰ → Megállás-próba* megmutatja, mi történik, ha az egyik oldal lapkacsere miatt kiáll.
-- Ha a gépen csak az egyik revolver dolgozik: *☰ → Két revolverből csak a bal* vagy *csak a jobb*.
+- *Program → Megállás-próba* megmutatja, mi történik, ha az egyik oldal lapkacsere miatt kiáll.
+- Ha a gépen csak az egyik revolver dolgozik: *Nézet → Két revolverből csak a bal* vagy *csak a jobb*.
 
 ![Egy oldalra tükrözve](utmutato/tukrozve.webp)
 
@@ -75,7 +77,7 @@ Tükrözve a bal és a jobb pálya külön színű. A képen a vastag piros vona
 
 ## 7. Kontúr eltolása, nagyolás simítóból
 
-A rajz melletti **⇲** gomb, vagy *☰ → Kontúr eltolás*.
+A rajz melletti **⇲** gomb, vagy *Szerkesztés → Kontúr eltolás*.
 
 1. Add meg a kontúr **elejét** és **végét** sorszámmal vagy N számmal, vagy jelöld ki a rajzon.
 2. Írd be az eltolást, például X **2** mm. Átmérőben (Ø) vagy sugárban (R) is megadhatod.
@@ -114,6 +116,7 @@ Az **O+** gomb felsorolja, milyen alprogramokat hív a program, és melyik hián
 
 ![Telefonon: felület, menü, számbillentyűzet](utmutato/telefon.webp)
 
+- A **☰** gomb nyitja a menüt, a csoportok egyenként nyílnak ki.
 - Fent a rajz, alatta a kód. Két revolvernél a **BAL / JOBB** gombbal váltasz.
 - A **Kód** és a **Szim** gombbal bármelyiket elrejtheted.
 - **Megnyitás:** a program saját tallózója nyílik. Egyszer add meg a mappát, amelyikben a programjaid vannak, utána mindig ott folytatod, ahol legutóbb jártál (a bal és a jobb oldal külön jegyzi meg). A *Mégse* vagy a telefon Vissza gombja azonnal bezárja. Ha máshonnan nyitnál meg valamit, ott a *A telefon tallózója* gomb.
@@ -133,7 +136,7 @@ Minden a **CNC-Editor** mappában van. A `settings.json` fájlban vannak a gépe
 |---|---|
 | A pálya rossz helyre megy, vagy hiányzik | Kattints lent a **figyelmeztetésekre**: ott van, mit nem értett vagy mi hiányzik. |
 | Hiányzó alprogram | **O+** gomb: töltsd be, vagy add meg a mappáját. |
-| Rossz üzemmódban nyílt meg | *☰ → Program átvitele másik üzemmódba, oldalra*. |
+| Rossz üzemmódban nyílt meg | *Program → Program átvitele másik üzemmódba, oldalra*. |
 | Valami nem frissült | **⟳** gomb a kód fölött. |
 | Nem fogy az anyag | Esztergán kapcsold be a nyersdarabot, és add meg a méretét. |
 

@@ -1,0 +1,90 @@
+# Változások
+
+A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
+
+- **0.24.0** (2026-12-26): a hosszú menü helyett csoportosított menüsor (Fájl, Szerkesztés, Program, Nézet, Eszközök, Súgó), telefonon kinyíló csoportokkal; egy programnál a menü nem mond bal / jobb oldalt; leírások és licencjegyzék rendbetétele, változásnapló.
+- **0.23.1** (2026-12-26): Saját fájltallózó Androidon.
+- **0.23.0** (2026-12-25): Képes használati útmutató (menü, PDF), leírások frissítése.
+- **0.22.1** (2026-12-25): Egy revolvernél nincs bal / jobb felirat.
+- **0.22.0** (2026-12-25): Sima vízszintes eszterga az alap, esztergakések és zsebes nagyolás az esztergamarón.
+- **0.21.0** (2026-12-25): Új program géptípus szerint, Kilépés.
+- **0.20.1** (2026-12-25): Kész kontúr: a programozott út a lapka alakjával, fogásonként.
+- **0.20.0** (2026-12-25): Kész kontúr a lapka szerint, betűméret Ctrl + görgővel.
+- **0.19.1** (2026-12-25): Jobb oldali adatdoboz alaphelye felül.
+- **0.19.0** (2026-12-25): Rögzített, húzható adatdobozok a rajzon.
+- **0.18.0** (2026-12-25): Ablakok: telefonon nem csúsznak az állapotsor alá, Vissza gomb kezelése, gépen minden ablak húzható.
+- **0.17.1** (2026-12-25): Kontúr eltolása: X átmérőben vagy sugárban.
+- **0.17.0** (2026-12-25): Célkereszt a kontúr kijelöléséhez, az egér alatti pályaszakasz kiemelése.
+- **0.16.0** (2026-12-25): Mérés célkereszttel, a befogott pont előnézetével.
+- **0.15.1** (2026-12-24): G41/G42: a sugár a D szám szerint; fényképről: G28Z0.0 javítása.
+- **0.15.0** (2026-12-24): G41/G42 sugárkorrekció: eltolt pálya marón és esztergán.
+- **0.14.1** (2026-12-24): G71/G72 zsebes kontúr a Fanuc szerinti sorrendben, G72 visszatérés javítása, szóköz: lejátszás/megállítás.
+- **0.14.0** (2026-12-24): Közös programfülek minden üzemmódban: gépváltáskor a program megy a géppel.
+- **0.13.0** (2026-12-24): Anyagleválasztás a megadott lapka alakjával, dönthető beszúró.
+- **0.12.0** (2026-12-24): Szerszámtábla esztergán, valódi méretű lapka és szár a rajzon.
+- **0.11.3** (2026-12-24): Szinkronkódok a buboréktól függetlenül, képen kívül is jelezve.
+- **0.11.2** (2026-12-24): Windows-csomag zárolófájljának javítása.
+- **0.11.1** (2026-12-24): Előjel az eltolás értékében, nagyobb másolás-jelölő, két revolvernél függőleges alapnézet.
+- **0.11.0** (2026-12-23): Kontúr másolása.
+- **0.10.0** (2026-12-23): #3000 riasztás megállítja a szimulációt, Megállás-próba, beírható sorszám a kontúr eltolásánál, vissza a legelejére.
+- **0.9.1** (2026-12-22): Kapcsolható, a szélek felé halványuló segédrács a szimuláción, állítható osztással.
+- **0.9.0** (2026-12-22): Fényképes beolvasás két felismerővel – PaddleOCR (neurális, ONNX, a készüléken) + Tesseract, soronkénti összevetés G-kód szerkezet szerint, ferde kép kiegyenesítése, szóköz nélküli olvasat bontása.
+- **0.8.9** (2026-12-22): Fényképes beolvasás – Sinumerik DEF-nevek elírásának javítása, $→S, Gl→G1, sorszám csak sorban következő számnál.
+- **0.8.8** (2026-12-21): Sima (egyrevolveres) esztergán PROGRAM felirat bal revolver helyett; revolverválasztás egy / két revolver / két revolverből csak bal vagy jobb.
+- **0.8.7** (2026-12-21): Kontúr eltolás (ráhagyás) a szimuláción kijelölt pályarészre, előnézettel; CSS-szerkezeti hiba javítása (elválasztó csík asztali gépen).
+- **0.8.6** (2026-12-21): Esztergán nevezetes nézetek (sima, függőleges, felül, izometrikus) a Nézet panelen, revolverek a ☰ menüben.
+- **0.8.5** (2026-12-21): Nézetválasztó a szimuláció jobb alsó sarkában, kinyitható panelként, minden üzemmódban.
+- **0.8.4** (2026-12-21): Esztergán is szabad 3D forgatás jobb egérgombbal (térbeli billentés, forgástest-nyersdarab, tengelykereszt).
+- **0.8.3** (2026-12-21): Húzható elválasztó a szerkesztő és a szimuláció között, kikapcsolható jobb gombos forgatás, retró témák követik az egyedi színeket.
+- **0.8.2** (2026-12-21): Eszterga nézet forgatása jobb egérgombbal (szabadon, jobb klikk 90°), helyi menü tiltva a rajzon.
+- **0.8.1** (2026-12-21): A szövegfelismerő csomagok csak fordításkor kellenek (devDependencies) – a Linux-kiadás nem viszi magával a node_modules-t.
+- **0.8.0** (2026-12-21): Program fényképről (Tesseract, a készüléken, több kép, ellenőrző ablak); Siemens Sinumerik nyelv (TRANS/ROT, R-paraméterek, vezérlési szerkezetek, CYCLE81–89, MCALL, L-alprogram); marós fúróciklusok G73–G89, G52, G68.
+- **0.7.8** (2026-12-21): Maró nyersdarab (téglatest / henger, furattal), esztergamarón furat Ø.
+- **0.7.7** (2026-12-21): Rossz üzemmódban megnyitott program felismerése és átvitele (☰ → Program átvitele másik üzemmódba).
+- **0.7.6** (2026-12-21): Pontosabb anyagleválasztás (szabad oldal benézéssel, 10 mm-es sáv), gyorsjárat-ütközés csak 1 mm mélységtől; eszterga nézet forgatása 90°-onként.
+- **0.7.5** (2026-12-21): Nézetválasztó minden üzemmódban (marás: nézetirány, esztergamarás: kivitel + nézetirány), gépenként megjegyezve.
+- **0.7.4** (2026-12-21): Revolver/nézet választó saját lenyíló listával (Sima eszterga bal/jobb, Két revolver, csak bal/jobb).
+- **0.7.3** (2026-12-20): Windows 3.1 téma neve felirat nélkül.
+- **0.7.2** (2026-12-20): Windows XP (Luna) téma.
+- **0.7.1** (2026-12-20): Telefonon üres volt a géplista (0 betűméret öröklődött) – javítva; a ▾ gomb rajzolt ikon.
+- **0.7.0** (2026-12-20): Esztergaciklusok (G70–G76, G90/G92/G94) szimulációja, látható anyagleválasztás, szerszámlista + ciklusidő + beállítólap, N újraszámozás, határérték-figyelmeztetések, egyszerűbb telefonos fejléc.
+- **0.6.13** (2026-12-20): 12 új téma (Windows 3.1, Amiga, C64, DOS, Erdő, Óceán, Grafit, Homok, Jég, Sakura, Synthwave, nagy kontraszt sötét), egyszínű SVG ikonok a szerkesztő fejlécében.
+- **0.6.12** (2026-12-20): Vízszintes egyrevolveres eszterga alapgépként, opcionális nyersdarab és gyorsjárat-ütközés figyelmeztetés.
+- **0.6.11** (2026-12-20): <név> kiemelés a szerkesztőben, számlálók nem hiányzó adatok, érthetőbb üres M98 P#n figyelmeztetés.
+- **0.6.10** (2026-12-20): Z-[…] előjeles zárójeles kifejezés, M98<NÉV> névvel hívott alprogram, érték nélküli tengely G28/G30/G53 mellett (Mazak).
+- **0.6.9** (2026-12-19): Billentyűparancsok – Ctrl+N/O/W/Q, Ctrl+Tab; Enter a párbeszédablakban a fő gomb.
+- **0.6.8** (2026-12-19): Új program / alprogram létrehozása (📄 gomb és menü).
+- **0.6.7** (2026-12-19): Számoló – az átmérő mindig marad, jól látható esztergálás/marás váltó, a marós fogszám megmarad.
+- **0.6.6** (2026-12-19): Forgácsolási számoló (vágósebesség, fordulat, átmérő, előtolások – mindent mindenből).
+- **0.6.5** (2026-12-19): Érthető hibaüzenet cím (betű) nélküli számra, pl. 133.75 az I33.75 helyett.
+- **0.6.4** (2026-12-19): Szerkesztett és elmentett alprogram azonnal érvényes a főprogramban és az alprogram-sávban.
+- **0.6.3** (2026-12-19): WebView2 hiányában magyar üzenet + hordozható WebView2 mappa támogatása; kompatibilis (Electron) Windows-változat rendezett mappában.
+- **0.6.2** (2026-12-19): Windows-változat Tauri + WebView2 alapon (~5 MB, azonnal indul), rendezett zip, Windows licencjegyzék a Rust-csomagokból.
+- **0.6.1** (2026-12-19): A program és az alprogram mappájának kijelzése, kézi frissítés gomb (⟳), tömörebb kódpanel-fejléc.
+- **0.6.0** (2026-12-19): Visszavonás/újra gombok és billentyűk (fókusz nélkül is), futó alprogram megjelenítése a kódpanel alján.
+- **0.5.9** (2026-12-18): Harmadik audit – migrateRoots megszüntetve, mappaengedély csak natív ablakból, symlink-feloldás, csak a saját CNC-Editor mappa automatikus, userData tiltva, NOTICE fájlok kigyűjtése, versionCode-ellenőrzés.
+- **0.5.8** (2026-12-18): Második audit – Android teljes licencjegyzék a feloldott Gradle-függőségekből, Electron sandbox + mappakorlátozás, APK verzió a package.json-ból, saját indítókép, grafikai elemek eredete.
+- **0.5.7** (2026-12-18): Audit javítások – automatikus licencjegyzék (THIRD-PARTY-NOTICES), biztonsági figyelmeztetés, függetlenségi nyilatkozat, témák eredete, adatkezelés, verziószám-egyezés teszttel, útvonal-ellenőrzés, Android allowBackup ki.
+- **0.5.6** (2026-12-17): Szim eszköztár mindig elfér (oszlopok, gombméret a magasság szerint), nullpont-eltérés felugró ablak nélkül, makró táblázat fekvő telefonon.
+- **0.5.5** (2026-12-17): Szerkesztő betűmérete gyorsan (A−/A+, Ctrl +/−, csippentés), felület mérete, Android rendszer-betűnagyítás kikapcsolva, szim eszköztár nem lóg ki.
+- **0.5.4** (2026-12-17): Makró táblázat hiba javítva (alprogram szövege), üres változós M98 P#… érthető figyelmeztetéssel.
+- **0.5.3** (2026-12-17): Változóval hívott alprogram (M98 P#…) keresése, BAL/JOBB alprogram-mappa az adott oldalhoz.
+- **0.5.2** (2026-12-17): Android – tallózott főprogram mappájában is keres alprogramot (egyszeri mappa-engedély), oldalankénti alprogram-mappák.
+- **0.5.1** (2026-12-17): Alprogram-keresés bármilyen kiterjesztéssel és a fájl tartalma (O-szám) alapján, keresési napló a panelen.
+- **0.5.0** (2026-12-17): Alprogramok panel – keresési mappák gépenként, beágyazott hívások, több fájl O-szám szerint, megjegyzés főprogramonként, Android alprogram-mappa, élő szöveg nyitott fülből.
+- **0.4.10** (2026-12-17): G71/G72 nagyoló ciklus fogásrendje javítva (visszahúzás, vissza a kezdő Z-be, gyorsjárat csak anyagon kívül).
+- **0.4.9** (2026-12-17): Megbízhatóbb fájlbehúzás (file:// hivatkozás, navigáció tiltása, újratöltés, visszajelzés).
+- **0.4.8** (2026-12-17): Eszterga nézet gomb minden gépen, ⟲/⟳ 90°-os nézetforgatás, izo felirat helyett nyilak.
+- **0.4.7** (2026-12-17): Készítő a Névjegyben és a leírásban: pbalee.
+- **0.4.6** (2026-12-17): Nézet panel jobb alul – felül/alul/elöl/hátul/bal/jobb és 4 izometrikus nézet, esztergamarón Eszterga/Homlok/Tokmány.
+- **0.4.5** (2026-12-17): Leírások frissítése (README: esztergamaró beállítások, felület, korlátok; Névjegy).
+- **0.4.4** (2026-12-17): G72/G272 homlok nagyoló ciklus, darabhossz a leszúrásból az ellenorsós oldalhoz.
+- **0.4.3** (2026-12-17): Függőleges esztergamaró kivitel (Z felfelé), gépnevek eltávolítva a leírásból és a kódból.
+- **0.4.2** (2026-12-17): Esztergamaró EIA szerint – G109 L1/L2 két csatorna + M950 szinkron, G10.9, G92 S R, G271/G270 ciklus, G33, G68, M901/M902, M300/M302, B0 = Z irány, Mazak programnév, beágyazott megjegyzés.
+- **0.4.1** (2026-12-17): Semleges gyári gépnevek (Esztergamaró, Maró EIA), régi beállítások átnevezése, védjegy-megjegyzés.
+- **0.4.0** (2026-12-17): Esztergamaró üzemmód (X Ø, Y, Z, B fej, C orsó; G96/G50, M200/M202, G12.1 polárinterpoláció, ellenorsó, nyersdarab, kitalált példa).
+- **0.3.8** (2026-12-17): Egymás melletti, szerkeszthető összehasonlító nézet (sorhoz igazítva, kiemelt eltérések, térkép, F7 léptetés).
+- **0.3.7** (2026-12-17): Fájl behúzása egérrel mindig új fülön nyílik (nem illeszti be a megnyitott programba).
+- **0.3.6** (2026-12-17): README teljes átírása (telepítés, felület, minden funkció, billentyűk, korlátok, licencek), frissített Névjegy.
+- **0.3.5** (2026-12-16): Fx sorkiértékelő (változók, képletek, részeredmények, feltételek a szimuláció helyén), Következő darab gomb a számlálókhoz.
+- **0.3.4** (2026-12-16): Arányos szerszám (átmérő, kinyúlás, csúcs alak), körinterpolált furat Ø és csúcsmélység a dobozban.
