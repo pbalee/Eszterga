@@ -1,4 +1,5 @@
 // Szerszámpálya rajzoló vászon: zoom, mozgatás, mérés, technológia-info
+import { ctx2d, onScreen } from './ctx2d.js';
 import { InfoBoxes } from './infobox.js';
 import { Crosshair, kindOf } from './crosshair.js';
 import { toolShape, toolNum } from '../cnc/lathetool.js';
@@ -16,7 +17,7 @@ function f3(v) { return v.toFixed(3); }
 
 export class SimView {
   constructor(canvas, app, sides) {
-    this.cv = canvas; this.ctx = canvas.getContext('2d'); this.app = app;
+    this.cv = canvas; this.ctx = ctx2d(canvas); this.app = app;
     canvas.addEventListener('contextrestored', () => this.render());   // a telefon elvette, majd visszaadta a rajzfelületet
     this.sides = sides; this.k = 1; this.ox = 0; this.oy = 0; this.fitted = false;
     this.pointers = new Map(); this.measure = []; this.pick = null; this.lastTap = 0;
@@ -485,7 +486,7 @@ export class SimView {
       ctx.arc(cx, cy, R, t0, t1, dTh < 0);
     } else {
       const p0 = u0 === 0 ? sg.from : segPoint(sg, u0), p1 = u1 === 1 ? sg.to : segPoint(sg, u1);
-      ctx.moveTo(...this.P(side, p0.r, p0.z)); ctx.lineTo(...this.P(side, p1.r, p1.z));
+      const v = onScreen(this.P(side, p0.r, p0.z), this.P(side, p1.r, p1.z), this.w, this.h); if (v) { ctx.moveTo(...v[0]); ctx.lineTo(...v[1]); }
     }
   }
   drawSide(side, ch, T, C, view) {
