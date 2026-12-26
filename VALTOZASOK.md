@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.29.2** (2026-12-26): biztonsági szigorítás: a felület csak a program saját fájljait futtathatja és töltheti be (Content Security Policy); az APK kiadási (nem hibakereshető) változat, ugyanazzal a kulccsal; a GitHub-fordítás kevesebb jogosultsággal, rögzített verziójú műveletekkel fut.
 - **0.29.1** (2026-12-26): a leírások és a licencjegyzék átnézve.
 - **0.29.0** (2026-12-26): projektfájl: a teljes beállítás egy fájlban menthető és átadható; a makrótáblázat teljes képernyőre tehető.
 - **0.28.0** (2026-12-26): a középen álló rombusz, háromszög és négyzet lapkánál állítható a bemérési pont: a csúcssugár közepe (alap, mint eddig), vagy az elméleti csúcs az egyik vagy a másik oldalról.

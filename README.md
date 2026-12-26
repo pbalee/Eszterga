@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.29.1** · Készítő: **pbalee**
+Jelenlegi verzió: **0.29.2** · Készítő: **pbalee**
 
 ---
 
@@ -606,4 +606,4 @@ A program **nem küld adatot sehová**: nincs benne statisztika, telemetria, rek
 
 ### Kiadások
 
-Az Android APK-t a GitHub egy **állandó, saját aláíró kulccsal** írja alá (a kulcs a repó titkai között van: `ANDROID_SIGNING`, nyilvánosan nem látható), így minden új APK frissítésként települ a régire – nem kell előtte törölni. Ha a titok nincs beállítva (pl. helyi fordításnál), az Android alapértelmezett debug kulcsa kerül rá. A fordítás debug típusú (tömörítés / kódösszevonás nélkül); áruházi terjesztéshez külön release-fordítás kellene. Az APK verziója a package.json-ból jön (`versionName` = pl. 0.6.0, `versionCode` = 600; a verzió második és harmadik része legfeljebb 99 lehet – ezt a fordítás és a teszt is ellenőrzi), így minden kiadásnál nő, és a telefon frissítésként telepíti.
+Az Android APK-t a GitHub egy **állandó, saját aláíró kulccsal** írja alá (a kulcs a repó titkai között van: `ANDROID_SIGNING`, nyilvánosan nem látható), így minden új APK frissítésként települ a régire – nem kell előtte törölni. Ha a titok nincs beállítva (pl. helyi fordításnál), az Android alapértelmezett debug kulcsa kerül rá. A kiadott APK release típusú, tehát nem hibakereshető (kódtömörítés nélkül). Az APK verziója a package.json-ból jön (`versionName` = pl. 0.6.0, `versionCode` = 600; a verzió második és harmadik része legfeljebb 99 lehet – ezt a fordítás és a teszt is ellenőrzi), így minden kiadásnál nő, és a telefon frissítésként telepíti.
