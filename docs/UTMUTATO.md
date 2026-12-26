@@ -131,14 +131,27 @@ Az **O+** gomb felsorolja, milyen alprogramokat hív a program, és melyik hián
 - Számmezőknél a saját **számbillentyűzet** jön fel. A nyilak a következő mezőre visznek, a *Telefoné* gomb előhozza a telefon billentyűzetét.
 - Első használatkor válassz mappát: *⚙ → Adatmappa*. Itt lesznek a programjaid és a beállításaid.
 
-## 12. Beállítások átvitele másik gépre
+## 12. Teljes beállítás átadása egy fájlban
+
+*Fájl → Projekt mentése*: egyetlen `.cncproj` fájlba kerül a program (két revolvernél mindkettő), az alprogramok, a makrók, a szerszámozás, a nyersdarab és a gép beállítása a referenciaponttal együtt. Mentés előtt látod, mi kerül bele, és szól, ha hiányzik egy alprogram.
+
+A kolléga *Fájl → Projekt megnyitása* menüponttal nyitja meg, vagy behúzza az ablakba. A ChipLine-ban készült projektet is megnyitja.
+
+- **Külön gépként** kerül be, például *Projekt O1000* néven. A saját gépei, makrói és szerszámai nem változnak.
+- A programok még nincsenek fájlba mentve: az első *Mentés* kérdezi meg, hova kerüljenek. Az alprogramok a projektben maradnak, ott szerkeszthetők és menthetők.
+- Frissebb projekt ugyanazzal a névvel a régi helyére kerül.
+- Ha már nem kell, a *Beállítások → Gép* fülön törölheted.
+
+A fájlban a teljes program benne van, ezért csak annak küldd el, akire tartozik.
+
+## 13. Beállítások átvitele másik gépre
 
 Minden a **CNC-Editor** mappában van. A `settings.json` fájlban vannak a gépek, a szerszámtáblák, a makrók és a színek.
 
 1. A másik gépen zárd be a programot, és másold át az egész mappát.
 2. Indítsd el, és a *⚙ → Adatmappa* alatt azt a mappát válaszd, **amelyikben a CNC-Editor van**.
 
-## 13. Ha valami nem jó
+## 14. Ha valami nem jó
 
 | Mit látsz? | Mit tegyél? |
 |---|---|

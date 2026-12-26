@@ -667,3 +667,6 @@ body[data-mtype="mill"]:not(.is-mt) .turn-only { display: none !important; }
 #recList { margin: 0 0 4px 14px; border-left: 2px solid var(--c-uiAccent); } #recList.hidden { display: none; } #recList button { display: block; width: 100%; max-width: 440px; overflow: hidden; text-overflow: ellipsis; } #recList small { display: block; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #recList p { margin: 4px 12px; max-width: 300px; white-space: normal; opacity: .8; }
 
 .tset { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 4px 8px 8px; } .tset span { flex: 0 1 auto; } .tset button { flex: none; } .tsd { max-width: 520px; } .tsd h4 { margin: 14px 0 6px; } .ts-r { display: flex; gap: 8px; } .ts-r > :first-child { flex: 1; min-width: 0; width: auto; } .ts-r button { flex: none; } .ts-m { min-height: 1.3em; margin: 10px 0 0; } .tsd [data-t=del] { margin-top: 6px; } .tsd .hidden { display: none; }
+
+.pj { margin: 8px 0; padding-left: 20px; line-height: 1.6; } .pj-w { padding: 8px 10px; border-left: 3px solid var(--c-err, #c62828); }
+.macro-panel.maxi { left: 6px !important; right: 6px !important; top: 6px !important; bottom: 6px !important; width: auto !important; max-height: none !important; height: auto; z-index: 70; } .macro-panel.maxi .mp-body { flex: 1; }
