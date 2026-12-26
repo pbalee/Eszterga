@@ -36,6 +36,7 @@ import { openToolList } from './ui/toollist.js';
 import { renumber } from './cnc/renumber.js';
 import { guessProgMode } from './cnc/guessmode.js';
 import { openPhotoImport } from './ui/ocr.js';
+import { PathEdit } from './ui/pathedit.js';
 import { ContourPanel } from './ui/contourpanel.js';
 
 const SESSION_KEY = 'cnc-editor-session';
@@ -48,7 +49,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.31.0';
+const VERSION = '0.32.0';
 
 class App {
   constructor() {
@@ -613,7 +614,7 @@ class App {
     $('#chkStop').checked = !!this.settings.sim.optStop;
     $('#chkStop').onchange = e => { this.settings.sim.optStop = e.target.checked; this.saveSettings(); };
     this.bindMacroPanel();
-    this.cof = new ContourPanel(this);
+    this.cof = new ContourPanel(this); this.pe = new PathEdit(this);
     window.addEventListener('wheel', e => this.fontWheel(e), { passive: false, capture: true });
     if (window.matchMedia('(pointer: coarse)').matches) this.numpad = new NumPad();   // számmezőkhöz saját billentyűzet a telefoné helyett
     window.cncBack = () => closeTop(this);   // Android Vissza gomb (MainActivity)
@@ -641,6 +642,7 @@ class App {
       if (mod && k === 's') { e.preventDefault(); this.action('save' + this.focusSide()); }
       else if (mod && (k === 'tab' || e.code === 'Tab')) { e.preventDefault(); this.cycleTab(this.focusSide(), e.shiftKey ? -1 : 1); }
       else if (mod && k === 'w') { e.preventDefault(); this.closeProgram(this.focusSide()); }
+      else if (mod && k === 'e') { e.preventDefault(); this.setMode(this.mode === 'edit' ? 'info' : 'edit'); }
       else if (mod && k === 'q') { e.preventDefault(); this.closeAllPrograms(); }
       else if (mod && k === 'n') { e.preventDefault(); this.newProgram(this.focusSide()); }
       else if (mod && k === 'o') { e.preventDefault(); this.action('open' + this.focusSide()); }
@@ -707,7 +709,8 @@ class App {
     this.mode = m;
     document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
     this.allViews().forEach(v => v.clearOverlays());
-    this.status({ info: 'Info mód: érints meg egy pályaszakaszt a technológiához.', measure: 'Mérés: jelölj ki két pontot. A jelölt pontra ugrik, Shifttel nem; görgővel nagyíthatsz, Esc: vége.', zero: 'Nullpont mérés: jelölj ki egy pontot – X/Z a G54 nullponttól.' }[m]);
+    if (this.pe) this.pe.modeChanged();
+    this.status({ edit: 'Pálya szerkesztése: jelölj ki vonalat vagy sarkot. Húzással vagy X, Y, Z billentyűvel és számmal mozdíthatod, Delete töröl, Esc kilép.', info: 'Info mód: érints meg egy pályaszakaszt a technológiához.', measure: 'Mérés: jelölj ki két pontot. A jelölt pontra ugrik, Shifttel nem; görgővel nagyíthatsz, Esc: vége.', zero: 'Nullpont mérés: jelölj ki egy pontot – X/Z a G54 nullponttól.' }[m]);
   }
   async afterMachineChange() {
     const t = this.time;
@@ -1213,8 +1216,14 @@ class App {
     // alprogramok előtöltése
     await this.resolveSubsFor(d, side, text, fresh);
     // ha az alprogram fájlja nyitva van egy fülön, a fül (esetleg módosított) szövege számít
+    Object.assign(d, this.runText(side, text)); this.rebuildTimeline();
+  }
+  // egy programszöveg lefuttatása a gép beállításaival, a már betöltött alprogramokkal
+  runText(side, text) {
+    const d = this.docs[side], m = this.machine();
     const subs = this.subTexts(d);
     if (m.type === 'mill') {
+      let r1, r2 = null;
       const mopt = {
         control: m.control, rapid: m.rapid, rapidRot: m.rapidRot, toolChange: m.toolChange,
         ref1: m.ref1, ref2: m.ref2, toolLenBase: m.toolLenBase, toolDiaBase: m.toolDiaBase, curToolVar: m.curToolVar,
@@ -1226,15 +1235,14 @@ class App {
       const lines = text.split('\n');
       const i2 = m.kinType === 'millturn' ? lines.findIndex(l => /^\s*G109\s*L2\b/i.test(l.replace(/\([^)]*\)/g, ''))) : -1;
       if (i2 > 0) {
-        d.res = interpretMill(lines.map((l, i) => (i < i2 ? l : '')).join('\n'), mopt);
-        d.res2 = interpretMill(lines.map((l, i) => (i >= i2 ? l : '')).join('\n'), { ...mopt, lower: true });
-      } else { d.res = interpretMill(text, mopt); d.res2 = null; }
-      return this.rebuildTimeline();
+        r1 = interpretMill(lines.map((l, i) => (i < i2 ? l : '')).join('\n'), mopt);
+        r2 = interpretMill(lines.map((l, i) => (i >= i2 ? l : '')).join('\n'), { ...mopt, lower: true });
+      } else { r1 = interpretMill(text, mopt);  }
+      return { res: r1, res2: r2 };
     }
     const lo = this.latheOpts(side);
     if (this.probe) lo.vars = { ...lo.vars, ...(this.probe.over[side] || {}) };   // megállás-próba: ideiglenes makróértékek
-    d.res = interpret(text, { ...lo, resolveSub: n => subs.get(n) || null });
-    this.rebuildTimeline();
+    return { res: interpret(text, { ...lo, resolveSub: n => subs.get(n) || null }), res2: d.res2 };
   }
   // a szerszámtáblában megadott lapka körvonala az anyagleválasztáshoz: (oldal, mondat) -> sokszög | null
   // kész kontúr a lapkák szerint; csak bekapcsolva számol, és az eredményt a következő újraszámolásig megőrzi
@@ -2603,6 +2611,7 @@ class App {
         <tr><td>Ctrl+Z · Ctrl+Y</td><td>visszavonás · újra (gomb: ↶ ↷)</td></tr>
         <tr><td>Ctrl+N · Ctrl+O</td><td>új program · megnyitás</td></tr>
         <tr><td>Ctrl+Tab · Ctrl+Shift+Tab</td><td>következő · előző fül</td></tr>
+        <tr><td>Ctrl+E</td><td>a pálya szerkesztése a rajzon</td></tr>
         <tr><td>Ctrl+W · Ctrl+Q</td><td>a program bezárása · minden program bezárása</td></tr>
         <tr><td>Esc</td><td>mérés vége, kijelölés törlése</td></tr>
         <tr><td>dupla kattintás a kódban</td><td>a szimuláció odaugrik</td></tr>
