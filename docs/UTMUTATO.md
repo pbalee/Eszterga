@@ -34,7 +34,7 @@ A pálya színei: a gyorsjárat piros szaggatott, az előtolás folytonos. A **v
 
 ## 3. A program szerkesztése
 
-- **💾** vagy Ctrl+S: mentés az eredeti fájlba. **↶ ↷**: visszavonás és újra.
+- **💾** vagy Ctrl+S: mentés az eredeti fájlba. Módosított program bezárásakor menteni is lehet, az Enter mentés nélkül zár be. **↶ ↷**: visszavonás és újra.
 - **N#**: a mondatszámok újraszámozása vagy törlése. A GOTO és a P/Q hivatkozásokat is átírja.
 - **fx** vagy F9: kiszámolja a kurzor sorának képleteit.
 - **⇄**: összehasonlítás egy másik nyitott programmal.

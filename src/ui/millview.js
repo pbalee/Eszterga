@@ -248,7 +248,7 @@ export class MillView {
       if (drawGrid(ctx, { w: this.w, h: this.h, toScreen: P3, range, step, color: C.simText })) gridLabel(ctx, this.h, step, C.simText);
     }
     // tengelykereszt a nullpontban
-    if (this.frame !== 'mach') this.drawTriad([0, 0, 0], C, 'G54');
+    if (this.frame !== 'mach') this.drawTriad([0, 0, 0], C, (r && r.partZero) || 'G54');
     else if (r) for (const [k, z] of Object.entries(r.zero || {})) this.drawTriad([z.off.x, z.off.y, z.off.z], C, k);
     if (!r) {
       ctx.fillStyle = C.simText; ctx.globalAlpha = .6; ctx.font = '14px sans-serif'; ctx.fillText('Nyiss meg egy maróprogramot (📂)', 16, 28); ctx.globalAlpha = 1;

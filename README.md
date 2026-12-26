@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.24.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.25.0** · Készítő: **pbalee**
 
 ---
 
@@ -234,6 +234,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - Rendszerváltozók: `#4001…` modális adatok, `#5001…` / `#5021…` pozíciók, aktuális szerszám (Mazak `#3020`), szerszámhossz / -átmérő a szerszámtáblából (alap: Fanuc `#11000+T` / `#13000+T`, Mazak `#60000+T` / `#61000+T`, állítható).
 - **3D nézet**: gyorsgombok jobb alul (eszterga, felül, alul, elöl, hátul, bal, jobb, 4 izometrikus, ⟲ / ⟳ 90°-os elforgatás), szabad forgatás (↻ gomb, vagy jobb egérgomb, vagy Shift+húzás), zoom, mozgatás.
 - **Nyersdarab – nem kötelező**: ⚙ → Gép → *Nyersdarab*: **téglatest** (X-tól–X-ig, Y-tól–Y-ig) vagy **függőleges henger** (Ø, középpont), felső Z és magasság, **furattal** (Ø, középpont – üresen a darab közepén). A G54-hez képest; a nézetben halványan, szaggatott körvonallal látszik (gépi nézetben a G54 eltolással). Marón anyagleválasztást még nem számol.
+- **Osztófej az A tengelyen** (3 tengelyes gép, C nélkül): ugyanez a géptípus jó hozzá, a rúd közepén lévő nullponttal az A forgáspont Y és Z értéke 0. Ha a forgástengely a Z0 fölött van, a Z értéke annyi, amennyivel feljebb.
 - Koordináta-rendszer a rajzon: **munkadarab** (A/C visszaforgatva – pl. a C-vel osztott osztókör furatai a helyükön), **program** (G54…), **gép**.
 - **Arányos szerszám** a szerszámtábla szerinti átmérővel, kinyúlással és csúcs alakkal; A/C döntésnél a dőlésnek megfelelően.
 - Technológia dobozban: vágósebesség (ha ismert az átmérő), előtolás, **körinterpolációnál a kész furat / csap átmérője**, csúcsos szerszámnál **a csúcs és a teljes átmérő mélysége**.

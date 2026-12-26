@@ -661,3 +661,5 @@ body[data-mtype="mill"]:not(.is-mt) .turn-only { display: none !important; }
   #btnMenu { display: none; }
 }
 @media print { #menu { display: none !important; } }
+
+.askclose .dlg-foot button[value=as] { margin-right: auto; } @media (max-width: 600px) { .askclose .dlg-foot { display: grid; grid-template-columns: 1fr 1fr; } .askclose .dlg-foot button[value=as] { margin-right: 0; } }
