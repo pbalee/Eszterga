@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<!-- csak a program saját fájljai futhatnak és tölthetők be; a blob: és a wasm a fényképes beolvasáshoz, az ipc: a Windows-változathoz kell -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data: ipc: http://ipc.localhost; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Eszterga CNC Editor</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-sides="dual">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></symbol><symbol id="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-jump" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></symbol><symbol id="i-cmp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3L3 7l4 4M3 7h14M17 13l4 4-4 4M21 17H7"/></symbol><symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></symbol><symbol id="i-big" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></symbol></svg>
+<nav id="menu" class="menu hidden" aria-label="Menü">
+  <section>
+    <button type="button" class="mh" aria-haspopup="true" aria-expanded="false">Fájl</button>
+    <div class="mi">
+      <button type="button" data-act="newL">📄 Új bal program…</button>
+      <button type="button" data-act="newR">📄 Új jobb program…</button>
+      <button type="button" data-act="openL">📂 Bal program megnyitása…</button>
+      <button type="button" data-act="openR">📂 Jobb program megnyitása…</button>
+      <button type="button" id="mRec" aria-expanded="false">🕘 Legutóbbi fájlok <span class="arr">▾</span></button>
+      <div id="recList" class="hidden"></div>
+      <button type="button" data-act="lib">🗂 CNC-Editor könyvtár…</button>
+      <button type="button" data-act="ocr">📷 Program fényképről…</button>
+      <button type="button" data-act="sample">Példa betöltése</button>
+      <hr>
+      <button type="button" data-act="saveL">💾 Bal mentése (felülírás)</button>
+      <button type="button" data-act="saveR">💾 Jobb mentése (felülírás)</button>
+      <button type="button" data-act="saveAsL">Bal mentése másként…</button>
+      <button type="button" data-act="saveAsR">Jobb mentése másként…</button>
+      <button type="button" data-act="projSave">📦 Projekt mentése (minden egy fájlban)…</button>
+      <button type="button" data-act="projOpen">📦 Projekt megnyitása…</button>
+      <button type="button" data-act="toLibL">Bal mentése a könyvtárba</button>
+      <button type="button" data-act="toLibR">Jobb mentése a könyvtárba</button>
+      <hr>
+      <button type="button" data-act="closeL">✕ Bal program bezárása</button>
+      <button type="button" data-act="closeR">✕ Jobb program bezárása</button>
+      <button type="button" data-act="quit" class="only-quit">⏻ Kilépés</button>
+    </div>
+  </section>
+  <section>
+    <button type="button" class="mh" aria-haspopup="true" aria-expanded="false">Szerkesztés</button>
+    <div class="mi">
+      <button type="button" data-act="undo">↶ Visszavonás</button>
+      <button type="button" data-act="redo">↷ Újra</button>
+      <hr>
+      <button type="button" data-act="cof">⇲ Kontúr eltolás (ráhagyás)…</button>
+      <button type="button" data-act="renum">N# Mondatszámok újraszámozása / törlése…</button>
+      <button type="button" data-act="cmpL">⇄ Bal program összehasonlítása…</button>
+      <button type="button" data-act="cmpR">⇄ Jobb program összehasonlítása…</button>
+      <hr>
+      <button type="button" data-act="fontUp">A+ Nagyobb betű a szerkesztőben</button>
+      <button type="button" data-act="fontDown">A− Kisebb betű a szerkesztőben</button>
+    </div>
+  </section>
+  <section>
+    <button type="button" class="mh" aria-haspopup="true" aria-expanded="false">Program</button>
+    <div class="mi">
+      <button type="button" data-act="macroL"># Makró táblázat…</button>
+      <button type="button" data-act="subL">O+ Alprogramok (bal)…</button>
+      <button type="button" data-act="subR">O+ Alprogramok (jobb)…</button>
+      <button type="button" class="turn-only" data-act="ltools">🔧 Szerszámtábla (a rajzolt szerszám alakja)…</button>
+      <button type="button" data-act="tools">⏱ Szerszámlista, ciklusidő, beállítólap…</button>
+      <hr>
+      <button type="button" class="lathe-only" data-act="stops">⛔ Megállás-próba (lapkaszámlálók)…</button>
+      <button type="button" data-act="moveMode">⇆ Program átvitele másik üzemmódba, oldalra…</button>
+      <button type="button" data-act="ref">⌖ Referenciapontok…</button>
+    </div>
+  </section>
+  <section>
+    <button type="button" class="mh" aria-haspopup="true" aria-expanded="false">Nézet</button>
+    <div class="mi">
+      <span class="menu-cap lathe-only">Revolverek</span>
+      <button type="button" class="lathe-only" data-act="layoutS">◻ Egy revolver (sima eszterga)</button>
+      <button type="button" class="lathe-only" data-act="layoutD">◫ Két revolver</button>
+      <button type="button" class="lathe-only" data-act="layoutL">◧ Két revolverből csak a bal</button>
+      <button type="button" class="lathe-only" data-act="layoutR">◨ Két revolverből csak a jobb</button>
+      <hr class="lathe-only">
+      <button type="button" data-act="finish" class="lathe-only">◠ Kész kontúr a lapka szerint</button>
+      <button type="button" data-act="comp">⊙ Korrekciós pálya (G41/G42) mutatása / elrejtése</button>
+      <button type="button" data-act="grid">▦ Segédrács</button>
+      <button type="button" data-act="fit">⤢ Illesztés az ablakhoz</button>
+      <hr>
+      <button type="button" data-act="showCode">Kód megjelenítése / elrejtése</button>
+      <button type="button" data-act="showSim">Szimuláció megjelenítése / elrejtése</button>
+    </div>
+  </section>
+  <section>
+    <button type="button" class="mh" aria-haspopup="true" aria-expanded="false">Eszközök</button>
+    <div class="mi">
+      <button type="button" data-act="calc">🧮 Forgácsolási számoló…</button>
+      <button type="button" data-act="theme">🎨 Téma, színek…</button>
+      <button type="button" data-act="settings">⚙ Beállítások…</button>
+    </div>
+  </section>
+  <section>
+    <button type="button" class="mh" aria-haspopup="true" aria-expanded="false">Súgó</button>
+    <div class="mi">
+      <button type="button" data-act="guide">📖 Használati útmutató</button>
+      <button type="button" data-act="about">ℹ Névjegy</button>
+    </div>
+  </section>
+</nav>
+<header class="toolbar">
+  <button id="btnMenu" class="tb" title="Menü">☰</button>
+  <span class="modesw" id="modeSw" title="Üzemmód">
+    <button type="button" data-m="lathe">◐ Eszterga</button><button type="button" data-m="mill">⊕ Marás</button><button type="button" data-m="mt" title="Esztergamaró központ (X Y Z, B fej, C orsó)">⊗ Eszt.-marás</button>
+  </span>
+  <label class="tb-lbl">Gép
+    <span class="mcombo" id="mCombo">
+      <input id="machineIn" type="text" autocomplete="off" spellcheck="false" placeholder="gép neve…" title="Melyik gépé ez a program? Írd be, vagy válassz a listából (▾). Új név = új gép a mostani beállításaival.">
+      <button type="button" id="machineDrop" title="Gépek listája"><svg class="ic"><use href="#i-down"/></svg></button>
+      <span class="mlist hidden" id="machineList"></span>
+    </span>
+  </label>
+  <span class="tb-sep"></span>
+  <button id="btnOpenL" class="tb side-L" title="Bal revolver program megnyitása">📂 Bal</button>
+  <button id="btnOpenR" class="tb side-R lathe-only" title="Jobb revolver program megnyitása">📂 Jobb</button>
+  <button id="btnLib" class="tb" title="CNC-Editor könyvtár">🗂 Könyvtár</button>
+  <span class="tb-flex"></span>
+  <button id="btnToggleCode" class="tb toggle on" title="Program megjelenítése / elrejtése">Kód</button>
+  <button id="btnToggleSim" class="tb toggle on" title="Szimuláció megjelenítése / elrejtése">Szim</button>
+  <button id="btnCalc" class="tb" title="Forgácsolási számoló: vágósebesség, fordulat, előtolás">🧮</button>
+  <button id="btnTheme" class="tb" title="Téma választása">🎨</button>
+  <button id="btnSettings" class="tb" title="Beállítások">⚙</button>
+</header>
+
+<main id="ws">
+  <section class="pane code" id="paneL" data-side="L">
+    <div class="pane-head">
+      <span class="tabsw"><button data-tab="L" class="on">BAL</button><button data-tab="R">JOBB</button></span>
+      <b class="side-tag">BAL</b>
+      <span class="fname" id="nameL">—</span>
+      <span class="ph-flex"></span>
+      <button class="ph rare" data-act="newL" title="Új program (vagy alprogram) létrehozása"><svg class="ic"><use href="#i-new"/></svg></button>
+      <button class="ph" data-act="openL" title="Megnyitás"><svg class="ic"><use href="#i-open"/></svg></button>
+      <button class="ph" data-act="saveL" title="Mentés (felülírás)"><svg class="ic"><use href="#i-save"/></svg></button>
+      <button class="ph hist" data-act="undoL" id="undoL" title="Visszavonás (Ctrl+Z)" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button class="ph hist" data-act="redoL" id="redoL" title="Újra (Ctrl+Y)" disabled><svg class="ic"><use href="#i-redo"/></svg></button>
+      <button class="ph rare" data-act="jumpL" title="Szimuláció ugrása a kurzor sorához"><svg class="ic"><use href="#i-jump"/></svg></button>
+      <button class="ph rare" data-act="evalL" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
+      <button class="ph rare" data-act="macroL" title="Makró táblázat (bal)">#</button>
+      <button class="ph rare" data-act="renumL" title="Mondatszámok (N) újraszámozása vagy törlése a hivatkozások megtartásával">N#</button>
+      <button class="ph rare" data-act="refreshL" title="Frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása"><svg class="ic"><use href="#i-refresh"/></svg></button>
+      <button class="ph rare" data-act="subL" title="Alprogramok: hívott programok, keresési mappák, betöltés">O+</button>
+      <button class="ph rare" data-act="cmpL" title="Összehasonlítás egy másik nyitott programmal"><svg class="ic"><use href="#i-cmp"/></svg></button>
+      <button class="ph more" data-more="L" title="További műveletek">⋯</button>
+      <button class="ph close" data-act="closeL" title="Bal program (fül) bezárása"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="tabbar hidden" id="tabsL"></div>
+    <div class="pathbar" id="pathL" title=""></div>
+    <div class="editor" id="edL"></div>
+    <div class="subview hidden" id="subvL">
+      <div class="subv-head"><span class="subv-tt"><span class="subv-title" id="subvTL"></span><span class="subv-path" id="subvPL"></span></span><span class="ph-flex"></span>
+        <button class="ph" data-sv="open" title="Az alprogram megnyitása szerkesztésre, új fülön"><svg class="ic"><use href="#i-edit"/></svg></button>
+        <button class="ph" data-sv="big" title="Nagyobb / kisebb"><svg class="ic"><use href="#i-big"/></svg></button>
+        <button class="ph" data-sv="hide" title="Elrejtés (a következő alprogram-hívásnál újra megjelenik)"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <div class="subv-ed" id="subvEL"></div>
+    </div>
+  </section>
+
+  <section class="pane sim" id="paneSim">
+    <div class="sim-area" id="simArea">
+      <div id="stopMsg" class="hidden" role="status"></div>
+      <div class="cvwrap" id="wrapA"><canvas id="cvA"></canvas></div>
+      <div class="cvwrap" id="wrapB"><canvas id="cvB"></canvas></div>
+      <div class="cvwrap hidden" id="wrapM"><canvas id="cvM"></canvas></div>
+      <div class="viewpad" id="millPreset">
+        <button type="button" class="vp-head" id="vpToggle" title="Nézetválasztó kinyitása / becsukása"><span id="sidesLbl">Nézet</span> <span class="vp-arr">▾</span></button>
+        <div class="vp-list" id="vpList"></div>
+        <div class="vp-grid mill-only">
+          <button data-roll="90" title="A nézet elforgatása 90°-kal balra">⟲</button><button data-p="top">Felül</button><button data-roll="-90" title="A nézet elforgatása 90°-kal jobbra">⟳</button><button data-p="lathe" title="Esztergarajz: Z vízszintesen jobbra, X felfelé">Eszterga</button>
+          <button data-p="left">Bal</button><button data-p="front">Elöl</button><button data-p="side">Jobb</button><button data-p="back">Hátul</button>
+          <span></span><button data-p="bottom">Alul</button><span></span><span></span>
+          <button data-p="isoFL">↖</button><button data-p="iso">↗</button><button data-p="isoBL">↙</button><button data-p="isoBR">↘</button>
+        </div>
+      </div>
+    </div>
+    <div class="sim-tools">
+      <div class="seg" id="modeSeg">
+        <button data-mode="info" class="on" title="Pálya érintése: technológia">ℹ</button>
+        <button data-mode="edit" title="Pálya szerkesztése a rajzon: a kód követi (Ctrl+E)">✎</button>
+        <button data-mode="measure" title="Távolság mérése két pont között">📏</button>
+        <button data-mode="zero" title="Mérés a nullponthoz (G54)">⌖</button>
+      </div>
+      <button id="btnGrid" class="toggle" title="Segédrács be / ki (az osztás a Nézet panelen állítható)">▦</button>
+      <button id="btnCof" title="Kontúr eltolás: kijelölt pályarész eltolása X / Z (marón X / Y / Z) irányban, a program javításával">⇲</button>
+      <button id="btnFit" title="Illesztés (dupla koppintás is)">⤢</button>
+      <button id="btnZoomIn" title="Nagyítás">＋</button>
+      <button id="btnZoomOut" title="Kicsinyítés">－</button>
+      <button id="btnLayout" class="lathe-only" title="Két revolver: külön rajzon / két oldalon / egy oldalra tükrözve">◫</button>
+      <button id="btnRotL" class="lathe-only" title="Nézet forgatása 90°-kal balra">⟲</button>
+      <button id="btnRotR" class="lathe-only" title="Nézet forgatása 90°-kal jobbra">⟳</button>
+      <button id="btnOrbit" class="mill-only" title="Húzás: forgatás / mozgatás">↻</button>
+      <button id="btnFuture" class="on" title="Hátralévő pálya halványan">◌</button>
+      <button id="btnLabels" class="on" title="Feliratok, technológia doboz">🏷</button>
+    </div>
+    <div id="probeBar" class="hidden"></div>
+    <div class="sim-bar">
+      <button id="btnStart" title="Vissza a program legelejére, két revolvernél mindkét oldalon (Shift+F5)">⏮</button>
+      <button id="btnPrev" title="Előző mondat">◀▏</button>
+      <button id="btnPlay" class="play" title="Indítás / megállítás (F5, szóköz)">▶</button>
+      <button id="btnNext" title="Következő mondat (F10)">▕▶</button>
+      <button id="btnEnd" title="Végére">⏭</button>
+      <input id="scrub" type="range" min="0" max="10000" value="0">
+      <span id="timeLbl" class="time" data-act="tools" title="Szerszámlista és ciklusidő szerszámonként (kattints)">0.0 / 0.0 s</span>
+      <label class="chk" title="M0 / M1 programozott és opcionális stop: megáll a lejátszás"><input type="checkbox" id="chkStop"> M0/M1</label>
+      <select id="millFrame" class="mill-only" title="Koordináta-rendszer a rajzon">
+        <option value="part">Munkadarab</option><option value="prog">Program (G54…)</option><option value="mach">Gép</option>
+      </select>
+      <select id="speedSel" title="Sebesség">
+        <option value="0.25">¼×</option><option value="0.5">½×</option><option value="1">1×</option>
+        <option value="2">2×</option><option value="5" selected>5×</option><option value="10">10×</option>
+        <option value="25">25×</option><option value="50">50×</option><option value="100">100×</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="pane code" id="paneR" data-side="R">
+    <div class="pane-head">
+      <span class="tabsw"><button data-tab="L">BAL</button><button data-tab="R" class="on">JOBB</button></span>
+      <b class="side-tag">JOBB</b>
+      <span class="fname" id="nameR">—</span>
+      <span class="ph-flex"></span>
+      <button class="ph rare" data-act="newR" title="Új program (vagy alprogram) létrehozása"><svg class="ic"><use href="#i-new"/></svg></button>
+      <button class="ph" data-act="openR" title="Megnyitás"><svg class="ic"><use href="#i-open"/></svg></button>
+      <button class="ph" data-act="saveR" title="Mentés (felülírás)"><svg class="ic"><use href="#i-save"/></svg></button>
+      <button class="ph hist" data-act="undoR" id="undoR" title="Visszavonás (Ctrl+Z)" disabled><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button class="ph hist" data-act="redoR" id="redoR" title="Újra (Ctrl+Y)" disabled><svg class="ic"><use href="#i-redo"/></svg></button>
+      <button class="ph rare" data-act="jumpR" title="Szimuláció ugrása a kurzor sorához"><svg class="ic"><use href="#i-jump"/></svg></button>
+      <button class="ph rare" data-act="evalR" title="A kurzor sorának kiértékelése: makróértékek, képletek eredménye a szimuláció mostani helyén (F9)">fx</button>
+      <button class="ph rare" data-act="macroR" title="Makró táblázat (jobb)">#</button>
+      <button class="ph rare" data-act="renumR" title="Mondatszámok (N) újraszámozása vagy törlése a hivatkozások megtartásával">N#</button>
+      <button class="ph rare" data-act="refreshR" title="Frissítés: alprogramok újraolvasása a lemezről, makrók és szimuláció újraszámolása"><svg class="ic"><use href="#i-refresh"/></svg></button>
+      <button class="ph rare" data-act="subR" title="Alprogramok: hívott programok, keresési mappák, betöltés">O+</button>
+      <button class="ph rare" data-act="cmpR" title="Összehasonlítás egy másik nyitott programmal"><svg class="ic"><use href="#i-cmp"/></svg></button>
+      <button class="ph more" data-more="R" title="További műveletek">⋯</button>
+      <button class="ph close" data-act="closeR" title="Jobb program (fül) bezárása"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="tabbar hidden" id="tabsR"></div>
+    <div class="pathbar" id="pathR" title=""></div>
+    <div class="editor" id="edR"></div>
+    <div class="subview hidden" id="subvR">
+      <div class="subv-head"><span class="subv-tt"><span class="subv-title" id="subvTR"></span><span class="subv-path" id="subvPR"></span></span><span class="ph-flex"></span>
+        <button class="ph" data-sv="open" title="Az alprogram megnyitása szerkesztésre, új fülön"><svg class="ic"><use href="#i-edit"/></svg></button>
+        <button class="ph" data-sv="big" title="Nagyobb / kisebb"><svg class="ic"><use href="#i-big"/></svg></button>
+        <button class="ph" data-sv="hide" title="Elrejtés (a következő alprogram-hívásnál újra megjelenik)"><svg class="ic"><use href="#i-close"/></svg></button></div>
+      <div class="subv-ed" id="subvER"></div>
+    </div>
+  </section>
+</main>
+
+<div id="macroPanel" class="macro-panel hidden"></div>
+<div id="evalPanel" class="eval-panel hidden">
+  <div class="mp-head"><b>fx Sor kiértékelése</b><span class="hint" id="evSide"></span><span class="ph-flex"></span>
+    <button type="button" id="evRefresh" title="Frissítés a szimuláció mostani helyére (F9)">⟳</button>
+    <button type="button" id="evClose" title="Bezár">✕</button></div>
+  <div class="ev-body" id="evBody"></div>
+</div>
+
+<div id="cofPanel" class="eval-panel cof-panel hidden">
+  <div class="mp-head"><b>⇲ Kontúr eltolás</b><span class="hint" id="cofSide"></span><span class="ph-flex"></span>
+    <button type="button" id="cofClose" title="Bezár">✕</button></div>
+  <div class="ev-body" id="cofBody"></div>
+</div>
+
+<footer class="status">
+  <span id="stCursor" class="st-c"></span>
+  <span id="stMain" class="st-m">Kész.</span>
+  <span id="stWarn" class="st-w"></span>
+</footer>
+
+
+<script src="app.js"></script>
+</body>
+</html>
