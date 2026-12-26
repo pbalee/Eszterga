@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.32.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.32.1** · Készítő: **pbalee**
 
 ---
 

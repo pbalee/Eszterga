@@ -51,6 +51,7 @@ Kapcsold be a **✎** gombbal, vagy **Ctrl+E**. Amit a rajzon elmozdítasz vagy 
 
 - Kattints egy vonalra vagy egy sarokra. **Ctrl** vagy **Shift** mellett több elemet is kijelölhetsz.
 - Húzz keretet üres helyről. **Balról jobbra** (kék) azt jelöli ki, ami teljesen benne van, **jobbról balra** (zöld, szaggatott) azt is, amit csak érint.
+- **Telefonon:** koppintással jelölsz ki, a **Több** gombbal egymás után többet is. Az ujjal húzás a rajzot mozgatja, kivéve, ha a már kijelölt elemről indul.
 - A gyorsjárat alapból kimarad a keretből, a sávban lévő pipával bekapcsolható.
 
 **Mozgatás**

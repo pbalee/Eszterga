@@ -49,7 +49,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.32.0';
+const VERSION = '0.32.1';
 
 class App {
   constructor() {
@@ -710,7 +710,7 @@ class App {
     document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
     this.allViews().forEach(v => v.clearOverlays());
     if (this.pe) this.pe.modeChanged();
-    this.status({ edit: 'Pálya szerkesztése: jelölj ki vonalat vagy sarkot. Húzással vagy X, Y, Z billentyűvel és számmal mozdíthatod, Delete töröl, Esc kilép.', info: 'Info mód: érints meg egy pályaszakaszt a technológiához.', measure: 'Mérés: jelölj ki két pontot. A jelölt pontra ugrik, Shifttel nem; görgővel nagyíthatsz, Esc: vége.', zero: 'Nullpont mérés: jelölj ki egy pontot – X/Z a G54 nullponttól.' }[m]);
+    this.status({ edit: this.pe && this.pe.coarse ? 'Pálya szerkesztése' : 'Pálya szerkesztése: jelölj ki vonalat vagy sarkot. Húzással vagy X, Y, Z billentyűvel és számmal mozdíthatod, Delete töröl, Esc kilép.', info: 'Info mód: érints meg egy pályaszakaszt a technológiához.', measure: 'Mérés: jelölj ki két pontot. A jelölt pontra ugrik, Shifttel nem; görgővel nagyíthatsz, Esc: vége.', zero: 'Nullpont mérés: jelölj ki egy pontot – X/Z a G54 nullponttól.' }[m]);
   }
   async afterMachineChange() {
     const t = this.time;

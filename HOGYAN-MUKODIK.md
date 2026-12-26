@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.32.0**-s verzióra.
+Érvényes a **0.32.1**-s verzióra.
 
 ---
 
@@ -224,6 +224,8 @@ A szimuláció a **dokumentált** Fanuc / Mazak EIA szabályokat és a valós pr
 2. `plan`: a művelet után hol legyenek a végpontok. A nem érintett pontok maradnak, a gyorsjárati ráállás és kiállás a mozdított tengelyen együtt megy. A megnyúló ív megtartja a sugarát.
 3. `rewrite`: soronként átírja a szavakat. Abszolút értéknél az eltérés adódik hozzá (makrókifejezésnél `[… + d]`), növekményesnél (U, W, G91) az új lépés kerül be. Ha egy mondat eddig örökölte a koordinátát, a G kódot vagy az előtolást, és ez megváltozna, bekerül a hiányzó szó.
 4. `verify`: az új programot lefuttatja, és mondatonként összeveti a tervvel (típus, végpont, ív, előtolás). Eltérésnél a szöveg nem változik.
+
+Érintőképernyőn nincs keret: az ujjal húzást a nézet kapja meg, hacsak nem kijelölt elemről indul.
 
 A kijelölés sorokra szól, így a többször lefutó sor minden futása együtt mozog; ha a futások más-más értéket kívánnának, a művelet hibaüzenettel leáll.
 

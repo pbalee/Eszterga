@@ -17,6 +17,7 @@ function f3(v) { return v.toFixed(3); }
 export class SimView {
   constructor(canvas, app, sides) {
     this.cv = canvas; this.ctx = canvas.getContext('2d'); this.app = app;
+    canvas.addEventListener('contextrestored', () => this.render());   // a telefon elvette, majd visszaadta a rajzfelületet
     this.sides = sides; this.k = 1; this.ox = 0; this.oy = 0; this.fitted = false;
     this.pointers = new Map(); this.measure = []; this.pick = null; this.lastTap = 0;
     this.needs = false;
