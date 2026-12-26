@@ -1,0 +1,49 @@
+Performing Streamed Install
+Success
+Status: ok
+TotalTime: 4687
+fut: pid=3624 elol=1
+Performing Streamed Install
+Success
+-- uj 1
+Status: ok
+TotalTime: 1460
+fut: pid= elol=0
+-- uj 2
+Status: ok
+TotalTime: 786
+fut: pid=5882 elol=1
+-- uj 3
+Status: ok
+TotalTime: 427
+fut: pid=6117 elol=1
+-- uj 4
+Status: ok
+TotalTime: 421
+fut: pid=6284 elol=1
+devtools: 
+run-as: run-as: package not debuggable: hu.pbalee.eszterga
+Performing Streamed Install
+Success
+Status: ok
+TotalTime: 436
+fut: pid=6543 elol=1
+webview_devtools_remote_6543
+9222
+Chrome/113.0.5672.136 https://localhost/
+platform android i bovitmenyek:SystemBars,CncFs,CapacitorCookies,WebView,CapacitorHttp
+beolvasás: G0 X60. Z2. | G1 X40. F0.25 | Z-35.5 | M30
+második olvasat: felismerve: GO X60. Z2. · 91%
+figyelmeztetés: nincs
+tiltott betöltés: nincs
+beallitas mentes ok
+pelda 105.18823274752813
+== naplo
+12-26 15:07:32.317   522   550 I ActivityManager: Killing 3624:hu.pbalee.eszterga/u0a192 (adj 0): stop hu.pbalee.eszterga due to installPackageLI
+12-26 15:07:56.573   522  2653 I ActivityManager: Process com.google.android.gms (pid 1439) has died: fg  BTOP
+12-26 15:07:56.628   522   594 I ActivityManager: Process com.google.android.gms.persistent (pid 1401) has died: fg  BTOP
+12-26 15:07:56.629   522   594 I ActivityManager: Killing 5054:hu.pbalee.eszterga/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-26 15:07:57.970   522  2197 I ActivityManager: Process com.google.android.gms.ui (pid 4381) has died: fg  SVC 
+12-26 15:08:27.400   522   536 I ActivityManager: Killing 5882:hu.pbalee.eszterga/u0a192 (adj 0): stop hu.pbalee.eszterga due to from pid 6074
+12-26 15:08:50.951   522   593 I ActivityManager: Killing 6117:hu.pbalee.eszterga/u0a192 (adj 0): stop hu.pbalee.eszterga due to from pid 6268
+12-26 15:09:14.475   522   932 I ActivityManager: Killing 6284:hu.pbalee.eszterga/u0a192 (adj 0): stop hu.pbalee.eszterga due to from pid 6471
