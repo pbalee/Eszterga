@@ -1,4 +1,5 @@
 // Ablakok közös viselkedése: vonszolás a fejlécnél fogva, és a telefon Vissza gombja (mindig a legfelső dolgot zárja be).
+import { closeMenu } from './menubar.js';
 const place = new Map();   // hova húzta a felhasználó az azonos nevű ablakot (a program bezárásáig)
 
 export function dragWindow(win, head, key) {
@@ -30,7 +31,8 @@ export function closeTop(app) {
   if (dl) { if (dl.dispatchEvent(new Event('cancel', { cancelable: true })) && dl.open) dl.close(); return true; }
   const sh = app.shell;
   if (sh && sh.pop) { sh.closePopups(); return true; }
-  for (const id of ['machineList', 'menu']) { const m = document.getElementById(id); if (seen(m)) { m.classList.add('hidden'); return true; } }
+  if (closeMenu()) return true;
+  for (const id of ['machineList']) { const m = document.getElementById(id); if (seen(m)) { m.classList.add('hidden'); return true; } }
   if (app.cmpView) { app.cmpView.close(); return true; }
   if (app.cof && app.cof.cancelPick()) return true;
   for (const [id, btn] of [['cofPanel', '#cofClose'], ['evalPanel', '#evClose'], ['calcPanel', '[data-close]'], ['colorPanel', '[data-close]'], ['macroPanel', '[data-a=close]']]) {

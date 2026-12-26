@@ -20,6 +20,7 @@ import { dragWindow, closeTop } from './ui/windows.js';
 import { NumPad } from './ui/numpad.js';
 import { openGuide } from './ui/guide.js';
 import { useBrowser } from './ui/filebrowser.js';
+import { bindMenu, closeMenu } from './ui/menubar.js';
 import { toolShape, toolNum, noseOf } from './cnc/lathetool.js';
 import { compLathe, compMill } from './cnc/comp.js';
 import { finishContour } from './cnc/finish.js';
@@ -41,7 +42,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.23.1';
+const VERSION = '0.24.0';
 
 class App {
   constructor() {
@@ -108,7 +109,7 @@ class App {
     window.addEventListener('pagehide', () => this.saveSessionNow());
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.saveSessionNow(); });
     this.platform.ensureLibrary && this.platform.ensureLibrary(this.libMachines()).catch(() => {});
-    this.status('Kész. Nyiss meg egy programot (📂), vagy a ☰ menüből tölts be példát.');
+    this.status('Kész. Nyiss meg egy programot (📂), vagy a Fájl menüből tölts be példát.');
     const restored = await this.restoreSession();
     if (location.hash === '#demo' && !restored) this.loadSample();
     if (!this.settings.safetyAck && location.hash !== '#demo') setTimeout(() => this.safetyNotice(true), 300);
@@ -119,7 +120,7 @@ class App {
     <p>Nem garantálja a CNC-program tényleges gépi végrehajtásának helyességét vagy biztonságosságát. A szimuláció nem helyettesíti a gépgyártói dokumentációt, a vezérlő tényleges viselkedésének ellenőrzését, az ütközésvizsgálatot, valamint a megfelelő biztonsági eljárásokat. Anyagleválasztást és ütközést nem vizsgál, egyes ciklusokat és funkciókat nem vagy csak egyszerűsítve szimulál.</p>
     <p>A programot a gépen kizárólag megfelelő szakmai ellenőrzés után futtasd (próbafutás csökkentett előtolással, egyes mondatos léptetés, biztonságos távolság).</p>`;
   safetyNotice(first) {
-    this.dialog({ title: '⚠ Biztonsági figyelmeztetés', body: App.SAFETY_HTML + (first ? '<p class="hint">Ez az ablak csak egyszer jelenik meg; később a ☰ → Névjegy alatt is elolvasható.</p>' : ''),
+    this.dialog({ title: '⚠ Biztonsági figyelmeztetés', body: App.SAFETY_HTML + (first ? '<p class="hint">Ez az ablak csak egyszer jelenik meg; később a Súgó → Névjegy alatt is elolvasható.</p>' : ''),
       buttons: [['Megértettem', 'ok', true]], onClose: () => { if (!this.settings.safetyAck) { this.settings.safetyAck = VERSION; this.saveSettings(); } } });
   }
   // a programmal szállított licencjegyzék megjelenítése
@@ -491,6 +492,12 @@ class App {
     document.body.dataset.single = single ? '1' : '0';
     $('#paneL .side-tag').textContent = mill || single ? 'PROGRAM' : 'BAL';
     $('#paneR .side-tag').textContent = single ? 'PROGRAM' : 'JOBB';
+    // egy programnál a menü nem mond bal / jobb oldalt
+    for (const b of document.querySelectorAll('#menu [data-act$="L"], #menu [data-act$="R"]')) {
+      if (b.dataset.act.startsWith('layout')) continue;
+      const t = b.dataset.t || (b.dataset.t = b.textContent);
+      b.textContent = mill || single ? t.replace(/ (bal|jobb) program/, ' program').replace(/(Bal|Jobb) (program|mentése)/, (_, s, w) => w === 'program' ? 'Program' : 'Program mentése').replace(/ \((bal|jobb)\)/, '') : t;
+    }
     $('#wrapM').classList.toggle('hidden', !mill);
     $('#wrapA').classList.toggle('hidden', mill);
     this.updateMillPresetUi();
@@ -533,11 +540,10 @@ class App {
   bindUi() {
     const menu = $('#menu');
     if (!this.platform.quit) menu.querySelectorAll('.only-quit').forEach(x => x.remove());
-    $('#btnMenu').onclick = (e) => { e.stopPropagation(); menu.classList.toggle('hidden'); };
-    document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.classList.add('hidden'); });
+    bindMenu(menu, $('#btnMenu'));
     document.addEventListener('pointerdown', e => { if (!$('#mCombo').contains(e.target)) $('#machineList').classList.add('hidden'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#machineList').classList.add('hidden'); });
-    document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { menu.classList.add('hidden'); this.action(b.dataset.act); }));
+    document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { closeMenu(); this.action(b.dataset.act); }));
     // telefonon a ritkább fejléc-gombok egy „⋯” menüben
     document.querySelectorAll('.pane-head .ph.more').forEach(b => b.addEventListener('click', (ev) => {
       ev.stopPropagation();
@@ -739,6 +745,8 @@ class App {
       if (a === 'stops') return openStopCheck(this);
       if (a === 'finish') return this.toggleFinish();
       if (a === 'comp') { const v = this.settings.view; v.showComp = v.showComp === false; this.saveSettings(); this.renderViews(); return this.status(v.showComp ? 'Korrekciós pálya (G41/G42) látszik' : 'Korrekciós pálya (G41/G42) elrejtve'); }
+      if (a === 'undo' || a === 'redo') return this.docs[this.focusSide()].editor[a]();
+      const via = { grid: '#btnGrid', fit: '#btnFit', showCode: '#btnToggleCode', showSim: '#btnToggleSim', theme: '#btnTheme' }[a]; if (via) return $(via).click();
       if (a === 'guide') return openGuide(this);
       if (a === 'ltools') { const d = this.dialog({ title: 'Szerszámtábla: a rajzolt szerszám alakja', body: '<div id="ltBox"></div>', buttons: [['Bezárás', null, true]] }); d.classList.add('wide'); return new LatheTools(this).render(d.querySelector('#ltBox'), true); }
       if (a === 'sample') return this.loadSample();
@@ -2309,7 +2317,7 @@ class App {
         <label class="row">Betűtípus (CSS) <input type="text" name="font" value="${esc(S.font || '')}" placeholder="${esc(THEMES[S.theme]?.font || '')}"></label>
         <label class="row">Betűméret a szerkesztőben (px) <input type="number" name="fontSize" min="7" max="32" value="${S.fontSize}"></label>
         <label class="row">Felület mérete (%) <input type="number" name="uiScale" min="60" max="150" step="5" value="${S.uiScale || 100}"></label>
-        <p class="hint">A szerkesztő betűmérete gyorsan is állítható: ☰ → A− / A+, Ctrl + / Ctrl −, vagy érintőképernyőn két ujjal csippentve a kódban.</p>
+        <p class="hint">A szerkesztő betűmérete gyorsan is állítható: Szerkesztés → A− / A+, Ctrl + / Ctrl −, vagy érintőképernyőn két ujjal csippentve a kódban.</p>
         <p class="hint">A szerkesztő és a szimuláció közti szélesség az elválasztó csík húzásával állítható, dupla kattintás visszaállítja.</p>
         <label class="row">Két revolver nézete <select name="layout">${opt('split', S.view.layout, 'Osztott (bal | jobb külön ablak)')}${opt('common', S.view.layout, 'Közös (tengely középen)')}${opt('fold', S.view.layout, 'Egy oldalra tükrözve (külön színnel)')}</select></label>
       </div>

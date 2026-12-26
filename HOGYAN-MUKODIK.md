@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.23.1**-es verzióra.
+Érvényes a **0.24.0**-s verzióra.
 
 ---
 
@@ -10,7 +10,7 @@ Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz e
 
 A program lényege egy **„virtuális vezérlő”**: ugyanazt csinálja, mint a gép vezérlője – soronként olvassa a programot, számolja a makrókat, nyilvántartja a modális állapotot –, csak a motorok mozgatása helyett **vonalakat rajzol** és **időt számol**.
 
-A CNC-s rész (értelmező, makrószámolás, kinematika, ciklusok, rajzolás) teljesen saját kód, ebben a projektben készült – kb. 3500 sor JavaScript (a felülettel együtt kb. 7000). Kész CNC-értelmezőt vagy szimulációs könyvtárat nem használ.
+A CNC-s rész (értelmező, makrószámolás, kinematika, ciklusok, rajzolás) teljesen saját kód, ebben a projektben készült – kb. 4400 sor JavaScript (a felülettel együtt kb. 11900). Kész CNC-értelmezőt vagy szimulációs könyvtárat nem használ.
 
 ```
  NC program (szöveg)
@@ -144,7 +144,7 @@ Ami nem egyértelmű vagy nem szimulált, azt a program **nem hagyja szó nélk�
 
 **Határértékek** (`src/cnc/checks.js`): a lefutott pályán a program megnézi, hogy G96 alatt van-e fordulatkorlát (G50 S) – ha nincs, és a szerszám kis átmérőre megy, kiszámolja, mekkora lenne ott a fordulat; hogy az előtolás illik-e a módhoz (fordulatonként 2 mm fölött, percenként 5 mm alatt gyanús); és hogy esztergán a szerszám nem megy-e a G28 referenciaponton túlra (ott a gép mozgástartományának a vége).
 
-**Anyagleválasztás és gyorsjárat a nyersdarabba** (`src/cnc/stock.js`, csak esztergán, csak ha a gépnél be van kapcsolva a nyersdarab): a darab keresztmetszetét a program egy finom rácsra bontja (sugár × Z). A két revolver mondatait az idővonal szerinti sorrendben veszi. A szerszám alakját nem ismeri, ezért minden előtolásos pontban a mozgásra merőleges két irányba „benéz” (10 mm-en): amerre kevesebb az anyag, ott a szabad oldal, ahonnan a szerszám jön – arrafelé egy 10 mm-es sávot leválaszt. Ha mindkét oldalon tömör anyag van (fúrás, beszúrás), csak a csúcs helyét veszi el. Az egymás melletti fogások így együtt lefedik a leforgácsolt részt, és a kép követi a kontúrt. Egy G0 szakasz akkor hiba, ha legalább 1 mm-re az anyagban halad (a felület menti mozgás nem az).
+**Anyagleválasztás és gyorsjárat a nyersdarabba** (`src/cnc/stock.js`, csak esztergán, csak ha a gépnél be van kapcsolva a nyersdarab): a darab keresztmetszetét a program egy finom rácsra bontja (sugár × Z). A két revolver mondatait az idővonal szerinti sorrendben veszi. Ha a szerszám lapkája meg van adva, a lapka körvonalával választ le (lásd [Esztergaszerszám alakja](#esztergaszerszám-alakja-srccnclathetooljs)). Ha nincs, minden előtolásos pontban a mozgásra merőleges két irányba „benéz” (10 mm-en): amerre kevesebb az anyag, ott a szabad oldal, ahonnan a szerszám jön – arrafelé egy 10 mm-es sávot leválaszt. Ha mindkét oldalon tömör anyag van (fúrás, beszúrás), csak a csúcs helyét veszi el. Az egymás melletti fogások így együtt lefedik a leforgácsolt részt, és a kép követi a kontúrt. Egy G0 szakasz akkor hiba, ha legalább 1 mm-re az anyagban halad (a felület menti mozgás nem az).
 
 ## 5. Idővonal (`src/cnc/timeline.js`)
 
@@ -156,7 +156,7 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 
 - **Eszterga (2D)**: vízszintes nézetben (egy revolver) Z jobbra, X felfelé; függőlegesben a bal revolver a bal oldalon (tükrözve), a jobb a jobbon, Z felfelé. Egyetlen leképezés (`P(oldal, r, z)`) és annak megfordítása (`toWorld`) dönti el, hol jelenik meg egy pont – a mérés, a kijelölés és a nagyítás is ezen megy át. Az ívek pontokra bontva, a vonalstílus a mozgás típusa szerint (G0 piros szaggatott, G1 zöld, G28/G53 szürke pontozott).
 - **Eszterga nézet forgatása**: a pont képernyőre vetítése egy 2×2-es mátrix (`M`): az alap a függőleges vagy a vízszintes kép, erre jön a gépnél megjegyzett forgatás (tetszőleges szög, Shift + jobb egérgombos húzással). A jobb egérgombos húzás ezen felül térben billent (`m.viewTilt` = [függőleges, vízszintes tengely körüli szög]): a megmunkálás síkját és a rá merőleges Y irányt a képernyő terében elfordítja, és merőlegesen vetít. Ez a sík pontjaira továbbra is egy 2×2-es (most már nem ortogonális) leképezés, ezért a pálya, a mérés és a nyersdarab rajza változatlan kóddal megy, a visszaszámolás pedig a mátrix inverzével. A térbeli pontokhoz (a nyersdarab forgástestének gyűrűi és alkotói, a kontúr két alkotója) a 2×3-as `M3` mátrix tartozik. A mérés és a kijelölés ennek a megfordításával (a mátrix transzponáltjával) számol vissza, az illesztés pedig a pálya befoglaló téglalapjának elforgatott sarkaiból.
-- **Nézetek**: a szimuláció jobb alsó sarkában lévő, kinyitható nézetválasztó (az eszközsáv mellé igazítva, hogy ne takarják egymást) üzemmódonként mást kínál. Esztergán a nevezetes nézetek (`LATHE_VIEWS`) egyszerre állítják a kép irányát (`orient`, két revolvernél 90°-os `viewRot`), nullázzák a szabad forgatást, és beállítják a `viewTilt`-et (felülnézet: 0° / 90°, izometrikus: 45° / 35°). A revolverek választása (☰ menü) a `sides` és a `turrets` (1 = sima eszterga, 2 = két revolveres gép) értéket írja, a nézet iránya megmarad. Egyrevolveres gépen (`isSingle()`) a feliratok „Program”-ot mondanak bal / jobb helyett. Esztergán a revolverek számát és a képet (sima eszterga = vízszintes, két revolver = függőleges) a gép beállításaiba írja (`sides`, `orient`). Marón és esztergamarón a 3D nézet irányát (előre megadott forgatási szögek, „preset”) gépenként megjegyzi (`viewPreset`), így üzemmód- vagy gépváltás után ugyanaz a nézet jön vissza; esztergamarón itt választható a kivitel is (vízszintes / függőleges).
+- **Nézetek**: a szimuláció jobb alsó sarkában lévő, kinyitható nézetválasztó (az eszközsáv mellé igazítva, hogy ne takarják egymást) üzemmódonként mást kínál. Esztergán a nevezetes nézetek (`LATHE_VIEWS`) egyszerre állítják a kép irányát (`orient`, két revolvernél 90°-os `viewRot`), nullázzák a szabad forgatást, és beállítják a `viewTilt`-et (felülnézet: 0° / 90°, izometrikus: 45° / 35°). A revolverek választása (Nézet menü) a `sides` és a `turrets` (1 = sima eszterga, 2 = két revolveres gép) értéket írja, a nézet iránya megmarad. Egyrevolveres gépen (`isSingle()`) a feliratok „Program”-ot mondanak bal / jobb helyett. Esztergán a revolverek számát és a képet (sima eszterga = vízszintes, két revolver = függőleges) a gép beállításaiba írja (`sides`, `orient`). Marón és esztergamarón a 3D nézet irányát (előre megadott forgatási szögek, „preset”) gépenként megjegyzi (`viewPreset`), így üzemmód- vagy gépváltás után ugyanaz a nézet jön vissza; esztergamarón itt választható a kivitel is (vízszintes / függőleges).
 - **Maró nyersdarab**: téglatest vagy függőleges tengelyű henger (furattal), a G54-hez képest. Csak rajz: a sarkokat / köríveket a 3D vetítés a képre viszi, a program egy halvány, kitöltött burkot (konvex burok) és szaggatott éleket rajzol. Gépi nézetben a G54 eltolásával kerül a helyére.
 - **Marás, esztergamarás (3D)**: a pontokat néhány **forgatási képlet** (balra-jobbra fordítás, döntés, 90°-os elforgatás) a képernyő síkjára vetíti – ennyi az egész „3D-motor”. A nézetgombok csak ezeket a szögeket állítják be. A szerszám teste a szerszámtábla szerinti átmérővel, hosszal és csúcs alakkal rajzolódik: a test körgyűrűinek vetületét a program egy burkoló sokszöggel köti össze.
 - **Anyag (eszterga, ha be van kapcsolva a nyersdarab)**: a nyersdarab keresztmetszete egy finom rács; minden cellához feljegyzi, mikor választotta le a szerszám. Rajzoláskor csak összehasonlítja a cellák idejét a lejátszás idejével, és soronként összevont téglalapokkal festi meg, ami még megvan – ezért a lejátszás közben is gyors.
@@ -210,7 +210,7 @@ A `test/run.mjs` önellenőrzés minden fordítás előtt lefut, és ismert ered
 
 ## Korlátok
 
-A szimuláció a **dokumentált** Fanuc / Mazak EIA szabályokat és a valós programokon szerzett tapasztalatot követi, nem a gyári vezérlőszoftvert. Gépi paraméterektől függő apróságokban (pl. egyes ciklusok pontos útja, alapértelmezett módok) eltérhet a valódi géptől. Az anyagleválasztás egyszerűsített (a szerszám alakja nélkül), ütközést csak a gyorsjárat és a nyersdarab között vizsgál. A nem szimulált funkciók listája a [README Korlátok](README.md#korlátok) részében.
+A szimuláció a **dokumentált** Fanuc / Mazak EIA szabályokat és a valós programokon szerzett tapasztalatot követi, nem a gyári vezérlőszoftvert. Gépi paraméterektől függő apróságokban (pl. egyes ciklusok pontos útja, alapértelmezett módok) eltérhet a valódi géptől. Az anyagleválasztás a szerszámtáblában megadott alakkal számol, enélkül becsül, ütközést csak a gyorsjárat és a nyersdarab között vizsgál. A nem szimulált funkciók listája a [README Korlátok](README.md#korlátok) részében.
 
 ## Kontúr eltolás
 

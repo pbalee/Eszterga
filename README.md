@@ -8,13 +8,13 @@ CNC program szerkesztő és szerszámpálya-szimulátor **esztergákhoz** (egy v
 
 > Hogyan működik belül (értelmező, makrók, ciklusok, rajzolás)? → **[HOGYAN-MUKODIK.md](HOGYAN-MUKODIK.md)**
 
-> **[Használati útmutató képekkel](docs/UTMUTATO.md)** ([PDF](docs/Eszterga-utmutato.pdf)). A programban is megvan: ☰ → *Használati útmutató*.
+> **[Használati útmutató képekkel](docs/UTMUTATO.md)** ([PDF](docs/Eszterga-utmutato.pdf)). A programban is megvan: Súgó → *Használati útmutató*.
 
 Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.github.io/Eszterga/): **Android (APK)**, **Windows (hordozható, telepítés nélkül)**, **Arch Linux (pacman csomag / AppImage)**.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.23.1** · Készítő: **pbalee**
+Jelenlegi verzió: **0.24.0** · Készítő: **pbalee**
 
 ---
 
@@ -24,7 +24,7 @@ Jelenlegi verzió: **0.23.1** · Készítő: **pbalee**
 - [Telepítés és futtatás](#telepítés-és-futtatás) – [Windows](#windows) · [Arch Linux](#arch-linux) · [Android](#android)
 - [Első lépések](#első-lépések)
 - [A felület](#a-felület)
-- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Program fényképről](#program-fényképről) · [Sinumerik](#siemens-sinumerik-programok) · [Szerszámlista, beállítólap](#szerszámlista-ciklusidő-beállítólap) · [Mondatszámok](#mondatszámok-n) · [Alprogramok](#alprogramok) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
+- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Program fényképről](#program-fényképről) · [Sinumerik](#siemens-sinumerik-programok) · [Szerszámlista, beállítólap](#szerszámlista-ciklusidő-beállítólap) · [Mondatszámok](#mondatszámok-n) · [Alprogramok](#alprogramok) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép-esztergamaró) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
 - [Gépek és beállítások](#gépek-és-beállítások)
 - [Adatmappa](#adatmappa)
 - [Billentyűk és mozdulatok](#billentyűk-és-mozdulatok)
@@ -32,6 +32,7 @@ Jelenlegi verzió: **0.23.1** · Készítő: **pbalee**
 - [Fejlesztés](#fejlesztés)
 - [Licencek](#licencek)
 - [Hogyan működik? (külön leírás)](HOGYAN-MUKODIK.md)
+- [Változások verziónként](VALTOZASOK.md)
 
 ---
 
@@ -51,7 +52,7 @@ Minden fájl a **[Legújabb fordítás](https://github.com/pbalee/Eszterga/relea
 
 A **webes változat** ugyanaz a program, minden feltöltés után automatikusan frissül. Minden a saját gépeden / telefonodon fut – a programjaid és a beolvasott fényképek nem kerülnek fel sehová, a beállítások és a könyvtár a böngészőben maradnak. Chrome-ban és Edge-ben a megnyitott fájlt a helyére menti, és egy egész mappát is megnyithatsz könyvtárnak; más böngészőben (Firefox, Safari) a mentés letöltésként érkezik. A fényképes beolvasás része (~30 MB) csak az első használatkor töltődik le.
 
-A programban a verziót a ☰ → **Névjegy** mutatja.
+A programban a verziót a Súgó → **Névjegy** mutatja.
 
 ---
 
@@ -128,9 +129,9 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 
 ## Első lépések
 
-1. **Üzemmód**: az eszköztár bal szélén válassz: **Eszterga | Marás | Eszt.-marás**. A megnyitott programok közösek: ha másik gépet választasz, a program, amin dolgozol, megy vele (a nem mentett módosítás is). Minden fül megjegyzi a saját gépét, a fülre kattintva a program magától arra vált. Ha egy programot rossz üzemmódban nyitsz meg (pl. maróprogramot Esztergában), a program felismeri (G43, M6, Y tengely – illetve G96, G50 S, T0101, U/W), és felajánlja az átvitelt; később is: ☰ → **Program átvitele másik üzemmódba…** (a fájl és a nem mentett módosítás megmarad).
-2. **Gép**: a Gép mezőbe írd be a gép nevét (vagy válassz a ▾ listából). Új név = új gép a mostani beállításokkal. A **nézetet** a szimuláció jobb alsó sarkában lévő, kinyitható **„Nézet: …”** panelen választod: esztergán a nevezetes irányok (*Sima eszterga*, *Függőleges eszterga*, *Felülnézet*, *Izometrikus*) és a ±90° forgatás; marón a nézet iránya; esztergamarón a kivitel és a nézet iránya. Esztergán a **revolvereket** (egy revolver / két revolver / két revolverből csak a bal vagy a jobb) a ☰ menüben választod.
-3. **Program megnyitása**: 📂 **Bal** / 📂 **Jobb** (esztergán), 📂 **Megnyitás** (marón és esztergamarón), 🗂 **Könyvtár**, vagy asztali gépen egyszerűen **húzd be a fájlt** az ablakba (új fülön nyílik). Példa: ☰ → **Példa betöltése** (kitalált program – esztergán kétrevolveres, esztergamarón B/C tengelyes).
+1. **Üzemmód**: az eszköztár bal szélén válassz: **Eszterga | Marás | Eszt.-marás**. A megnyitott programok közösek: ha másik gépet választasz, a program, amin dolgozol, megy vele (a nem mentett módosítás is). Minden fül megjegyzi a saját gépét, a fülre kattintva a program magától arra vált. Ha egy programot rossz üzemmódban nyitsz meg (pl. maróprogramot Esztergában), a program felismeri (G43, M6, Y tengely – illetve G96, G50 S, T0101, U/W), és felajánlja az átvitelt; később is: Program → **Program átvitele másik üzemmódba…** (a fájl és a nem mentett módosítás megmarad).
+2. **Gép**: a Gép mezőbe írd be a gép nevét (vagy válassz a ▾ listából). Új név = új gép a mostani beállításokkal. A **nézetet** a szimuláció jobb alsó sarkában lévő, kinyitható **„Nézet: …”** panelen választod: esztergán a nevezetes irányok (*Sima eszterga*, *Függőleges eszterga*, *Felülnézet*, *Izometrikus*) és a ±90° forgatás; marón a nézet iránya; esztergamarón a kivitel és a nézet iránya. Esztergán a **revolvereket** (egy revolver / két revolver / két revolverből csak a bal vagy a jobb) a Nézet menüben választod.
+3. **Program megnyitása**: 📂 **Bal** / 📂 **Jobb** (esztergán), 📂 **Megnyitás** (marón és esztergamarón), 🗂 **Könyvtár**, vagy asztali gépen egyszerűen **húzd be a fájlt** az ablakba (új fülön nyílik). Példa: Fájl → **Példa betöltése** (kitalált program – esztergán kétrevolveres, esztergamarón B/C tengelyes).
 4. **Esztergán első futtatáskor** a program kéri a bal és jobb **referenciapontot** (G28) – gépenként egyszer kell megadni. Esztergamarón a **kivitelt** (vízszintes / függőleges) a nézet lenyílóban, a **nyersdarabot** (Ø × hossz) a ⚙ Beállításokban add meg (a kivitel a szimuláció Nézet panelján); esztergán a nyersdarab nem kötelező (⚙ → Gép → *Nyersdarab használata*).
 5. **Lejátszás**: ▶ (F5), léptetés ◀▏ ▕▶ (F10), csúszka, sebesség.
 6. **Makrók**: a **#** gombbal nyílik a makró táblázat – a futás előtt itt add meg a programnak szükséges értékeket (a piros sorok hiányoznak).
@@ -140,8 +141,9 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 ## A felület
 
 ```
-┌ Eszköztár ─────────────────────────────────────────────────────────────────────┐
-│ ☰ [Eszterga|Marás|Eszt.-marás] Gép [név ▾] [nézet ▾] 📂 🗂    Kód Szim 🎨 ⚙ │
+┌────────────────────────────────────────────────────────────────────────────────┐
+│ Fájl  Szerkesztés  Program  Nézet  Eszközök  Súgó                              │
+│ [Eszterga|Marás|Eszt.-marás] Gép [név ▾] 📂 🗂             Kód Szim 🧮 🎨 ⚙   │
 ├ Bal kód ─────────────────┬ Szimuláció ──────────────────────┬ Jobb kód ──────────┤
 │ név [gép] 📄📂💾↶↷⤓fx#N#⟳O+⇄✕│ pálya, szerszám, doboz     ℹ 📏 ⌖ │ (ugyanaz)          │
 │ fülek: O1000 | O1000 ＋   │                            ⤢ ＋ － │                    │
@@ -151,6 +153,17 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 └──────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+**Menü**: gépen menüsor az ablak tetején, telefonon a ☰ gomb nyitja, ott a csoportok egymás alatt nyílnak ki.
+
+| Menü | Mi van benne |
+|---|---|
+| Fájl | új program, megnyitás, könyvtár, beolvasás fényképről, példa, mentés, bezárás, kilépés |
+| Szerkesztés | visszavonás, kontúr eltolása, mondatszámok, összehasonlítás, betűméret |
+| Program | makrók, alprogramok, szerszámtábla, szerszámlista és ciklusidő, megállás-próba, átvitel másik üzemmódba, referenciapontok |
+| Nézet | revolverek, kész kontúr, korrekciós pálya, segédrács, illesztés, kód és szimuláció elrejtése |
+| Eszközök | forgácsolási számoló, téma, beállítások |
+| Súgó | használati útmutató, névjegy |
+
 A fejléc alatt apró betűvel látszik, **melyik mappában van** a szerkesztőben látható program (pl. `📁 Belső tár/CNC/PELDA/BAL/O0001`; hosszú útvonalnál az eleje rövidül). Androidon a tárhely neve olvasható alakban jelenik meg (*Belső tár*, *SD / USB*, *Letöltések*).
 
 Kódpanel fejléc gombjai:
@@ -158,7 +171,7 @@ Kódpanel fejléc gombjai:
 | Gomb | Jelentés |
 |---|---|
 | 📂 | megnyitás (új fülön) |
-| 📄 | **új program** vagy alprogram új fülön: eszterga, maró vagy esztergamaró, gép, programszám (pl. `34` → `O0034`), megjegyzés, főprogram (M30) vagy alprogram (M99) – az első 💾 mentéskor kérdezi a helyét és a nevét (☰ menüben is: *Új bal / jobb program*) |
+| 📄 | **új program** vagy alprogram új fülön: eszterga, maró vagy esztergamaró, gép, programszám (pl. `34` → `O0034`), megjegyzés, főprogram (M30) vagy alprogram (M99) – az első 💾 mentéskor kérdezi a helyét és a nevét (Fájl menüben is: *Új bal / jobb program*) |
 | 💾 | mentés az eredeti fájlba (Ctrl+S) |
 | ↶ ↷ | visszavonás / újra (Ctrl+Z / Ctrl+Y vagy Ctrl+Shift+Z) – fülenként külön előzmény |
 | ⤓ | szimuláció ugrása a kurzor sorához (dupla kattintás a sorra ugyanezt teszi) |
@@ -195,14 +208,14 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - **Forgatás**: a szimuláció melletti **⟲ / ⟳** gombokkal 90°-onként, számítógépen a **jobb egérgombbal húzva szabadon, térben (3D)** is: a pálya síkja tetszőlegesen billenthető, a nyersdarab (ha meg van adva) forgástestként, drótvázzal látszik, a sarokban X / Y / Z tengelykereszt. **Shift + jobb gombos húzás**: forgatás a képernyő síkjában. **Jobb klikk** húzás nélkül: a térbeli nézetből vissza a síkba (síkban 90°-ot fordít). A forgatást gépenként megjegyzi.
 - **Szélesség**: asztali gépen a szerkesztő és a szimuláció közti elválasztó csík húzható, a szélességet elrendezésenként (egy szerkesztő / két revolver) megjegyzi; dupla kattintás a csíkon visszaállítja.
 - **Segédrács**: a szimuláció ▦ gombjával kapcsolható be. Halvány, a kép közepén a legerősebb, a szélek felé elhalványul; minden ötödik vonal vastagabb. Az osztást a **Nézet** panel *Segédrács* sorában állítod: *Auto* (a nagyításhoz igazodik), 1, 5, 10, 25, 50 vagy 100 mm – ha a választott osztás a nagyításhoz túl sűrű lenne, tízszereset rajzol. A bal alsó sarokban kiírja a lépést. Esztergán a megmunkálás síkjában van, valódi méretben (X sugár szerint, így a négyzetek egyformák), térbeli nézetben is; marón a G54 nullpont XY síkjában, esztergamarón a munkadarab Z–X síkjában.
-- **Megállás-próba** (☰ menü, csak esztergán): végigpróbálja a makró számlálókhoz (például lapkacsere) kötött `#3000` riasztásokat, és megmutatja, hogy ha az egyik oldal kiáll, a másik vár vagy tovább dolgozik. A makrótáblázat nem változik. A `#3000` a szimulációt is megállítja.
-- **Szerszámtábla esztergán** (☰ menü): szerszámonként megadható a rajzolt lapka alakja, mérete, csúcssugara, állásszöge és a szár. A programozott pont az elméleti csúcs. A beszúró dönthető is. Ha van nyersdarab, az anyagleválasztás is a megadott lapkát követi. A szár ütközését a program nem figyeli.
+- **Megállás-próba** (Program menü, csak esztergán): végigpróbálja a makró számlálókhoz (például lapkacsere) kötött `#3000` riasztásokat, és megmutatja, hogy ha az egyik oldal kiáll, a másik vár vagy tovább dolgozik. A makrótáblázat nem változik. A `#3000` a szimulációt is megállítja.
+- **Szerszámtábla esztergán** (Program menü): szerszámonként megadható a rajzolt lapka alakja, mérete, csúcssugara, állásszöge és a szár. A programozott pont az elméleti csúcs. A beszúró dönthető is. Ha van nyersdarab, az anyagleválasztás is a megadott lapkát követi. A szár ütközését a program nem figyeli.
 - **G41/G42 sugárkorrekció**: a programozott kontúr mellett látszik a szerszám tényleges, sugárral eltolt útja, marón és esztergán is, és a szerszám ezen halad. A sugár a szerszámtáblából jön (marón a programban lévő D szám szerinti sor átmérőjének fele vagy a D sugár, D nélkül a szerszám saját sora, esztergán a lapka csúcssugara). Szól, ha a szerszám nem fér el egy belső sarokban vagy ívben.
 - **Kontúr másolása**: az eltolás ablakában a *Másolás* jelölővel az eredeti is megmarad, és egy vagy több eltolt példány kerül elé vagy utána, köztük kiállással.
 - **Beírható sorszám a kontúr eltolásánál**: a kontúr eleje és vége sorszámmal vagy N számmal is megadható, − / + gombbal léptethető. Esztergán az X eltolás átmérőben (Ø) vagy sugárban (R) is megadható.
-- **Kontúr eltolás (ráhagyás)**: ☰ → *Kontúr eltolás* vagy a szimuláció ⇲ gombja. Jelöld ki a kontúr első és utolsó elemét a szimuláción (◎ gomb, majd érintsd meg a pályát) vagy a sorokat a szerkesztőben, válaszd az irányt (X− / X+, Z− / Z+, marón Y− / Y+ is) és írd be az értéket (esztergán X átmérőben). Az ablak soronként mutatja a változást, a szimuláción narancs a kijelölés, szaggatott az eltolt helyzet; *Alkalmaz* után Ctrl+Z visszavonja. A kijelölt elemek egészükben eltolódnak (az ívek érvényesek maradnak), az előttük lévő bemenő és az utánuk jövő kimenő mozgás igazodik; ha egy mondat nem írta az adott tengelyt, a program beírja (ismert abszolút értékkel, különben esztergán U / W-vel). Képletes értékeknél X[…+0.5] alakot ír. Figyelmeztet, ha a kijelölés ívvel kezdődik vagy ugrást, alprogram-hívást tartalmaz. G71 / G72 ciklusnál a kontúrsorokat (P…Q) a szerkesztőben jelöld ki.
-- **Két nézet**: egyrevolveres gépen alapból **vízszintes**, mint egy esztergarajzon (Z+ jobbra, X+ felfelé); két revolvernél **függőleges**: bal revolver a bal oldalon (X+ balra, tükrözve), jobb a jobb oldalon, Z+ felfelé. A G54 nullpont jelölve. Gépenként átállítható (⚙ → Gép → Nézet). A revolverek a ☰ menüben (és a ⚙ → Gép fülön): **Egy revolver (sima eszterga)**, **Két revolver**, **Két revolverből csak a bal / csak a jobb** – a kép iránya közben megmarad. Sima esztergán nincs bal / jobb: a szerkesztő fejléce *PROGRAM*, a szimuláción nincs oldalfelirat, az állapotsor „Program sor …”-t ír. A **nézetválasztó** minden üzemmódban a szimuláció jobb alsó sarkában van, a felirata mutatja az aktuális nézetet; rákattintva kinyílik / becsukódik (telefonon alapból becsukva). Esztergán a nevezetes nézetek: *Sima eszterga* (Z jobbra, X fel), *Függőleges eszterga* (Z fel, X oldalra), *Felülnézet* (mint marásnál), *Izometrikus (3D)*, valamint ⟲ −90° / ⟳ +90°. Bármilyen szabad forgatás után egy kattintással visszaáll a nevezetes nézet. Marón a nevezetes nézetek rácsa (felül, elöl, oldalt, hátul, alul, ferde nézetek, esztergarajz), esztergamarón ugyanez és a kivitel (vízszintes / függőleges). A választást gépenként megjegyzi, üzemmódváltás után is.
-- **Nyersdarab – nem kötelező** (alapból kikapcsolva, alakos előgyártmánynál nem kell): ⚙ → Gép → *Nyersdarab használata*, Ø × hossz, furat Ø, homlok Z. Bekapcsolva a nézetben **látszik a még meglévő anyag**: lejátszás közben fogy, ahogy a szerszám leválasztja – így ránézésre kiderül, ha valahol anyag maradt. Ha egy **gyorsjárat (G0) a még le nem esztergált anyagba** menne, a sort pirossal jelöli, a mozgást vastag piros vonallal rajzolja, és a ⚠ listába teszi. A szerszám alakját a program nem ismeri: minden forgácsoló mozgásnál megnézi, a pálya melyik oldalán van kevesebb anyag (onnan jön a szerszám), és arrafelé egy 10 mm-es sávot választ le; két revolvernél időrendben mindkettőét. A gyorsjárat csak akkor hiba, ha legalább 1 mm-re az anyagban halad – a felület menti mozgás nem.
+- **Kontúr eltolás (ráhagyás)**: Szerkesztés → *Kontúr eltolás* vagy a szimuláció ⇲ gombja. Jelöld ki a kontúr első és utolsó elemét a szimuláción (◎ gomb, majd érintsd meg a pályát) vagy a sorokat a szerkesztőben, válaszd az irányt (X− / X+, Z− / Z+, marón Y− / Y+ is) és írd be az értéket (esztergán X átmérőben). Az ablak soronként mutatja a változást, a szimuláción narancs a kijelölés, szaggatott az eltolt helyzet; *Alkalmaz* után Ctrl+Z visszavonja. A kijelölt elemek egészükben eltolódnak (az ívek érvényesek maradnak), az előttük lévő bemenő és az utánuk jövő kimenő mozgás igazodik; ha egy mondat nem írta az adott tengelyt, a program beírja (ismert abszolút értékkel, különben esztergán U / W-vel). Képletes értékeknél X[…+0.5] alakot ír. Figyelmeztet, ha a kijelölés ívvel kezdődik vagy ugrást, alprogram-hívást tartalmaz. G71 / G72 ciklusnál a kontúrsorokat (P…Q) a szerkesztőben jelöld ki.
+- **Két nézet**: egyrevolveres gépen alapból **vízszintes**, mint egy esztergarajzon (Z+ jobbra, X+ felfelé); két revolvernél **függőleges**: bal revolver a bal oldalon (X+ balra, tükrözve), jobb a jobb oldalon, Z+ felfelé. A G54 nullpont jelölve. Gépenként átállítható (⚙ → Gép → Nézet). A revolverek a Nézet menüben (és a ⚙ → Gép fülön): **Egy revolver (sima eszterga)**, **Két revolver**, **Két revolverből csak a bal / csak a jobb** – a kép iránya közben megmarad. Sima esztergán nincs bal / jobb: a szerkesztő fejléce *PROGRAM*, a szimuláción nincs oldalfelirat, az állapotsor „Program sor …”-t ír. A **nézetválasztó** minden üzemmódban a szimuláció jobb alsó sarkában van, a felirata mutatja az aktuális nézetet; rákattintva kinyílik / becsukódik (telefonon alapból becsukva). Esztergán a nevezetes nézetek: *Sima eszterga* (Z jobbra, X fel), *Függőleges eszterga* (Z fel, X oldalra), *Felülnézet* (mint marásnál), *Izometrikus (3D)*, valamint ⟲ −90° / ⟳ +90°. Bármilyen szabad forgatás után egy kattintással visszaáll a nevezetes nézet. Marón a nevezetes nézetek rácsa (felül, elöl, oldalt, hátul, alul, ferde nézetek, esztergarajz), esztergamarón ugyanez és a kivitel (vízszintes / függőleges). A választást gépenként megjegyzi, üzemmódváltás után is.
+- **Nyersdarab – nem kötelező** (alapból kikapcsolva, alakos előgyártmánynál nem kell): ⚙ → Gép → *Nyersdarab használata*, Ø × hossz, furat Ø, homlok Z. Bekapcsolva a nézetben **látszik a még meglévő anyag**: lejátszás közben fogy, ahogy a szerszám leválasztja – így ránézésre kiderül, ha valahol anyag maradt. Ha egy **gyorsjárat (G0) a még le nem esztergált anyagba** menne, a sort pirossal jelöli, a mozgást vastag piros vonallal rajzolja, és a ⚠ listába teszi. Ha a szerszám lapkája meg van adva a Szerszámtáblában, a leválasztás annak az alakját követi. Ha nincs, a program becsül: minden forgácsoló mozgásnál megnézi, a pálya melyik oldalán van kevesebb anyag (onnan jön a szerszám), és arrafelé egy 10 mm-es sávot választ le; két revolvernél időrendben mindkettőét. A gyorsjárat csak akkor hiba, ha legalább 1 mm-re az anyagban halad – a felület menti mozgás nem.
 - **Figyelmeztet**, ha a G96 állandó vágósebességhez nincs fordulatkorlát (G50 S) és kis átmérőn elszállna a fordulat, ha az előtolás gyanús (fordulatonként F25 – talán F0.25? –, percenként F0.2 – hiányzik a G99?), vagy ha a szerszám a G28 referenciaponton túlra menne.
 - **Két program párhuzamosan, időarányosan**: az M500–M599 szinkronkódoknál a gyorsabb oldal megvárja a másikat; a szinkronpontok a pályán is látszanak.
 - Egy programnál a szinkronkódok átugorva, a kódban sávozott figyelmeztetéssel.
@@ -249,13 +262,13 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - **Kivitel** a gép beállításaiban: *Vízszintes* vagy *Függőleges* – a programozás ugyanaz, csak a nézet és a gép felépítése más.
 - **G53 nullpont**: ha a program nem adja meg a nullpont-eltolást, a G53 X0 Y0 Z0 (szerszámcsere-hely) helye a G54-hez képest állítható (felső fej és alsó revolver külön) – csak a rajzot befolyásolja.
 - Állítható még: marómód / esztergamód M-kódjai, B és C forgásirány, G2/G3 csere, fordulatkorlát.
-- Példa: ☰ → **Példa betöltése** (kitalált O2000: esztergálás, polár hatlap, radiális és homlok furatok).
+- Példa: Fájl → **Példa betöltése** (kitalált O2000: esztergálás, polár hatlap, radiális és homlok furatok).
 
 Az esztergaciklusok közül a G70–G76 (G270–G276) mind szimulált. Még nem szimulált: a homlok- és palástfúróciklusok (G83–G89), hengerpalást-interpoláció (G7.1), TCP, a darabátadás (az ellenorsó mozgása csak időt ad).
 
 ### Program fényképről
 
-☰ → **📷 Program fényképről…**: a programot nem kell begépelni, elég lefotózni (képernyőről vagy papírról).
+Fájl → **📷 Program fényképről…**: a programot nem kell begépelni, elég lefotózni (képernyőről vagy papírról).
 - **Több kép** is mehet egyszerre (🖼 Képek… / 📷 Fotó): a készítés ideje szerint sorba rendezi, a ▲ ▼ gombokkal átrendezhető, ⟳ elforgatja, ✕ kiveszi.
 - **Két felismerő dolgozik, a készüléken, internet nélkül** – a képek nem kerülnek sehová:
   - egy **neurális hálós** (PaddleOCR – detektáló és sorfelismerő modell, ONNX Runtime-mal), ami fényképen, ferde, rosszul megvilágított, moarés képen is jól olvas; a ferde képet magától kiegyenesíti;
@@ -280,7 +293,7 @@ A nem szimulált részeket (SCALE, MIRROR, POCKET- és egyéb ciklusok) figyelme
 
 ### Szerszámlista, ciklusidő, beállítólap
 
-☰ → **Szerszámlista, ciklusidő, beállítólap…** (vagy kattints az idő kijelzésére a lejátszó mellett):
+Program → **Szerszámlista, ciklusidő, beállítólap…** (vagy kattints az idő kijelzésére a lejátszó mellett):
 - csatornánként (bal / jobb revolver, felső fej / alsó revolver) **minden szerszám**: első sor, kezdés ideje, **ideje**, ebből a forgácsolás, fordulat (S vagy Vc), előtolás, esztergán a megmunkált tartomány (Ø és Z);
 - a sorra kattintva a szimuláció a szerszám első mondatára ugrik;
 - **🖨 Beállítólap nyomtatása**: egy A4-es lap a géppel, dátummal, ciklusidővel, nullpontokkal, nyersdarabbal, szerszámlistával, a szerszámpálya képével és üres sorokkal a megjegyzéseknek. **Beállítólap mentése (HTML)**: ugyanez fájlba – telefonon ezt érdemes használni (böngészőből nyomtatható vagy PDF-be menthető).
@@ -289,17 +302,17 @@ Az idők a szimuláció becslései (gyorsjárat, előtolás és szerszámcsere i
 
 ### Mondatszámok (N)
 
-☰ → **Mondatszámok újraszámozása / törlése…** (vagy a szerkesztő fejlécében az **N#** gomb): újraszámozás minden mondatra vagy csak a meglévő N-ekre (kezdő szám, lépés), illetve az N-ek törlése. A hivatkozások (GOTO, G70–G73 P/Q, M99 P) együtt változnak, törlésnél a hivatkozott N-ek megmaradnak. Ctrl+Z-vel visszavonható.
+Szerkesztés → **Mondatszámok újraszámozása / törlése…** (vagy a szerkesztő fejlécében az **N#** gomb): újraszámozás minden mondatra vagy csak a meglévő N-ekre (kezdő szám, lépés), illetve az N-ek törlése. A hivatkozások (GOTO, G70–G73 P/Q, M99 P) együtt változnak, törlésnél a hivatkozott N-ek megmaradnak. Ctrl+Z-vel visszavonható.
 
 ### Alprogramok
 
-A kódpanel **O+** gombja (vagy ☰ → *Alprogramok*) megnyitja az **Alprogramok** panelt:
+A kódpanel **O+** gombja (vagy Program → *Alprogramok*) megnyitja az **Alprogramok** panelt:
 
 - **Lista**: minden hívott alprogram (az alprogramokból hívottak is, és a változóval hívottak is, pl. `M98 P#501` – ezeket a szimuláció közben derít ki, és újra megkeresi), és hogy honnan jött: ✓ *ugyanebben a fájlban*, ✓ *a főprogram mappája*, ✓ *a gép könyvtára*, ✓ *alprogram-mappa*, ✓ *kézzel* – vagy ✗ *hiányzik* (kihagyva).
 - **Megnyitás**: az alprogram új fülön, szerkeszthetően (mappából / kézzel betöltöttnél az eredeti fájlba menthető). Amíg nyitva van, a főprogram szimulációja a fül – akár még nem mentett – szövegével számol.
 - **Betöltés… / Csere…**: fájl kiválasztása egy adott számhoz. **Több fájl betöltése…** vagy **behúzás a panelre**: több alprogram egyszerre – a fájlban lévő O-szám (`O2000`, `<O2000…>`), ennek híján a fájlnév szerint kerülnek a helyükre.
 - **Keresési sorrend**: 1) ugyanebben a fájlban, 2) a főprogram mappája, 3) a gép könyvtára (`CNC-Editor/<gép>/…`), 4) a gép **alprogram-mappái** – ezeket a panelen adhatod hozzá (＋ Alprogram-mappa hozzáadása…), gépenként megjegyzi. Egy mappán belül így keres: 1) pontos név (`O2000`, `O2000.NC`, `2000.EIA`, `.MIN`, `.TXT`, `.ISO`, `.PRG` …), 2) a fájlnév eleje bármilyen kiterjesztéssel (`O2000.CNC`, `O2000_BAL.NC`, `2000 alprogram.txt`), 3) a fájlok **tartalma**: bármilyen nevű fájl, amelynek az elején `O2000` (vagy `<O2000…>`) áll. Ha valami mégis hiányzik, a panel kiírja, melyik mappákban és hány fájl között keresett.
-- **🧮 Forgácsolási számoló** (fejléc, illetve ☰ menü): vágósebesség, fordulat, átmérő, fogszám, fogankénti, fordulatonkénti és percenkénti előtolás – bármelyiket átírva a többi kiszámolódik (V<sub>c</sub> = π·D·n/1000, f = z·f<sub>z</sub>, v<sub>f</sub> = n·f). Az átmérő és a fogszám mindig marad, amennyit beírtál (fordulat ↔ vágósebesség egymásból számolódik). Esztergálás / marás kapcsoló – marásnál fogszám és fogankénti előtolás (f<sub>z</sub>) is; kész kód (pl. `G97 S1146 M3 F0.2` vagy `S3183 M3 F637`) másolható vagy a kurzorhoz beszúrható. Az utolsó értékeket megjegyzi.
+- **🧮 Forgácsolási számoló** (fejléc, illetve Eszközök menü): vágósebesség, fordulat, átmérő, fogszám, fogankénti, fordulatonkénti és percenkénti előtolás – bármelyiket átírva a többi kiszámolódik (V<sub>c</sub> = π·D·n/1000, f = z·f<sub>z</sub>, v<sub>f</sub> = n·f). Az átmérő és a fogszám mindig marad, amennyit beírtál (fordulat ↔ vágósebesség egymásból számolódik). Esztergálás / marás kapcsoló – marásnál fogszám és fogankénti előtolás (f<sub>z</sub>) is; kész kód (pl. `G97 S1146 M3 F0.2` vagy `S3183 M3 F637`) másolható vagy a kurzorhoz beszúrható. Az utolsó értékeket megjegyzi.
 - **Futó alprogram**: amíg a szimuláció egy másik fájlban lévő alprogramban jár, a kódpanel alján megjelenik az alprogram szövege, a futó sor kiemelve (fejlécben: O-szám, sor, a hívó sor a főprogramban, beágyazott hívásnál a szint, alatta apró betűvel az alprogram fájljának helye). A főprogramban közben a hívó sor (M98 / G65) világít. Gombok: ✎ megnyitás szerkesztésre új fülön (mentés után a főprogram szimulációja és a sáv is azonnal az új szöveget használja – szerkesztés közben is a még nem mentett szöveggel számol), ⇕ nagyobb / kisebb, ✕ elrejtés (a következő alprogram-hívásnál újra megjelenik). Az ugyanabban a fájlban lévő alprogramnál nincs külön sáv: ott a főprogram szerkesztőjében világít a futó sor.
 - **Megjegyzi**: a kézzel betöltött alprogramokat főprogramonként elmenti – legközelebb a főprogram megnyitásakor magától újra betölti őket (ha a fájl még megvan).
 - **Androidon** a tallózással (📂) megnyitott fájl mappáját a rendszer csak külön engedéllyel adja ki. Ha a program alprogramot hív, a program rákérdez: válassz **egyszer egy felsőbb mappát** (pl. ahol a gépek könyvtárai vannak, vagy akár a belső tárhely gyökerét) – utána minden onnan megnyitott főprogram a **saját mappájában** keresi az alprogramjait (a BAL-ból megnyitott a BAL-ban, a JOBB-ból megnyitott a JOBB-ban). Az engedélyek az O+ panelen láthatók és törölhetők. A kézzel megadott alprogram-mappa kétrevolveres gépen oldalanként (bal / jobb) külön van, hogy az azonos nevű alprogramok ne keveredjenek. Böngészőben mappa nem adható meg, ott a több fájl betöltése használható.
@@ -351,7 +364,7 @@ A szimuláció jobb oldali gombjai:
 - **⌖ Nullponthoz**: egy pont koordinátája a G54 nullponthoz képest (marón sugár és szög, esztergamarón az átmérő is).
 - **Ablakok**: gépen minden ablak a fejlécénél fogva odébb húzható, a fejlécre dupla kattintás visszateszi a helyére. Telefonon a rendszer Vissza gombja előbb a nyitott menüt vagy ablakot zárja be.
 - **Adatdobozok a rajzon**: a futó és a rákattintott mondat adatai a szerszám mellett vagy rögzítve, a rajz szélén jelennek meg. A rögzített doboz odébb húzható, dupla kattintásra visszakerül a helyére. Kikapcsolt buboréknál a rákattintott mondat adatai is rögzítve látszanak.
-- **Kész kontúr** esztergán (☰ menü): mutatja, milyen kontúrt ad a programozott út a beállított lapka alakjával. Nem anyagleválasztás: minden fogás a sajátját mutatja. Alapból ki van kapcsolva; ahhoz a szerszámhoz látszik, amelyiknek a lapkája meg van adva a Szerszámtáblában.
+- **Kész kontúr** esztergán (Nézet menü): mutatja, milyen kontúrt ad a programozott út a beállított lapka alakjával. Nem anyagleválasztás: minden fogás a sajátját mutatja. Alapból ki van kapcsolva; ahhoz a szerszámhoz látszik, amelyiknek a lapkája meg van adva a Szerszámtáblában.
 - **Betűméret** a szerkesztőben: Ctrl + görgő.
 - **Mérés célkereszttel**: egérrel vékony szálkereszt jelenik meg a kéz helyett, és kattintás előtt látszik, melyik pontra ugrik (végpont, nullpont, ívközép vagy a pálya egy pontja), a koordinátájával és az első ponttól mért távolsággal. Shifttel nem ugrik pontra, görgővel nagyítható, Esc: vége. Ugyanez a célkereszt jelenik meg a kontúr eltolásánál is, ott a kijelölendő elem emelkedik ki a sorával együtt. Sima nézetben az egér alatti pályaszakasz halványan kiemelkedik.
 - **Esc** kilép a mérésből, vissza info módba.
@@ -383,7 +396,7 @@ A szerkesztő feletti gombok (új, megnyitás, mentés, visszavonás…) saját,
 
 Minden szín egyenként is állítható: ⚙ Beállítások → **Színek** (kód háttér, szimuláció háttér, vonalak, betűk).
 
-Méretek: ⚙ Beállítások → **Betűméret a szerkesztőben** (vagy gyorsan: ☰ → A− / A+, Ctrl + / −, csippentés) és **Felület mérete (%)** – telefonon érdemes kisebbre venni. Androidon a rendszer betűnagyítása nem fújja fel a felületet; a méretet itt lehet állítani.
+Méretek: ⚙ Beállítások → **Betűméret a szerkesztőben** (vagy gyorsan: Szerkesztés → A− / A+, Ctrl + / −, csippentés) és **Felület mérete (%)** – telefonon érdemes kisebbre venni. Androidon a rendszer betűnagyítása nem fújja fel a felületet; a méretet itt lehet állítani.
 
 ---
 
@@ -446,11 +459,12 @@ CNC-Editor/
 | Görgő / két ujj csípés | zoom |
 | Húzás | mozgatás (marón ↻ módban: forgatás) |
 | Jobb gomb vagy Shift+húzás | forgatás (3D – marás, esztergamarás) |
-| Jobb gombbal húzás (eszterga) | a kép szabad forgatása a síkban (a derékszög közelében bepattan) |
+| Jobb gombbal húzás (eszterga) | szabad forgatás térben |
+| Shift + jobb gombbal húzás (eszterga) | forgatás a kép síkjában (a derékszög közelében bepattan) |
 | Jobb klikk (eszterga) | 90°-os forgatás (Shift+jobb klikk: visszafelé) |
 | Dupla koppintás a pályán | illesztés |
 | Fájl behúzása az ablakba | megnyitás új fülön (asztali) |
-| Ctrl + / Ctrl − / Ctrl 0 | a szerkesztő betűmérete nagyobb / kisebb / alap (☰ → A− / A+ is) |
+| Ctrl + / Ctrl − / Ctrl 0 | a szerkesztő betűmérete nagyobb / kisebb / alap (Szerkesztés → A− / A+ is) |
 | Két ujjas csippentés a kódban | a szerkesztő betűmérete (telefon, tablet) |
 | F12 | fejlesztői eszközök (asztali) |
 
@@ -528,7 +542,7 @@ test/run.mjs          önellenőrzés
 
 A program saját kódja MIT-licenc alatt áll (Copyright (c) 2026 pbalee), lásd a [LICENSE](LICENSE) fájlt. A program „ahogy van” (AS IS) kerül átadásra, mindennemű garancia nélkül.
 
-**Külső komponensek:** a teljes, automatikusan generált licencjegyzék – minden ténylegesen a programba kerülő csomag neve, verziója, licence és teljes licencszövege – a **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)** fájlban van. Minden fordításkor újragenerálódik (`scripts/notices.mjs`), és benne van minden kiadásban: Linuxon a program mappájában (`THIRD-PARTY-NOTICES.md`, `LICENSE.txt`, valamint az Electron saját `LICENSE.electron.txt` és `LICENSES.chromium.html` fájlja), Windowson a zip-ben, Androidon és asztali gépen a programban is: ☰ → Névjegy → *teljes licencjegyzék*.
+**Külső komponensek:** a teljes, automatikusan generált licencjegyzék – minden ténylegesen a programba kerülő csomag neve, verziója, licence és teljes licencszövege – a **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)** fájlban van. Minden fordításkor újragenerálódik (`scripts/notices.mjs`), és benne van minden kiadásban: Linuxon a program mappájában (`THIRD-PARTY-NOTICES.md`, `LICENSE.txt`, valamint az Electron saját `LICENSE.electron.txt` és `LICENSES.chromium.html` fájlja), Windowson a zip-ben, Androidon és asztali gépen a programban is: Súgó → Névjegy → *teljes licencjegyzék*.
 
 **Windows:** a programba ténylegesen befordított összes Rust-csomag (a Cargo feloldott függőségi gráfjából, Windows célplatformra) a csomagok saját licencfájljainak teljes szövegével a **[THIRD-PARTY-WINDOWS.md](THIRD-PARTY-WINDOWS.md)** fájlban van; minden Windows-fordításkor újra elkészül (`scripts/rust-notices.mjs`), és a programban is olvasható. A WebView2 a Windows része, a program nem tartalmazza.
 
@@ -573,7 +587,7 @@ Ez a szoftver független fejlesztésű termék. Nem áll kapcsolatban, nem áll 
 
 ### Grafikai elemek
 
-A program ikonja (esztergált kontúr, szerszám, nullpont jel – `build-res/icon.png`, Android ikonok) és az Android indítóképe saját készítésű, ehhez a projekthez rajzolt grafika; ugyanez a licenc (MIT) vonatkozik rájuk. Gyártói logót, képernyőképet vagy más forrásból átvett képet a program nem tartalmaz. A felület ikonjai Unicode-karakterek (a rendszer betűkészletéből).
+A program ikonja (esztergált kontúr, szerszám, nullpont jel – `build-res/icon.png`, Android ikonok) és az Android indítóképe saját készítésű, ehhez a projekthez rajzolt grafika; ugyanez a licenc (MIT) vonatkozik rájuk. Gyártói logót, képernyőképet vagy más forrásból átvett képet a program nem tartalmaz. A felület ikonjai saját, egyszínű rajzok és Unicode-karakterek (a rendszer betűkészletéből).
 
 ### Asztali változat – biztonság
 

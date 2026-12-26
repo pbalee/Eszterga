@@ -1,8 +1,8 @@
 {
   "name": "eszterga-cnc-editor",
   "productName": "Eszterga CNC Editor",
-  "version": "0.23.1",
-  "description": "CNC program szerkesztő és esztergálási szerszámpálya szimulátor két revolveres gépekhez",
+  "version": "0.24.0",
+  "description": "CNC programszerkesztő és szerszámpálya-szimulátor esztergákhoz, marógépekhez és esztergamaró központokhoz",
   "main": "electron/main.cjs",
   "author": {
     "name": "pbalee",
