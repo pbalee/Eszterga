@@ -24,6 +24,7 @@ export class MacroGrid {
         <b># Makró táblázat</b>
         <span class="tabsw2" id="mgTabs"></span>
         <span class="ph-flex"></span>
+        <button type="button" data-a="max" title="Teljes képernyő / vissza">⛶</button>
         <button type="button" data-a="refresh" title="Frissítés: alprogramok újraolvasása, makrók és szimuláció újraszámolása">⟳ Frissítés</button>
         <button type="button" data-a="close" title="Bezár">✕</button>
       </div>
@@ -290,6 +291,7 @@ export class MacroGrid {
   async act(a) {
     const app = this.app;
     if (a === 'close') return this.close();
+    if (a === 'max') return this.root.classList.toggle('maxi');
     if (a === 'refresh') return app.refreshAll();
     if (a === 'add') {
       const n = parseInt(this.root.querySelector('#mgNewN').value, 10);

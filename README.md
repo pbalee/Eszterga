@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.28.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.29.0** · Készítő: **pbalee**
 
 ---
 
@@ -208,6 +208,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - **Forgatás**: a szimuláció melletti **⟲ / ⟳** gombokkal 90°-onként, számítógépen a **jobb egérgombbal húzva szabadon, térben (3D)** is: a pálya síkja tetszőlegesen billenthető, a nyersdarab (ha meg van adva) forgástestként, drótvázzal látszik, a sarokban X / Y / Z tengelykereszt. **Shift + jobb gombos húzás**: forgatás a képernyő síkjában. **Jobb klikk** húzás nélkül: a térbeli nézetből vissza a síkba (síkban 90°-ot fordít). A forgatást gépenként megjegyzi.
 - **Szélesség**: asztali gépen a szerkesztő és a szimuláció közti elválasztó csík húzható, a szélességet elrendezésenként (egy szerkesztő / két revolver) megjegyzi; dupla kattintás a csíkon visszaállítja.
 - **Segédrács**: a szimuláció ▦ gombjával kapcsolható be. Halvány, a kép közepén a legerősebb, a szélek felé elhalványul; minden ötödik vonal vastagabb. Az osztást a **Nézet** panel *Segédrács* sorában állítod: *Auto* (a nagyításhoz igazodik), 1, 5, 10, 25, 50 vagy 100 mm – ha a választott osztás a nagyításhoz túl sűrű lenne, tízszereset rajzol. A bal alsó sarokban kiírja a lépést. Esztergán a megmunkálás síkjában van, valódi méretben (X sugár szerint, így a négyzetek egyformák), térbeli nézetben is; marón a G54 nullpont XY síkjában, esztergamarón a munkadarab Z–X síkjában.
+- **Projektfájl** (Fájl menü): egy teljesen beállított megmunkálás egyetlen `.cncproj` fájlban, programokkal, alprogramokkal, makrókkal, szerszámokkal, nyersdarabbal. A fogadó félnél külön gépként jelenik meg.
 - **Megállás-próba** (Program menü, csak esztergán): végigpróbálja a makró számlálókhoz (például lapkacsere) kötött `#3000` riasztásokat, és megmutatja, hogy ha az egyik oldal kiáll, a másik vár vagy tovább dolgozik. A makrótáblázat nem változik. A `#3000` a szimulációt is megállítja.
 - **Szerszámtábla esztergán** (Program menü): szerszámonként megadható a rajzolt lapka alakja, mérete, csúcssugara, állásszöge és a szár. A programozott pont az elméleti csúcs. A beszúró dönthető is. Ha van nyersdarab, az anyagleválasztás is a megadott lapkát követi. A szár ütközését a program nem figyeli.
 - **Szerszámozás programonként**: a szerszámtábla a programhoz és a géphez tartozik, magától megjegyzi. Átvehető másik programból, névvel menthető, és megadható a gép alapja, amiből az új programok indulnak.
