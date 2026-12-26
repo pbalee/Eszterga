@@ -151,7 +151,16 @@ Minden a **CNC-Editor** mappában van. A `settings.json` fájlban vannak a gépe
 1. A másik gépen zárd be a programot, és másold át az egész mappát.
 2. Indítsd el, és a *⚙ → Adatmappa* alatt azt a mappát válaszd, **amelyikben a CNC-Editor van**.
 
-## 14. Ha valami nem jó
+## 14. Tiszta lap: minden visszaállítása
+
+*⚙ → Adatmappa → Minden visszaállítása*: a program olyan lesz, mint az első indításkor. Alaphelyzetbe kerülnek a gépek, a referenciapontok, a makrók, a szerszámtáblák, a nyersdarabok, a színek és az elrendezés, és bezárulnak a megnyitott programok.
+
+- **A programfájljaid megmaradnak**, és az adatmappa helye sem változik. A még el nem mentett programokat a kérdésnél név szerint kiírja.
+- **Visszacsinálható:** előtte mentés készül a mostani állapotról (`eszterga-visszaallitas-elott.json`). Ugyanott az *Előző állapot visszatöltése* gombbal hozod vissza, a megnyitott programokkal együtt.
+
+A gépenkénti könyvtár a *CNC-Editor* mappában csak akkor jön létre, amikor először mentesz bele. A korábbi változatokból maradt üres mappákat nyugodtan törölheted.
+
+## 15. Ha valami nem jó
 
 | Mit látsz? | Mit tegyél? |
 |---|---|
