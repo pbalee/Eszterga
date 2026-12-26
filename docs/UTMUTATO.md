@@ -7,7 +7,7 @@ Rövid bemutató arról, mit hogyan lehet megcsinálni a programban. A képeken 
 ## 1. Az első öt perc
 
 1. Fent válaszd ki az üzemmódot: **Eszterga**, **Marás** vagy **Eszt.-marás**. Mellette a **Gép** mezőben a gépet.
-2. Nyiss meg egy programot a **📂** gombbal, vagy húzd a fájlt az ablakba. Ha csak nézelődnél: **Fájl → Példa betöltése**.
+2. Nyiss meg egy programot a **📂** gombbal, vagy húzd a fájlt az ablakba. Ha csak nézelődnél: **Fájl → Példa betöltése**. Amit egyszer már megnyitottál, a **Fájl → Legutóbbi fájlok** alatt névvel és mappával megtalálod.
 3. Esztergán az első alkalommal a program megkérdezi a **referenciapontot** (hova megy a G28). Gépenként egyszer kell megadni.
 4. Nyomd meg a **▶** gombot (F5 vagy szóköz).
 

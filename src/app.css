@@ -663,3 +663,5 @@ body[data-mtype="mill"]:not(.is-mt) .turn-only { display: none !important; }
 @media print { #menu { display: none !important; } }
 
 .askclose .dlg-foot button[value=as] { margin-right: auto; } @media (max-width: 600px) { .askclose .dlg-foot { display: grid; grid-template-columns: 1fr 1fr; } .askclose .dlg-foot button[value=as] { margin-right: 0; } }
+
+#recList { margin: 0 0 4px 14px; border-left: 2px solid var(--c-uiAccent); } #recList.hidden { display: none; } #recList button { display: block; width: 100%; max-width: 440px; overflow: hidden; text-overflow: ellipsis; } #recList small { display: block; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #recList p { margin: 4px 12px; max-width: 300px; white-space: normal; opacity: .8; }

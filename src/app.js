@@ -20,7 +20,8 @@ import { dragWindow, closeTop } from './ui/windows.js';
 import { NumPad } from './ui/numpad.js';
 import { openGuide } from './ui/guide.js';
 import { useBrowser } from './ui/filebrowser.js';
-import { bindMenu, closeMenu } from './ui/menubar.js';
+import { addRecent } from './ui/recent.js';
+import { bindMenu, bindRecent, closeMenu } from './ui/menubar.js';
 import { toolShape, toolNum, noseOf } from './cnc/lathetool.js';
 import { compLathe, compMill } from './cnc/comp.js';
 import { finishContour } from './cnc/finish.js';
@@ -42,7 +43,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.25.0';
+const VERSION = '0.26.0';
 
 class App {
   constructor() {
@@ -540,7 +541,7 @@ class App {
   bindUi() {
     const menu = $('#menu');
     if (!this.platform.quit) menu.querySelectorAll('.only-quit').forEach(x => x.remove());
-    bindMenu(menu, $('#btnMenu'));
+    bindMenu(menu, $('#btnMenu')); bindRecent(this);
     document.addEventListener('pointerdown', e => { if (!$('#mCombo').contains(e.target)) $('#machineList').classList.add('hidden'); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#machineList').classList.add('hidden'); });
     document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { closeMenu(); this.action(b.dataset.act); }));
@@ -947,8 +948,8 @@ class App {
   }
   // Megnyitás új fülön (az üres fület újrahasznosítja; ugyanaz a fájl már nyitva: oda vált)
   async loadDoc(side, name, text, ref) {
-    const key = r => r && (r.path || r.uri || (r.tree && r.tree + '|' + r.path)) || null;
-    const k = key(ref);
+    addRecent(name, ref, side);
+    const key = refKeyOf, k = key(ref);
     const same = k ? this.tabs[side].findIndex(t => key(t.ref) === k) : -1;
     let d;
     if (same >= 0 && this.tabs[side][same].dirty) {
@@ -1140,7 +1141,7 @@ class App {
     const d = this.docs[side]; if (!d.loaded) return;
     const r = await this.platform.saveProgramAs(d.name || 'O0001', d.editor.getText(), side);
     if (!r) return;
-    d.name = r.name; d.ref = r.ref; d.dirty = false; this.updateName(side);
+    d.name = r.name; d.ref = r.ref; d.dirty = false; this.updateName(side); addRecent(d.name, d.ref, side);
     this.syncSubText(d, d.editor.getText());
     this.status(`${this.sideProg(side)} mentve: ${d.name}`);
   }
