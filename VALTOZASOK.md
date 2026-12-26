@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.27.1** (2026-12-26): középen álló rombusz, háromszög és négyzet lapkánál a programozott pont az elméleti csúcs (X és Z érintő), eddig Z-ben a csúcssugár közepe volt; a szerszámtáblában átállítható.
 - **0.27.0** (2026-12-26): a szerszámozás a programhoz tartozik, gépenként külön; átvétel másik programból, mentés névvel, a gép alapja.
 - **0.26.0** (2026-12-26): Legutóbbi fájlok a Fájl menüben, névvel és mappával.
 - **0.25.0** (2026-12-26): program bezárásakor Mentés és Mentés másként gomb; ha a program nem használ G54-et (például osztófejes, G56-os), a munkadarab nézet az első használt nullponthoz igazodik.
