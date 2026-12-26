@@ -22,12 +22,14 @@ import { openGuide } from './ui/guide.js';
 import { useBrowser } from './ui/filebrowser.js';
 import { addRecent } from './ui/recent.js';
 import { toolingMixin } from './ui/tooling.js';
+import { sheetMixin } from './ui/sketch.js';
 import { projectMixin, isProject } from './ui/project.js';
 import { resetMixin } from './ui/reset.js';
 import { bindMenu, bindRecent, closeMenu } from './ui/menubar.js';
 import { toolShape, toolNum, noseOf } from './cnc/lathetool.js';
 import { compLathe, compMill } from './cnc/comp.js';
 import { finishContour } from './cnc/finish.js';
+import { buildSurface } from './cnc/surface.js';
 import { evalExpr, exprToString, subExprs } from './cnc/expr.js';
 import { stockOf, simulateStock, rapidWarnings } from './cnc/stock.js';
 import { openToolList } from './ui/toollist.js';
@@ -46,7 +48,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0034, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.30.0';
+const VERSION = '0.31.0';
 
 class App {
   constructor() {
@@ -208,7 +210,7 @@ class App {
       (tabs[s] || []).forEach((d, i) => {
         if (!d.loaded && !d.dirty) return;
         if (i === active[s]) act = list.length;
-        list.push({ name: d.name, ref: this.serRef(d.ref), text: this.docText(d), dirty: !!d.dirty, tooling: d.tooling || undefined, subs: [...(d.manualSubs || new Map())], subInfo: [...(d.manualInfo || new Map())].map(([n, i]) => [n, { name: i.name, ref: this.serRef(i.ref) }]), machine: d.machineId || null });
+        list.push({ name: d.name, ref: this.serRef(d.ref), text: this.docText(d), dirty: !!d.dirty, tooling: d.tooling || undefined, sheet: d.sheet || undefined, subs: [...(d.manualSubs || new Map())], subInfo: [...(d.manualInfo || new Map())].map(([n, i]) => [n, { name: i.name, ref: this.serRef(i.ref) }]), machine: d.machineId || null });
       });
       out[s] = { active: act, tabs: list };
     }
@@ -228,7 +230,7 @@ class App {
       const sdd = sd && sd[s];
       if (sdd && sdd.tabs) for (const t of sdd.tabs) {
         const d = this.newDoc(s);
-        d.name = t.name; d.ref = t.ref; d.loaded = true; d.dirty = !!t.dirty; d.machineId = t.machine || null; d.tooling = this.toolingFor(t.ref) || t.tooling || null;
+        d.name = t.name; d.ref = t.ref; d.loaded = true; d.dirty = !!t.dirty; d.machineId = t.machine || null; d.tooling = this.toolingFor(t.ref) || t.tooling || null; d.sheet = t.sheet || this.sheetFor(t.ref);
         d.manualSubs = new Map(t.subs || []); d.manualInfo = new Map(t.subInfo || []);
         let text = t.text || '';
         // nem módosított fájl: friss tartalom a lemezről, ha elérhető
@@ -978,7 +980,7 @@ class App {
         d = this.newDoc(side); this.tabs[side].push(d); this.active[side] = this.tabs[side].length - 1;
       }
     }
-    d.name = name; d.ref = ref; d.tooling = this.toolingFor(ref); d.loaded = true; d.dirty = false; d.subs = null; d.manualSubs = new Map(); d.manualInfo = new Map(); d.res = null; d.dynCalls = new Set(); d.dynTried = new Set();
+    d.name = name; d.ref = ref; d.tooling = this.toolingFor(ref); d.sheet = this.sheetFor(ref); d.loaded = true; d.dirty = false; d.subs = null; d.manualSubs = new Map(); d.manualInfo = new Map(); d.res = null; d.dynCalls = new Set(); d.dynTried = new Set();
     const nRest = await this.restoreSubs(d, side);
     if (nRest) setTimeout(() => this.status(`${name}: ${nRest} megjegyzett alprogram újra betöltve.`), 600);
     d.machineId = this.settings.machine;
@@ -1145,7 +1147,7 @@ class App {
     const d = this.docs[side]; if (!d.loaded) return;
     const r = await this.platform.saveProgramAs(d.name || 'O0001', d.editor.getText(), side);
     if (!r) return;
-    d.name = r.name; d.ref = r.ref; d.dirty = false; this.updateName(side); addRecent(d.name, d.ref, side); this.keepTooling(d); this.saveSettings();
+    d.name = r.name; d.ref = r.ref; d.dirty = false; this.updateName(side); addRecent(d.name, d.ref, side); this.keepTooling(d); this.keepSheet(d); this.saveSettings();
     this.syncSubText(d, d.editor.getText());
     this.status(`${this.sideProg(side)} mentve: ${d.name}`);
   }
@@ -1153,7 +1155,7 @@ class App {
     const d = this.docs[side]; if (!d.loaded) return;
     const m = this.machine();
     d.ref = await this.platform.saveToLibrary(m.id, this.libSide(side), d.name || 'O0001', d.editor.getText());
-    d.dirty = false; this.keepTooling(d); this.saveSettings(); this.updateName(side);
+    d.dirty = false; this.keepTooling(d); this.keepSheet(d); this.saveSettings(); this.updateName(side);
     this.status(`Mentve a könyvtárba: ${m.name}${this.lone() ? '' : side === 'L' ? '/bal' : '/jobb'}/${d.name}`);
   }
   loadSample() {
@@ -1261,6 +1263,7 @@ class App {
       else d.compWarn = compLathe(d.res.trace, e => { const def = all[s] && all[s][toolNum(e.tool)]; return def ? noseOf(def) : null; });
     }
   }
+  stock() { return !this.isMill() && !this.isMT() ? stockOf(this.machine()) : null; }
   rebuildTimeline() {
     const sides = this.activeSides();
     const chans = {};
@@ -1274,7 +1277,7 @@ class App {
     const dual = sides.length === 2 && this.timeline && this.timeline.dual;
     this.zeroIssues = dual && !this.timeline.stop ? this.checkZero(this.docs.L.res, this.docs.R.res) : [];
     // opcionális nyersdarab: gyorsjárat az anyagba (csak esztergán)
-    const stk = !this.isMill() && !this.isMT() ? stockOf(this.machine()) : null;
+    const stk = this.stock();
     for (const s of SIDES) {
       const d = this.docs[s]; d.stockWarn = [];
       if (d.res) for (const e of d.res.trace) for (const sg of e.segs) if (sg.crash) delete sg.crash;
@@ -1284,6 +1287,7 @@ class App {
     if (stk && this.timeline) {
       const chs = sides.filter(s => this.docs[s].res && this.timeline.ch[s]).map(s => ({ side: s, trace: this.timeline.ch[s].res.trace, t0: this.timeline.ch[s].t0 }));
       this.stockSim = simulateStock(chs, stk, { shape: this.insertOf() });
+      if (this.stockSim) { const sim = this.stockSim, shape = this.insertOf(); let sf; Object.defineProperty(sim, 'surface', { get: () => (sf ||= buildSurface(sim, chs, shape)) }); }   // a megmaradt darab pontos körvonala, csak kérésre
       const hits = this.stockSim ? this.stockSim.hits : [];
       for (const h of hits) h.e.segs[h.seg].crash = true;
       for (const s of sides) this.docs[s].stockWarn = rapidWarnings(hits.filter(h => h.side === s));
@@ -2724,7 +2728,7 @@ function mergeSettings(def, s) {
   return out;
 }
 
-Object.assign(App.prototype, toolingMixin, projectMixin, resetMixin);
+Object.assign(App.prototype, toolingMixin, sheetMixin, projectMixin, resetMixin);
 const app = new App();
 window.cncApp = app;
 app.init();

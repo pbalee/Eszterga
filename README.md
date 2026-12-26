@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.30.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.31.0** · Készítő: **pbalee**
 
 ---
 
@@ -300,7 +300,9 @@ A nem szimulált részeket (SCALE, MIRROR, POCKET- és egyéb ciklusok) figyelme
 Program → **Szerszámlista, ciklusidő, beállítólap…** (vagy kattints az idő kijelzésére a lejátszó mellett):
 - csatornánként (bal / jobb revolver, felső fej / alsó revolver) **minden szerszám**: első sor, kezdés ideje, **ideje**, ebből a forgácsolás, fordulat (S vagy Vc), előtolás, esztergán a megmunkált tartomány (Ø és Z);
 - a sorra kattintva a szimuláció a szerszám első mondatára ugrik;
-- **🖨 Beállítólap nyomtatása**: egy A4-es lap a géppel, dátummal, ciklusidővel, nullpontokkal, nyersdarabbal, szerszámlistával, a szerszámpálya képével és üres sorokkal a megjegyzéseknek. **Beállítólap mentése (HTML)**: ugyanez fájlba – telefonon ezt érdemes használni (böngészőből nyomtatható vagy PDF-be menthető).
+- **méretezett skicc**: a kész darab metszete a nyersdarabon, te rakod fel az átmérő-, hossz-, ráhagyás- és rádiuszméreteket meg a feliratokat, húzással helyezed el, és kézzel át is írhatod őket;
+- **lapkák**: a programban használt lapkák beállított állása a programozott ponttal és a program megjegyzésével, két revolvernél bal és jobb oldalon;
+- **🖨 Beállítólap nyomtatása**: A4-es lap (fekvő vagy álló) a skiccel, a lapkákkal, a gép, a dátum, a ciklusidő, a nyersdarab és a nullpontok adataival, a megjegyzéseddel és alul a szerszámlistával. **Beállítólap mentése (HTML)**: ugyanez fájlba, telefonon ezt érdemes használni (böngészőből nyomtatható vagy PDF-be menthető).
 
 Az idők a szimuláció becslései (gyorsjárat, előtolás és szerszámcsere ideje a gép beállításai szerint).
 
@@ -533,6 +535,8 @@ src/ui/diff.js        összehasonlítás
 src/ui/project.js     projektfájl (.cncproj)
 src/ui/tooling.js     szerszámozás programonként
 src/ui/toollist.js    szerszámlista, ciklusidő, beállítólap
+src/ui/sketch.js      a beállítólap méretezett skicce
+src/cnc/surface.js    a megmaradt darab pontos körvonala (blank.js: sarkok, lekerekítések)
 src/ui/ocr.js         program fényképről (PaddleOCR + Tesseract, a készüléken)
 src/ocrpaddle.js      a PaddleOCR külön csomagja (www/ocr-paddle.js)
 src/ui/themes.js      témák
