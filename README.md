@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.29.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.29.1** · Készítő: **pbalee**
 
 ---
 
@@ -527,6 +527,8 @@ src/ui/simview.js     eszterga pályarajz
 src/ui/millview.js    maró 3D nézet, arányos szerszám
 src/ui/macrogrid.js   makró táblázat, szerszámtábla
 src/ui/diff.js        összehasonlítás
+src/ui/project.js     projektfájl (.cncproj)
+src/ui/tooling.js     szerszámozás programonként
 src/ui/toollist.js    szerszámlista, ciklusidő, beállítólap
 src/ui/ocr.js         program fényképről (PaddleOCR + Tesseract, a készüléken)
 src/ocrpaddle.js      a PaddleOCR külön csomagja (www/ocr-paddle.js)
