@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.25.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.26.0** · Készítő: **pbalee**
 
 ---
 
@@ -157,7 +157,7 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 
 | Menü | Mi van benne |
 |---|---|
-| Fájl | új program, megnyitás, könyvtár, beolvasás fényképről, példa, mentés, bezárás, kilépés |
+| Fájl | új program, megnyitás, legutóbbi fájlok (névvel és mappával, csak ezen a gépen tárolva), könyvtár, beolvasás fényképről, példa, mentés, bezárás, kilépés |
 | Szerkesztés | visszavonás, kontúr eltolása, mondatszámok, összehasonlítás, betűméret |
 | Program | makrók, alprogramok, szerszámtábla, szerszámlista és ciklusidő, megállás-próba, átvitel másik üzemmódba, referenciapontok |
 | Nézet | revolverek, kész kontúr, korrekciós pálya, segédrács, illesztés, kód és szimuláció elrejtése |

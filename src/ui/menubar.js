@@ -1,3 +1,4 @@
+import { recentFiles, openRecent, clearRecent } from './recent.js';
 // Menü: asztali gépen menüsor az ablak tetején, telefonon a ☰ gomb nyitja, ott a csoportok egymás alatt nyílnak ki
 const bar = () => window.matchMedia('(min-width: 821px) and (min-height: 521px)').matches;
 const root = () => document.getElementById('menu');
@@ -7,6 +8,17 @@ function open(sec) { for (const s of secs()) { const on = s === sec; s.classList
 export function closeMenu() {
   const m = root(), was = bar() ? secs().some(s => s.classList.contains('open')) : !m.classList.contains('hidden');
   open(null); m.classList.add('hidden'); return was;
+}
+// Fájl → Legutóbbi fájlok: helyben kinyíló lista, névvel és mappával
+export function bindRecent(app) {
+  const b = document.getElementById('mRec'), box = document.getElementById('recList'), fold = on => { box.classList.toggle('hidden', !on); b.setAttribute('aria-expanded', String(on)); b.querySelector('.arr').textContent = on ? '▴' : '▾'; };
+  b.onclick = () => {
+    if (!box.classList.contains('hidden')) return fold(false); box.textContent = ''; const L = recentFiles(), row = (t, sub, run) => { const q = document.createElement('button'); q.type = 'button'; q.append(t); if (sub) { const p = document.createElement('small'); p.textContent = sub; p.title = sub; q.append(p); } q.onclick = () => { fold(false); closeMenu(); run(); }; box.append(q); };
+    for (const q of L) row(q.name, app.refDir(q.ref), () => openRecent(app, q).catch(e => app.alert('Hiba', String(e.message || e).replace(/[<>&]/g, ' '))));
+    if (L.length) row('Lista törlése', '', clearRecent); else { const p = document.createElement('p'); p.textContent = 'Még nincs. Amit megnyitsz vagy elmentesz, itt jelenik meg.'; box.append(p); }
+    fold(true); box.scrollIntoView({ block: 'nearest' });
+  };
+  document.querySelector('#menu .mh').addEventListener('click', () => fold(false));
 }
 export function bindMenu(m, btn) {
   btn.onclick = e => { e.stopPropagation(); const h = m.classList.contains('hidden'); closeMenu(); m.classList.toggle('hidden', !h); };
