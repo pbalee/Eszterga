@@ -653,3 +653,15 @@ M30
     for (const s of S) if (s.type === 'rapid') for (let t = 0; t <= 1; t += 0.02) { const [r, z] = at(s, t); if (r < 45.9 && z < 2.9) assert.ok(r > h(z) - 1e-6, `gyorsjárat a kontúrban: ${r} ${z}`); }
   console.log('OK esztergamaró G71 zsebekkel');
 }
+
+{   // szerszámozás: programonként és gépenként külön
+  const { toolingMixin, toolingSources } = await import('../src/ui/tooling.js');
+  const doc = n => ({ id: n, name: n, loaded: true, ref: { type: 'path', path: '/' + n }, tooling: null }), a = doc('a'), b = doc('b'), M = [{ id: 'g1', name: 'g1', latheTools: { L: { 5: { shape: 'C80' } } } }, { id: 'g2', name: 'g2' }];
+  const A = { ...toolingMixin, settings: { machines: M }, cur: 0, tabs: { L: [a, b], R: [] }, docs: { L: a, R: null }, machine() { return M[this.cur]; }, modeOf: () => 'lathe', isMill: () => false, saveSettings() {}, saveSessionSoon() {} };
+  A.latheEdit('L')[5].shape = 'V35'; assert.equal(A.latheTools().L[5].shape, 'V35'); assert.equal(M[0].latheTools.L[5].shape, 'C80');
+  A.docs.L = b; assert.equal(A.latheTools().L[5].shape, 'C80'); assert.ok(toolingSources(A, 'L').some(q => q.n === 'a (g1)'));
+  A.docs.L = a; A.cur = 1; assert.deepEqual(A.latheTools().L, {}); A.latheEdit('L')[5] = { shape: 'T60' }; A.cur = 0; assert.equal(A.latheTools().L[5].shape, 'V35');
+  const q = A.toolingFor({ path: '/a' }); assert.equal(q.g1.lt[5].shape, 'V35'); assert.equal(q.g2.lt[5].shape, 'T60'); assert.equal(A.toolingFor({ path: '/b' }), null);
+  A.putTooling('L', null); assert.equal(A.latheTools().L[5].shape, 'C80');
+  console.log('OK szerszámozás programonként');
+}

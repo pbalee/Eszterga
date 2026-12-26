@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.27.0** (2026-12-26): a szerszámozás a programhoz tartozik, gépenként külön; átvétel másik programból, mentés névvel, a gép alapja.
 - **0.26.0** (2026-12-26): Legutóbbi fájlok a Fájl menüben, névvel és mappával.
 - **0.25.0** (2026-12-26): program bezárásakor Mentés és Mentés másként gomb; ha a program nem használ G54-et (például osztófejes, G56-os), a munkadarab nézet az első használt nullponthoz igazodik.
 - **0.24.0** (2026-12-26): a hosszú menü helyett csoportosított menüsor (Fájl, Szerkesztés, Program, Nézet, Eszközök, Súgó), telefonon kinyíló csoportokkal; egy programnál a menü nem mond bal / jobb oldalt; leírások és licencjegyzék rendbetétele, változásnapló.
