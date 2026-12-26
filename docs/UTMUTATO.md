@@ -49,6 +49,12 @@ A pálya színei: a gyorsjárat piros szaggatott, az előtolás folytonos. A **v
 
 **Marón** a **#** gomb, majd a *Szerszámtábla* fül: hossz, átmérő és a csúcs alakja.
 
+**A szerszámozás a programhoz tartozik.** Amit beállítasz, azt a program megjegyzi, gépenként külön, így ugyanazon a T számon másik programnál más szerszám lehet. Új program a *gép alapjából* indul, az első módosítástól lesz sajátja. A táblázat fölött látod, melyik érvényes. Az **Átvétel, mentés…** gombbal:
+
+- átveheted egy másik program szerszámozását,
+- névvel elmentheted a mostanit, hogy máskor is betölthesd,
+- a mostanit megteheted a gép alapjának, vagy üres táblával kezdhetsz.
+
 Ezekből számol a G41/G42 pálya, esztergán az anyagleválasztás és a *Nézet → Kész kontúr a lapka szerint* is.
 
 ## 5. Nyersdarab
