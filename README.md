@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.34.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.35.0** · Készítő: **pbalee**
 
 ---
 
@@ -177,7 +177,7 @@ Kódpanel fejléc gombjai:
 | ⤓ | szimuláció ugrása a kurzor sorához (dupla kattintás a sorra ugyanezt teszi) |
 | fx | a kurzor sorának kiértékelése (F9) |
 | # | makró táblázat |
-| ⟳ | **frissítés**: az alprogramok újraolvasása a lemezről (a kézzel betöltötteké is), a makrók és a szimuláció újraszámolása – ha valami nem frissült magától (a makró táblázatban is van ⟳ Frissítés gomb) |
+| ⟳ | **frissítés**: a program és az alprogramok újraolvasása a lemezről (a kézzel betöltötteké is), a makrók és a szimuláció újraszámolása – ha valami nem frissült magától (a makró táblázatban is van ⟳ Frissítés gomb) |
 | O+ | alprogramok panel (hívott alprogramok, keresési mappák, betöltés) |
 | N# | mondatszámok (N) újraszámozása vagy törlése – lásd [Mondatszámok](#mondatszámok-n) |
 | ⇄ | összehasonlítás egy másik nyitott programmal |
@@ -210,6 +210,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - **Segédrács**: a szimuláció ▦ gombjával kapcsolható be. Halvány, a kép közepén a legerősebb, a szélek felé elhalványul; minden ötödik vonal vastagabb. Az osztást a **Nézet** panel *Segédrács* sorában állítod: *Auto* (a nagyításhoz igazodik), 1, 5, 10, 25, 50 vagy 100 mm – ha a választott osztás a nagyításhoz túl sűrű lenne, tízszereset rajzol. A bal alsó sarokban kiírja a lépést. Esztergán a megmunkálás síkjában van, valódi méretben (X sugár szerint, így a négyzetek egyformák), térbeli nézetben is; marón a G54 nullpont XY síkjában, esztergamarón a munkadarab Z–X síkjában.
 - **Minden visszaállítása** (Beállítások, Adatmappa fül): tiszta lap, mint az első indításkor. A programfájlok megmaradnak, az előző állapot egy gombbal visszatölthető.
 - **Projektfájl** (Fájl menü): egy teljesen beállított megmunkálás egyetlen `.cncproj` fájlban, programokkal, alprogramokkal, makrókkal, szerszámokkal, nyersdarabbal. A fogadó félnél külön gépként jelenik meg.
+- **A megnyitott fájl figyelése**: ha a lemezen vagy a pendrive-on megváltozik, szól, megmutatja az eltérést, és egy gombbal frissít.
 - **Megállás-próba** (Program menü, csak esztergán): végigpróbálja a makró számlálókhoz (például lapkacsere) kötött `#3000` riasztásokat, és megmutatja, hogy ha az egyik oldal kiáll, a másik vár vagy tovább dolgozik. A makrótáblázat nem változik. A `#3000` a szimulációt is megállítja.
 - **Szerszámtábla esztergán** (Program menü): szerszámonként megadható a rajzolt lapka alakja, mérete, csúcssugara, állásszöge és a szár. A programozott pont az elméleti csúcs. A beszúró dönthető is. Ha van nyersdarab, az anyagleválasztás is a megadott lapkát követi. A szár ütközését a program nem figyeli.
 - **Szerszámozás programonként**: a szerszámtábla a programhoz és a géphez tartozik, magától megjegyzi. Átvehető másik programból, névvel menthető, és megadható a gép alapja, amiből az új programok indulnak.

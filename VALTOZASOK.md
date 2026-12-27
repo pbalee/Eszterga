@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.35.0** (2026-12-27): a megnyitott programok figyelése: ha a fájl vagy egy alprogramja a lemezen megváltozik, sáv szól, megmutatja az eltéréseket, és egy gombbal frissít; Újratöltés a lemezről gomb; mentés előtt kérdez, ha a lemezen újabb változat van.
 - **0.34.0** (2026-12-27): program fényképről: új, sokkal pontosabb felismerő; a két hasábos gépképernyőt nem kell szétvágni, a keretét, a sorvégi pontosvesszőket elhagyja, a megtört mondatokat összefűzi, a makrómondatokat (IF, GOTO, WHILE) jól olvassa; több képnél az átfedő sorok csak egyszer kerülnek be.
 - **0.33.0** (2026-12-27): Beállítólap: fél darab vagy félnézet–félmetszet nagy daraboknál, külön vízszintes és függőleges méret, a méret kattintással tehető a helyére, a nyersdarab elrejthető, állítható vonalvastagság, szín és betűméret, egész lapos skicc.
 - **0.32.2** (2026-12-27): javítás: a rajz telefonon villoghatott, kifehéredhetett nagyításkor; a vásznat ott már a processzor rajzolja, és a képernyőn kívüli vonalak kimaradnak.

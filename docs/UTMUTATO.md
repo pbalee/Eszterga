@@ -41,6 +41,14 @@ A pálya színei: a gyorsjárat piros szaggatott, az előtolás folytonos. A **v
 - **Fájl → Program fényképről**: a programot képernyőről vagy papírról olvassa be. A képernyőn két hasábban futó programot nem kell szétvágni, és több kép is mehet egyszerre: ami átfed, az csak egyszer kerül be. A sárga sorokat mindig nézd át.
 - **Szerkesztés → A+ / A−**: nagyobb vagy kisebb betű.
 
+**Ha a megnyitott fájl közben megváltozik** (például pendrive-ról rámásoltad a vezérlőről hozott újabb változatot), a kód fölött egy sáv szól:
+
+- **Eltérések**: megmutatja, miben más a lemezen lévő.
+- **Frissítés**: betölti az új változatot. A Visszavonással a korábbi visszahozható.
+- **Marad a mostani**: nem nyúl hozzá, és ugyanemiatt többet nem szól.
+
+Alprogramnál is szól. Ha mentenél, de a lemezen újabb változat van, előbb rákérdez, így azt véletlenül sem írod felül. Kézzel bármikor újratöltheted a **⟳** gombbal vagy a **Fájl → Újratöltés a lemezről** ponttal. A figyelés a Beállítások Megjelenés lapján kapcsolható ki.
+
 ## 4. A pálya szerkesztése a rajzon
 
 Kapcsold be a **✎** gombbal, vagy **Ctrl+E**. Amit a rajzon elmozdítasz vagy törölsz, az a programban is átíródik.

@@ -419,7 +419,7 @@ table.sp-tab td.sp-act button, .sp-dirs button, #spAddDir { margin-left: 4px; pa
 .cutcalc .cc-mode label { flex: 1; cursor: pointer; }
 .cutcalc .cc-mode input { position: absolute; opacity: 0; pointer-events: none; }
 .cutcalc .cc-mode span { display: block; text-align: center; padding: 7px 4px; }
-.cutcalc .cc-mode input:checked + span { background: var(--c-uiAccent); color: var(--c-uiAccentText, #fff); font-weight: 600; }
+.cutcalc .cc-mode input:checked + span { background: var(--c-uiAccent); color: var(--on-accent, #fff); font-weight: 600; }
 .cutcalc .cc-grid { display: grid; gap: 4px; }
 .cutcalc .cc-row { display: grid; grid-template-columns: 1fr 7.5em 4.6em; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 4px; }
 .cutcalc .cc-row.hidden { display: none; }
@@ -686,3 +686,6 @@ body[data-mtype="mill"]:not(.is-mt) .turn-only { display: none !important; }
 
 .pj { margin: 8px 0; padding-left: 20px; line-height: 1.6; } .pj-w { padding: 8px 10px; border-left: 3px solid var(--c-err, #c62828); }
 .macro-panel.maxi { left: 6px !important; right: 6px !important; top: 6px !important; bottom: 6px !important; width: auto !important; max-height: none !important; height: auto; z-index: 70; } .macro-panel.maxi .mp-body { flex: 1; }
+
+/* a megnyitott fájl megváltozott a lemezen */
+.diskbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; flex: none; padding: 7px 12px; font-size: 13px; line-height: 1.35; background: color-mix(in srgb, var(--c-uiAccent) 16%, var(--c-uiPanel, var(--c-uiBg))); border-left: 3px solid var(--c-uiAccent); } .diskbar > span:first-child { flex: 1 1 170px; } .diskbar .db-b { display: flex; flex-wrap: wrap; gap: 6px; } .diskbar button { height: auto; min-height: 28px; padding: 4px 10px; font-size: 13px; } .diskbar button.pri { background: var(--c-uiAccent); color: var(--on-accent, #fff); }
