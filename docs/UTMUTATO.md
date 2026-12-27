@@ -38,7 +38,7 @@ A pálya színei: a gyorsjárat piros szaggatott, az előtolás folytonos. A **v
 - **N#**: a mondatszámok újraszámozása vagy törlése. A GOTO és a P/Q hivatkozásokat is átírja.
 - **fx** vagy F9: kiszámolja a kurzor sorának képleteit.
 - **⇄**: összehasonlítás egy másik nyitott programmal.
-- **Fájl → Program fényképről**: a programot képernyőről vagy papírról olvassa be. A sárga sorokat mindig nézd át.
+- **Fájl → Program fényképről**: a programot képernyőről vagy papírról olvassa be. A képernyőn két hasábban futó programot nem kell szétvágni, és több kép is mehet egyszerre: ami átfed, az csak egyszer kerül be. A sárga sorokat mindig nézd át.
 - **Szerkesztés → A+ / A−**: nagyobb vagy kisebb betű.
 
 ## 4. A pálya szerkesztése a rajzon
