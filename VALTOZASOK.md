@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.33.0** (2026-12-27): Beállítólap: fél darab vagy félnézet–félmetszet nagy daraboknál, külön vízszintes és függőleges méret, a méret kattintással tehető a helyére, a nyersdarab elrejthető, állítható vonalvastagság, szín és betűméret, egész lapos skicc.
 - **0.32.2** (2026-12-27): javítás: a rajz telefonon villoghatott, kifehéredhetett nagyításkor; a vásznat ott már a processzor rajzolja, és a képernyőn kívüli vonalak kimaradnak.
 - **0.32.1** (2026-12-27): Szerkesztés telefonon: koppintással jelöl ki (Több gomb), az ujjal húzás a rajzot mozgatja; a számbillentyűzet elsőre feljön.
 - **0.32.0** (2026-12-26): a szerszámpálya szerkesztése a rajzon (Ctrl+E): kijelölés kattintással és kerettel, húzás, eltolás számmal, forgatás, méretezés, törlés, lekerekítés, letörés; a program sorai követik, ellenőrzéssel.

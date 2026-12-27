@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.32.2** · Készítő: **pbalee**
+Jelenlegi verzió: **0.33.0** · Készítő: **pbalee**
 
 ---
 
@@ -301,7 +301,7 @@ A nem szimulált részeket (SCALE, MIRROR, POCKET- és egyéb ciklusok) figyelme
 Program → **Szerszámlista, ciklusidő, beállítólap…** (vagy kattints az idő kijelzésére a lejátszó mellett):
 - csatornánként (bal / jobb revolver, felső fej / alsó revolver) **minden szerszám**: első sor, kezdés ideje, **ideje**, ebből a forgácsolás, fordulat (S vagy Vc), előtolás, esztergán a megmunkált tartomány (Ø és Z);
 - a sorra kattintva a szimuláció a szerszám első mondatára ugrik;
-- **méretezett skicc**: a kész darab metszete a nyersdarabon, te rakod fel az átmérő-, hossz-, ráhagyás- és rádiuszméreteket meg a feliratokat, húzással helyezed el, és kézzel át is írhatod őket;
+- **méretezett skicc**: a kész darab metszete a nyersdarabon, te rakod fel az átmérő-, vízszintes, függőleges és rádiuszméreteket meg a feliratokat, húzással helyezed el, és kézzel át is írhatod őket; nagy darabnál elég a fele vagy félnézet, a nyersdarab elrejthető, a vonalak vastagsága, színe és a betűméret állítható;
 - **lapkák**: a programban használt lapkák beállított állása a programozott ponttal és a program megjegyzésével, két revolvernél bal és jobb oldalon;
 - **🖨 Beállítólap nyomtatása**: A4-es lap (fekvő vagy álló) a skiccel, a lapkákkal, a gép, a dátum, a ciklusidő, a nyersdarab és a nullpontok adataival, a megjegyzéseddel és alul a szerszámlistával. **Beállítólap mentése (HTML)**: ugyanez fájlba, telefonon ezt érdemes használni (böngészőből nyomtatható vagy PDF-be menthető).
 

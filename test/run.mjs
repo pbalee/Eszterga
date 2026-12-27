@@ -681,7 +681,7 @@ M30
   assert.deepEqual(D.map(autoText), ['Ø60', '80']); assert.ok(D.every(q => q.raw)); assert.equal(autoText({ t: 'd', a: snap(m, 20.3, -15, 1).p }), 'Ø40'); assert.equal(autoText({ t: 'x', a: snap(m, -20, -15, 1).p, b: snap(m, -30, -15, 1).p }), '10');
   const a = arcAt(m, 21.5, -33.5, 2); assert.ok(a && Math.abs(a.r - 5) < .1, JSON.stringify(a)); assert.equal(arcAt(m, 20, -10, 1), null);
   o.items = [...D, { t: 'd', a: [20, -15], at: 9999, txt: '40 <h6>' }]; const svg = sketchSvg(app, o); assert.ok(svg.includes('40 &lt;h6&gt;') && !/NaN|undefined|9999/.test(svg.replace(/-?999\b|2999/g, '')));
-  const bad = cleanSheet({ items: [{ t: 'd', a: ['x"', 1], at: 2 }, { t: 'q', a: [1, 1], at: 2 }, null, { t: 'z', a: [1, 1], at: 1 }, { t: 'n', a: [1, 1], at: [2, 2], txt: 'jó', on: 1 }], size: 'x', note: 5 }); assert.deepEqual(bad.items, [{ t: 'n', a: [1, 1], at: [2, 2], txt: 'jó' }]); assert.equal(bad.size, 'n');
+  const bad = cleanSheet({ items: [{ t: 'd', a: ['x"', 1], at: 2 }, { t: 'q', a: [1, 1], at: 2 }, null, { t: 'z', a: [1, 1], at: 1 }, { t: 'n', a: [1, 1], at: [2, 2], txt: 'jó', on: 1 }], size: 'q', note: 5 }); assert.deepEqual(bad.items, [{ t: 'n', a: [1, 1], at: [2, 2], txt: 'jó' }]); assert.equal(bad.size, 'n');
   console.log('OK beállítólap skicce');
 }
 {   // a pálya szerkesztése a rajzon: a kód pontosan a kívánt pályát adja
