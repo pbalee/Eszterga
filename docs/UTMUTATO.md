@@ -180,6 +180,26 @@ Az **O+** gomb felsorolja, milyen alprogramokat hív a program, és melyik hián
 
 ![Marás térbeli nézetben](utmutato/maras.webp)
 
+**Döntött asztal:** hogy a G55, G56… nullponttal, döntve készült furatok a helyükre kerüljenek, meg kell adni az A tengely forgáspontját.
+
+**Honnan vedd a forgáspontot?** A gép vezérlőjéből, gépkoordinátában. Csak nézd meg, ne írd át:
+
+| Vezérlő | Paraméter | Mi ez? | Hova írd? |
+|---|---|---|---|
+| Fanuc (30i, 31i, 32i) | 19701 | a forgóasztal helye Y-ban | *A forgáspont Y* |
+| Fanuc | 19702 | a forgóasztal helye Z-ben | *Z* |
+| Fanuc | 19700 | a forgóasztal helye X-ben | nem kell beírni, a G54 X értékéhez kell közel lennie |
+| Fanuc | 19703, 19704, 19705 | a két forgótengely eltérése egymáshoz képest | nem kell beírni; a 19704 legyen 0 közelében |
+| Mazak | S12, Y és Z | az asztal döntési tengelye | *A forgáspont Y* és *Z* |
+| Mazak | S5, X és Y | a C tengely közepe | nem kell beírni, ellenőrzésre jó |
+
+1. *Beállítások → Gép*, a **Munkadarab nézet** résznél. **Nem a G28 sorba**, az a referenciapont.
+2. *A forgáspont megadása*: **Gépkoordinátában**.
+3. Írd be az Y és a Z értéket, általában mindkettő mínuszos.
+4. Ha a furatok a darab másik oldalán vagy a levegőben vannak, kapcsold át *A forgásirány megfordítása* beállítást.
+
+A Mazak régebbi vezérlőin ezek a számok 0,0001 mm-ben állnak: 3150000 = 315 mm. A paraméterek neve vezérlőnként eltérhet, ha nem találod, a gépkönyv segít.
+
 ## 12. Telefonon
 
 ![Telefonon: felület, menü, számbillentyűzet](utmutato/telefon.webp)
@@ -259,6 +279,8 @@ A gépenkénti könyvtár a *CNC-Editor* mappában csak akkor jön létre, amiko
 | Rossz üzemmódban nyílt meg | *Program → Program átvitele másik üzemmódba, oldalra*. |
 | Valami nem frissült | **⟳** gomb a kód fölött. |
 | Nem fogy az anyag | Esztergán kapcsold be a nyersdarabot, és add meg a méretét. |
+
+**Tizedes:** a számmezőkbe ponttal és vesszővel is írhatsz, a program ponttá alakítja. A programszövegben csak a pont jó, ahogy a gépen is.
 
 ## Fontosabb billentyűk
 

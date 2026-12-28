@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.37.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.38.0** · Készítő: **pbalee**
 
 ---
 
@@ -501,7 +501,7 @@ Még nem szimulált (a kódban figyelmeztetéssel jelölve):
 
 Esztergamarón a G53 mozgások (szerszámcsere-hely) helye a beállításokban megadott G53 nullponttól függ – ha a program nem adja meg a nullpont-eltolást, ezek a szürke pontozott vonalak csak tájékoztató jellegűek; a megmunkálás helye ettől független.
 
-A marógép munkadarab nézete az A tengely forgáspontját a beállításokból veszi – ha nincs megadva, a döntött (A≠0) műveletek helye csak közelítő; a **Program (G54…)** nézet ilyenkor is hű. A forgáspont a nullponthoz képest vagy gépkoordinátában is megadható; az utóbbi minden G54-nél jó.
+A marógép munkadarab nézete az A tengely forgáspontját a beállításokból veszi – ha nincs megadva, a döntött (A≠0) műveletek helye csak közelítő; a **Program (G54…)** nézet ilyenkor is hű. A forgáspont a nullponthoz képest vagy gépkoordinátában is megadható; az utóbbi minden G54-nél jó. Hogy melyik gépparaméterből vehető, az az [útmutatóban](docs/UTMUTATO.md) van.
 
 ---
 
