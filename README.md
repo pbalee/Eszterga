@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.36.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.36.1** · Készítő: **pbalee**
 
 ---
 
@@ -24,7 +24,7 @@ Jelenlegi verzió: **0.36.0** · Készítő: **pbalee**
 - [Telepítés és futtatás](#telepítés-és-futtatás) – [Windows](#windows) · [Arch Linux](#arch-linux) · [Android](#android)
 - [Első lépések](#első-lépések)
 - [A felület](#a-felület)
-- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Program fényképről](#program-fényképről) · [Sinumerik](#siemens-sinumerik-programok) · [Szerszámlista, beállítólap](#szerszámlista-ciklusidő-beállítólap) · [Mondatszámok](#mondatszámok-n) · [Alprogramok](#alprogramok) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép-esztergamaró) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
+- [Funkciók](#funkciók) – [Szerkesztő](#szerkesztő) · [Program fényképről](#program-fényképről) · [Szétválogatás](#programok-szétválogatása) · [Sinumerik](#siemens-sinumerik-programok) · [Szerszámlista, beállítólap](#szerszámlista-ciklusidő-beállítólap) · [Mondatszámok](#mondatszámok-n) · [Alprogramok](#alprogramok) · [Esztergaszimuláció](#esztergaszimuláció) · [Marószimuláció](#marószimuláció) · [Esztergamarás](#esztergamarás) · [Makró táblázat](#makró-táblázat) · [Szerszámtábla](#szerszámtábla-marógép-esztergamaró) · [fx kiértékelés](#fx--sor-kiértékelése) · [Mérés](#mérés) · [Összehasonlítás](#összehasonlítás) · [Témák](#témák)
 - [Gépek és beállítások](#gépek-és-beállítások)
 - [Adatmappa](#adatmappa)
 - [Billentyűk és mozdulatok](#billentyűk-és-mozdulatok)
@@ -42,9 +42,9 @@ Minden fájl a **[Legújabb fordítás](https://github.com/pbalee/Eszterga/relea
 
 | Platform | Közvetlen letöltés |
 |---|---|
-| Windows 10/11 – egy fájl (ajánlott, ~19 MB) | [Eszterga-CNC-Editor-Windows.exe](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.exe) |
+| Windows 10/11 – egy fájl (ajánlott, ~24 MB) | [Eszterga-CNC-Editor-Windows.exe](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.exe) |
 | Windows 10/11 – zip (ugyanez + licencek, leírás) | [Eszterga-CNC-Editor-Windows.zip](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.zip) |
-| Windows – **kompatibilis** (WebView2 nélküli gépekre, ~150 MB) | [Eszterga-CNC-Editor-Windows-kompatibilis.zip](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows-kompatibilis.zip) |
+| Windows – **kompatibilis** (WebView2 nélküli gépekre, ~180 MB) | [Eszterga-CNC-Editor-Windows-kompatibilis.zip](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows-kompatibilis.zip) |
 | Arch Linux | [Eszterga-CNC-Editor-Arch.pacman](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Arch.pacman) |
 | Más Linux | [Eszterga-CNC-Editor-Linux.AppImage](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Linux.AppImage) |
 | Android | [Eszterga-CNC-Editor-Android.apk](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Android.apk) |
@@ -60,7 +60,7 @@ A programban a verziót a Súgó → **Névjegy** mutatja.
 
 ### Windows
 
-A Windows-változat **egyetlen, kb. 19 MB-os `.exe` (ebből ~15 MB a fényképes beolvasás két szövegfelismerője)**, telepíteni nem kell, és pillanatok alatt indul. A Windows beépített böngészőmotorját (Microsoft Edge **WebView2**, a Windows 10/11 része) használja, ezért nem kell magával vinnie egy egész böngészőt.
+A Windows-változat **egyetlen, kb. 24 MB-os `.exe` (ebből ~20 MB a fényképes beolvasás két szövegfelismerője)**, telepíteni nem kell, és pillanatok alatt indul. A Windows beépített böngészőmotorját (Microsoft Edge **WebView2**, a Windows 10/11 része) használja, ezért nem kell magával vinnie egy egész böngészőt.
 
 1. Töltsd le: [Eszterga-CNC-Editor-Windows.exe](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows.exe)
 2. Tedd egy saját mappába (pl. `D:\Eszterga\` vagy pendrive), és indítsd dupla kattintással.
@@ -78,7 +78,7 @@ Eszterga CNC Editor/
 
 **Ha a gépen nincs WebView2** (pl. céges vagy régebbi, letiltott frissítésű gépen), a kis `.exe` nem tud elindulni. Ilyenkor magyarul kiírja, mi a gond, és felajánlja a letöltési oldalt. Három megoldás van:
 
-1. **Kompatibilis változat** (legegyszerűbb): [Eszterga-CNC-Editor-Windows-kompatibilis.zip](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows-kompatibilis.zip). Ez a saját böngészőmotorját viszi magával, ezért nagyobb (~150 MB, kicsomagolva ~400 MB) és lassabban indul, de minden Windows 10/11 gépen fut, telepítés nélkül. Kicsomagolva egy rendezett mappa: `Eszterga CNC Editor (kompatibilis)\Eszterga CNC Editor.exe`. Ugyanazt a `CNC-Editor` adatmappát használja, mint a kis változat.
+1. **Kompatibilis változat** (legegyszerűbb): [Eszterga-CNC-Editor-Windows-kompatibilis.zip](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Windows-kompatibilis.zip). Ez a saját böngészőmotorját viszi magával, ezért nagyobb (~180 MB, kicsomagolva ~400 MB) és lassabban indul, de minden Windows 10/11 gépen fut, telepítés nélkül. Kicsomagolva egy rendezett mappa: `Eszterga CNC Editor (kompatibilis)\Eszterga CNC Editor.exe`. Ugyanazt a `CNC-Editor` adatmappát használja, mint a kis változat.
 2. **Hordozható WebView2 a program mellett**: ha a kis `.exe` mellett van egy `WebView2` nevű mappa a WebView2 motorral (a Microsoft „Fixed Version” csomagja kibontva, vagy egy másik gépről átmásolt `msedgewebview2.exe`-t tartalmazó mappa), a program azt használja, semmit nem kell telepíteni.
 3. Ha szabad telepíteni: a WebView2 a Microsofttól (developer.microsoft.com/microsoft-edge/webview2) – utána a kis `.exe` is megy. A korábbi, nagy méretű (Electron-alapú) Windows-változat programjai és beállításai ugyanott maradnak, az új változat megtalálja őket; csak a megnyitott fülek listája (munkamenet) kezdődik üresen.
 
@@ -280,10 +280,18 @@ Fájl → **📷 Program fényképről…**: a programot nem kell begépelni, el
   - egy **neurális háló** (PaddleOCR, ONNX Runtime-mal) olvas, ferde, rosszul megvilágított, csíkos képernyőfotón is; a bizonytalan sort többször is elolvassa, és az eltérő olvasatot megmutatja;
   - a **két hasábos** gépképernyőt magától felismeri, a keretét (fejléc, riasztás, gombok) és a sorvégi `;` jeleket elhagyja, a megtört mondatokat összefűzi;
   - több képnél az egymást átfedő sorok csak egyszer kerülnek be.
-  - Az első indításkor pár másodperc a betöltés; egy kép felismerése gépen kb. 5–10 másodperc, telefonon több. Ha a neurális felismerő nem indul el (nagyon régi böngészőmotor), a Tesseract dolgozik helyette.
+  - Az első indításkor pár másodperc a betöltés; egy sűrű, két hasábos képernyőfotó felismerése gépen nagyjából fél perc, kevesebb szövegnél rövidebb, telefonon több. Ha a neurális felismerő nem indul el (nagyon régi böngészőmotor), a Tesseract dolgozik helyette.
 - A sor elején álló **sorszámokat** (a szerkesztő margóját) levágja, a szóközök nélkül olvasott sort szavakra bontja (GOZ5OM8 → G0 Z50 M8), és **javítja a jellegzetes tévesztéseket**: GO → G0, Gl → G1, G1220 → G1 Z20, G54TRABS → G54 TRABS, X1OO → X100, vessző → pont, $2200 → S2200, „52000” → S2000 (cím nélküli szám), ívnél „16.25” → I6.25. Sorszámnak csak a sorban következő számot veszi (1, 2, 3 …), így a betűjét vesztett „2200 M3” nem tűnik el. **Sinumerik** programnál a `DEF`-ben megadott változóneveket a program többi részében is felismeri, és az elírásaikat (DEP_2Z, DEP_2, RAD _P) a pontos névre javítja – egy elírt név a szimulációban végtelen ciklust okozhatna.
 - **Ellenőrző ablak**: a kép és a felismert sorok egymás mellett; a **sárga** sorok bizonytalanok (vagy a javítás tippelt) – ezeket mindenképp nézd át. Utána: **Megnyitás új programként** vagy **Beszúrás a kurzorhoz**.
 - Tipp: ha a program képernyőn van, **képernyőképet** olvass be, ne a monitort fotózd. Egyébként egyenesen, élesen, árnyék és tükröződés nélkül fotózz; képernyőnél kicsit oldalról, hogy ne legyen csíkos (moaré). Egy rosszul felismert tizedesjegy veszélyes lehet – a gépen mindig ellenőrizd!
+
+### Programok szétválogatása
+
+Fájl → **Programok szétválogatása egy fájlból…**: ha a gép az összes programot egyetlen fájlba mentette (pl. `ALL-PROG.TXT`), O-számonként külön, kiterjesztés nélküli fájl lesz belőlük az eredeti mellett.
+- Új program ott kezdődik, ahol a sor elején O-szám, `:szám` vagy `<NÉV>` áll; a kimentett fájlok `%` jellel kezdődnek és végződnek, így a vezérlőre visszatölthetők.
+- Mentés előtt listát mutat: szám, megnevezés, sorok száma, és hogy van-e már ilyen a mappában. Ami nem kell, kivehető.
+- Az azonos fájlt nem írja újra, az eltérőt csak külön kérésre írja felül, az eredetihez soha nem nyúl. A kétszer szereplő szám `_2` végződést kap.
+- Szól, ha a fájl végéről hiányzik a `%` (a kimentés félbeszakadhatott), és ha egy sor egyik programhoz sem tartozik.
 
 ### Siemens Sinumerik programok
 
@@ -524,6 +532,8 @@ src/cnc/checks.js     határérték-figyelmeztetések
 src/cnc/renumber.js   N mondatszámok újraszámozása / törlése
 src/cnc/sinumerik.js  Siemens Sinumerik → saját belső alak (soronként)
 src/cnc/splitprog.js  az egy fájlba kimentett programok szétválogatása
+src/ui/splitfile.js   ennek ablaka és a fájlok mentése
+src/ui/diskwatch.js   a megnyitott fájlok figyelése, újratöltés
 src/cnc/ocrfix.js     fényképről felismert G-kód javítása
 src/cnc/ocrmerge.js   a felismert sorokból program: hasábok, képernyőkeret, átfedő képek
 src/cnc/paddle.js     PaddleOCR (szövegdetektálás + sorfelismerés, ONNX)
@@ -574,8 +584,9 @@ Röviden:
 | [Tauri](https://tauri.app) és függőségei (Rust) | Windows keret | MIT / Apache 2.0 (néhány: MPL-2.0, Unicode-3.0, BSD, Zlib – THIRD-PARTY-WINDOWS.md) |
 | [Capacitor](https://capacitorjs.com) | Android keret | MIT |
 | [Tesseract](https://github.com/tesseract-ocr/tesseract) (tesseract.js, tesseract.js-core, angol tessdata) | program fényképről | Apache 2.0 / MIT (a motorba fordított Leptonica, libpng, libjpeg-turbo, libwebp, giflib, libtiff, zlib: saját licencük – THIRD-PARTY-NOTICES.md) |
-| [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) modellek (en_PP-OCRv3 detektáló, PP-OCRv6 small sorfelismerő, latin betűkre szűkítve, ONNX formában) és jelkészlet | program fényképről (neurális felismerő) | Apache 2.0 |
+| [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) modellek (en_PP-OCRv3 detektáló, PP-OCRv6 small sorfelismerő a [RapidOCR](https://github.com/RapidAI/RapidOCR) kiadásából, latin betűkre szűkítve, ONNX formában) és jelkészlet | program fényképről (neurális felismerő) | Apache 2.0 |
 | [ONNX Runtime Web](https://onnxruntime.ai) | a neurális felismerő futtatása (WebAssembly) | MIT (a beépített összetevők közleményei: THIRD-PARTY-NOTICES.md) |
+| Emscripten, musl, libc++ | a WebAssembly-részek futtatókönyvtárai | MIT, Apache 2.0 az LLVM kivétellel |
 | AndroidX (appcompat, core, webkit, documentfile …), Apache Cordova framework | Android könyvtárak | Apache 2.0 |
 | esbuild, electron-builder, Tauri CLI, Gradle | csak a fordításhoz | MIT / Apache 2.0 |
 

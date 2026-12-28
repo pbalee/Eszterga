@@ -38,8 +38,6 @@ A pálya színei: a gyorsjárat piros szaggatott, az előtolás folytonos. A **v
 - **N#**: a mondatszámok újraszámozása vagy törlése. A GOTO és a P/Q hivatkozásokat is átírja.
 - **fx** vagy F9: kiszámolja a kurzor sorának képleteit.
 - **⇄**: összehasonlítás egy másik nyitott programmal.
-- **Fájl → Programok szétválogatása egy fájlból**: ha a gép az összes programot egyetlen fájlba mentette (például `ALL-PROG.TXT`), ez O-számonként külön, kiterjesztés nélküli fájlba teszi őket az eredeti mellé. Az eredeti fájl megmarad.
-- **Fájl → Program fényképről**: a programot képernyőről vagy papírról olvassa be. A képernyőn két hasábban futó programot nem kell szétvágni, és több kép is mehet egyszerre: ami átfed, az csak egyszer kerül be. A sárga sorokat mindig nézd át.
 - **Szerkesztés → A+ / A−**: nagyobb vagy kisebb betű.
 
 **Ha a megnyitott fájl közben megváltozik** (például pendrive-ról rámásoltad a vezérlőről hozott újabb változatot), a kód fölött egy sáv szól:
@@ -48,7 +46,31 @@ A pálya színei: a gyorsjárat piros szaggatott, az előtolás folytonos. A **v
 - **Frissítés**: betölti az új változatot. A Visszavonással a korábbi visszahozható.
 - **Marad a mostani**: nem nyúl hozzá, és ugyanemiatt többet nem szól.
 
+![A megnyitott fájl megváltozott](utmutato/megvaltozott.webp)
+
 Alprogramnál is szól. Ha mentenél, de a lemezen újabb változat van, előbb rákérdez, így azt véletlenül sem írod felül. Kézzel bármikor újratöltheted a **⟳** gombbal vagy a **Fájl → Újratöltés a lemezről** ponttal. A figyelés a Beállítások Megjelenés lapján kapcsolható ki.
+
+**Egy fájlba kimentett programok szétválogatása.** Ha a gép az összes programot egyetlen fájlba mentette (például `ALL-PROG.TXT`), a program O-számonként külön fájlba teszi őket.
+
+1. *Fájl → Programok szétválogatása egy fájlból*, majd válaszd ki a fájlt. A telefonod vagy a böngésző ilyenkor a célmappát is kérheti.
+2. A listában látod a talált programokat: a számuk, a nevük, hány sorosak, és van-e már ilyen a mappában. Amelyik nem kell, annál vedd ki a pipát.
+3. **Szétválogatás**. A fájlok kiterjesztés nélkül, az eredeti mellé kerülnek, és `%` jellel kezdődnek és végződnek, így a gépre visszatölthetők.
+
+![Programok szétválogatása](utmutato/szetvalogatas.webp)
+
+- Az eredeti fájl mindig megmarad.
+- Ami már megvan, és **azonos**, azt nem írja újra. Ami megvan, de **eltér**, azt csak akkor írja felül, ha *A már meglévő, eltérő fájlok felülírása* be van pipálva. Ezzel egy javított programot is lecserélhetsz a régire, ezért előbb nézd meg, melyik a jó.
+- Ha egy szám kétszer szerepel, a második `_2` végződést kap.
+- Ha a fájl végéről hiányzik a `%`, a program figyelmeztet: a kimentés félbeszakadhatott, és az utolsó program hiányos lehet.
+
+**Program fényképről.** *Fájl → Program fényképről*: papírról vagy a gép képernyőjéről olvas be programot, internet nélkül.
+
+1. Válassz egy vagy több képet. A két hasábos képernyőt nem kell szétvágni, és ami két képen átfed, az csak egyszer kerül be.
+2. Várj, amíg dolgozik. Egy sűrű, két hasábos képernyőfotó számítógépen nagyjából fél perc, telefonon több.
+3. Nézd át a sorokat a kép mellett. A **sárga** sor bizonytalan, de a többit is olvasd át: egy rossz tizedesjegy a gépen veszélyes.
+4. **Megnyitás új programként** vagy **Beszúrás a kurzorhoz**.
+
+![Fényképről felismert program a kép mellett](utmutato/fenykep.webp)
 
 ## 4. A pálya szerkesztése a rajzon
 
@@ -191,7 +213,7 @@ A **Megjegyzés a lapra** mezőbe írt szöveg bekeretezve kerül a lapra. Ha ü
 
 **Nagy darabnál** az *Ábrázolás* listában válaszd a *csak a fél darab, nagyobban* pontot: a tengely egyik oldala kétszer akkorában látszik, az átmérők vonala ilyenkor túlnyúlik a tengelyen, de a teljes átmérőt írja. A *félnézet, félmetszet* az egyik oldalon kívülről mutatja a darabot. A **Nyersdarab** kapcsolóval a nyers alak és a barna méretei elrejthetők. A **Vonalak és betűk** gomb alatt a vonalak vastagsága, színe és a betűméret állítható; a következő új lap is ezekkel indul.
 
- Telefonon a **Beállítólap mentése (HTML)** a jó út: a fájl böngészőből nyomtatható.
+Telefonon a **Beállítólap mentése (HTML)** a jó út: a fájl böngészőből nyomtatható.
 
 A méretek a programhoz tartoznak: újraindítás után is megvannak, és a projektfájlba is bekerülnek. Ha a programban módosítod a kontúrt, nézd át őket, mert ott maradnak, ahova tetted. Marásnál skicc helyett a szerszámpálya képe van a lapon.
 
@@ -215,7 +237,11 @@ Minden a **CNC-Editor** mappában van. A `settings.json` fájlban vannak a gépe
 1. A másik gépen zárd be a programot, és másold át az egész mappát.
 2. Indítsd el, és a *⚙ → Adatmappa* alatt azt a mappát válaszd, **amelyikben a CNC-Editor van**.
 
-## 16. Tiszta lap: minden visszaállítása
+## 16. Kinézet, színek
+
+A **🎨** gombbal 42 kész téma közül választhatsz, világosak, sötétek, gépvezérlők hangulatát idézők és retrók is vannak. Minden szín egyenként is átírható: *⚙ → Színek*. A kód betűmérete a *Szerkesztés → A+ / A−*, a felületé a *⚙ → Megjelenés* alatt állítható.
+
+## 17. Tiszta lap: minden visszaállítása
 
 *⚙ → Adatmappa → Minden visszaállítása*: a program olyan lesz, mint az első indításkor. Alaphelyzetbe kerülnek a gépek, a referenciapontok, a makrók, a szerszámtáblák, a nyersdarabok, a színek és az elrendezés, és bezárulnak a megnyitott programok.
 
@@ -224,7 +250,7 @@ Minden a **CNC-Editor** mappában van. A `settings.json` fájlban vannak a gépe
 
 A gépenkénti könyvtár a *CNC-Editor* mappában csak akkor jön létre, amikor először mentesz bele. A korábbi változatokból maradt üres mappákat nyugodtan törölheted.
 
-## 17. Ha valami nem jó
+## 18. Ha valami nem jó
 
 | Mit látsz? | Mit tegyél? |
 |---|---|
@@ -245,5 +271,6 @@ A gépenkénti könyvtár a *CNC-Editor* mappában csak akkor jön létre, amiko
 | Ctrl+E | a pálya szerkesztése a rajzon |
 | Ctrl+S, Ctrl+O, Ctrl+N | mentés, megnyitás, új program |
 | Ctrl+Z, Ctrl+Y | visszavonás, újra |
+| Ctrl+Tab, Ctrl+W, Ctrl+Q | következő fül, a program bezárása, minden program bezárása |
 | Ctrl+F | keresés a kódban |
 | Ctrl + / Ctrl − | betűméret a kódban |

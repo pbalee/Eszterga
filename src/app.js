@@ -51,7 +51,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0021, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.36.0';
+const VERSION = '0.36.1';
 
 class App {
   constructor() {
@@ -125,7 +125,7 @@ class App {
   }
   // CNC-biztonsági figyelmeztetés (első indításkor egyszer, és a Névjegyben)
   static SAFETY_HTML = `<p><b>FIGYELMEZTETÉS – A szimuláció kizárólag tájékoztató jellegű.</b></p>
-    <p>Nem garantálja a CNC-program tényleges gépi végrehajtásának helyességét vagy biztonságosságát. A szimuláció nem helyettesíti a gépgyártói dokumentációt, a vezérlő tényleges viselkedésének ellenőrzését, az ütközésvizsgálatot, valamint a megfelelő biztonsági eljárásokat. Anyagleválasztást és ütközést nem vizsgál, egyes ciklusokat és funkciókat nem vagy csak egyszerűsítve szimulál.</p>
+    <p>Nem garantálja a CNC-program tényleges gépi végrehajtásának helyességét vagy biztonságosságát. A szimuláció nem helyettesíti a gépgyártói dokumentációt, a vezérlő tényleges viselkedésének ellenőrzését, az ütközésvizsgálatot, valamint a megfelelő biztonsági eljárásokat. Az anyagleválasztást csak esztergán, egyszerűsítve mutatja. Ütközést csak a gyorsjárat és a nyersdarab között vizsgál, a szárat, a befogót és a gép részeit nem. Egyes ciklusokat és funkciókat nem vagy csak egyszerűsítve szimulál.</p>
     <p>A programot a gépen kizárólag megfelelő szakmai ellenőrzés után futtasd (próbafutás csökkentett előtolással, egyes mondatos léptetés, biztonságos távolság).</p>`;
   safetyNotice(first) {
     this.dialog({ title: '⚠ Biztonsági figyelmeztetés', body: App.SAFETY_HTML + (first ? '<p class="hint">Ez az ablak csak egyszer jelenik meg; később a Súgó → Névjegy alatt is elolvasható.</p>' : ''),
@@ -2633,7 +2633,7 @@ class App {
       <details><summary><b>⚠ Biztonsági figyelmeztetés</b></summary>${App.SAFETY_HTML}</details>
       <p class="hint"><b>Függetlenségi nyilatkozat:</b> Ez a szoftver független fejlesztésű termék. Nem áll kapcsolatban, nem áll partnerségben és nem áll jóváhagyási kapcsolatban a benne megnevezett CNC-vezérlő- és gépgyártókkal. A gyártónevek és védjegyek az adott jogtulajdonosok tulajdonát képezik; a programban csak a programformátum (pl. Fanuc, Mazak EIA) megjelölésére szerepelnek. A témák színvilága csak hangulatában idéz egyes vezérlőket és szerkesztőket.</p>
       <p class="hint">Licenc: MIT, Copyright (c) 2026 pbalee. A program „ahogy van” (AS IS) kerül átadásra, mindennemű garancia nélkül – a részletek a LICENSE fájlban.</p>
-      <p class="hint">Felhasznált nyílt forrású komponensek: CodeMirror 6 (MIT), Electron (MIT; Chromium: BSD és mások), Capacitor (MIT), AndroidX (Apache 2.0) és ezek függőségei – <a href="#" id="aboutNotices">teljes licencjegyzék</a>.</p>`);
+      <p class="hint">Felhasznált nyílt forrású komponensek: CodeMirror 6 (MIT); Tauri (MIT / Apache 2.0) a Windows-, Electron (MIT; Chromium: BSD és mások) a Linux-, Capacitor (MIT) és AndroidX (Apache 2.0) az Android-változatban; PaddleOCR-modellek és Tesseract (Apache 2.0), ONNX Runtime (MIT) a fényképes beolvasáshoz; és ezek függőségei – <a href="#" id="aboutNotices">teljes licencjegyzék</a>.</p>`);
     setTimeout(() => { const a = document.getElementById('aboutNotices'); if (a) a.onclick = e => { e.preventDefault(); this.showNotices(); }; }, 0);
   }
 

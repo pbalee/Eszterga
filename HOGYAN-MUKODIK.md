@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.36.0**-s verzióra.
+Érvényes a **0.36.1**-s verzióra.
 
 ---
 
@@ -10,7 +10,7 @@ Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz e
 
 A program lényege egy **„virtuális vezérlő”**: ugyanazt csinálja, mint a gép vezérlője – soronként olvassa a programot, számolja a makrókat, nyilvántartja a modális állapotot –, csak a motorok mozgatása helyett **vonalakat rajzol** és **időt számol**.
 
-A CNC-s rész (értelmező, makrószámolás, kinematika, ciklusok, rajzolás) teljesen saját kód, ebben a projektben készült – kb. 4400 sor JavaScript (a felülettel együtt kb. 12000). Kész CNC-értelmezőt vagy szimulációs könyvtárat nem használ.
+A CNC-s rész (értelmező, makrószámolás, kinematika, ciklusok, rajzolás) teljesen saját kód, ebben a projektben készült – kb. 4800 sor JavaScript (a felülettel együtt kb. 13000). Kész CNC-értelmezőt vagy szimulációs könyvtárat nem használ.
 
 ```
  NC program (szöveg)
@@ -171,7 +171,7 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 - **A beállítólap skicce** (`src/ui/sketch.js`): SVG rajz, ugyanaz a függvény adja a szerkesztőt, a nyomtatást és a mentett HTML-t. A méretek a darab saját koordinátáiban vannak tárolva (előjeles sugár és Z), nem a képernyőhöz kötve, a méretvonal pedig sosem lóg le a papírról. A fél darabos ábrázolás csak a leképezést és a kirajzolást változtatja (`layout`, `fold`), a tárolt méreteket nem; más nagyításnál a `relay` tartja meg a méretvonalak papíron mért távolságát. A kattintás a legközelebbi sarokra vagy élre ugrik; átmérőnél az állandó átmérőjű, hossznál az állandó Z-jű szakasz az erősebb. Programonként tárolódik, mint a szerszámozás; idegen projektfájlból csak a szabályos adat marad meg. A kész darab pontos körvonalát a `src/cnc/surface.js` adja a nyersdarab-számítás rácsából és a lapkák pályájából, a pontokat és a lekerekítéseket a `src/cnc/blank.js` ismeri fel; csak a beállítólap megnyitásakor fut le.
 - **Sinumerik** (`src/cnc/sinumerik.js`): nem külön értelmező, hanem fordító. Ha a programban Sinumerik-kulcsszó van, a `parseProgram` soronként átírja a saját (Fanuc / Macro B alapú) alakra: az R-paraméterekből #20000+n változó lesz, a kifejezések zárójeléből szögletes zárójel, a `==`-ből EQ, a címkékből és az IF / ELSE / ENDIF, REPEAT, LOOP szerkezetekből N-számos GOTO, a WHILE / FOR-ból WHILE … DO / END, a TRANS / ATRANS-ból G52 (helyi eltolás), a ROT / AROT-ból G68, a CYCLE81–89-ből G81–G89 (MCALL esetén K0-val – csak megjegyzi, a következő pozíciók fúrnak). A sorok száma nem változik; ha egy sorból több mondat lesz, azok ugyanahhoz a sorhoz tartoznak, így a kiemelés, a hibák és a lejátszás a helyes sorra mutat.
 - **Fúróciklusok marón** (`mill.js`): minden furatnál gyorsjárat a pozícióra, majd az R síkra, előtolással a Z-ig (G83: csipegetve, minden fogás után vissza az R-re; G73: csak egy kicsit vissza), várakozás (P), vissza G98-nál a kezdő, G99-nél az R magasságra. A G52 eltolást a munkadarab-koordináta számolja (gép − nullpont − helyi eltolás).
-- **Programok szétválogatása** (`src/cnc/splitprog.js`, `src/ui/splitfile.js`): új program a sor eleji O-számnál, `:szám` vagy `<NÉV>` sornál kezdődik; a `%` lezárja. Minden kimentett fájl `%` jellel kezdődik és végződik, hogy a vezérlő visszaolvashassa.
+- **Programok szétválogatása** (`src/cnc/splitprog.js`, `src/ui/splitfile.js`): új program a sor eleji O-számnál, `:szám` vagy `<NÉV>` sornál kezdődik; a `%` lezárja. A soros átvitel vezérlőkaraktereit kihagyja, a kétszer szereplő szám `_2` végződést kap. Minden kimentett fájl `%` jellel kezdődik és végződik, hogy a vezérlő visszaolvashassa. Mentés előtt összeveti a mappában lévőkkel: azonosat nem ír újra, eltérőt csak kérésre, az eredeti fájlt soha.
 - **Program fényképről** (`src/ui/ocr.js`, `src/cnc/paddle.js`, `src/cnc/ocrmerge.js`, `src/cnc/ocrfix.js`): a PaddleOCR két neurális hálója dolgozik ONNX formában, az ONNX Runtime WebAssembly-változatával, szálak nélkül. Az első (PP-OCRv3) megkeresi a szövegdarabokat; ha a kép ferde, a program kiegyenesíti. **Hasábok**: ahol sok sor ugyanott kezdődik, és szinte semmi nem nyúlik át rajta, ott új hasáb van; ha a jobb oldalon csak megjegyzések állnak, azok a sorok végére kerülnek. A második háló (PP-OCRv6 small, a kínai jelek nélkül, 12 MB) soronként olvas. A képernyőről készült fotó csíkozása ellen a sormagassághoz mért enyhe simítás kell; ha az olvasat nem elég biztos, a program más simítással is elolvassa, és a többség nyer. Az eltérő olvasat a sor alatt látszik. A `cleanOcr` levágja a vezérlő képernyőjének keretét (fejléc, riasztások, gombok), elhagyja a sorvégi `;` jeleket, összefűzi a képernyőn megtört mondatokat, és helyrehozza a makrómondatok tévesztéseit. Az `overlap` kihagyja, ami a következő kép elején ismétlődik.
 - **Tartalék: a Tesseract** WebAssembly-változata, a készüléken fut, de csak akkor, ha a neurális felismerő nem indul el. A program a képet elforgatja, szürkévé alakítja, és helyi (adaptív) küszöbbel fekete-fehérré teszi (egyenetlen megvilágítás, sötét képernyő ellen). A felismerő csak a G-kódban előforduló jeleket figyeli (nagybetűk, számjegyek, írásjelek). Utána a G-kód szabályai szerint javít (betű után álló O → 0, cím nélküli szám → betű stb.). Egy kép sorait együtt nézi: a sor eleji szám csak akkor szerkesztő-sorszám, ha a szomszédos sorokéval sorban következik; Sinumerik programnál a DEF-ben megadott nevekhez hasonlító szavakat (a jellegzetes tévesztéseket – 2↔Z, 0↔O, 5↔S – kisebb súllyal számoló szerkesztési távolság alapján, legfeljebb egy eltéréssel) a pontos névre javítja, és a bizonytalan sorokat (a felismerő saját magabiztossága, illetve a tippelt javítás) sárgán jelzi. A felismerő fájljai (motor, angol nyelvi modell) csak az első használatkor töltődnek be; a motor a háttérszál elejére kerül, így ez Windowson, Linuxon és Androidon is internet nélkül működik.
 - **A nyitott fájlok figyelése** (`src/ui/diskwatch.js`): a program 3 másodpercenként (Androidon 8), és amikor visszatérsz az ablakára, újraolvassa a látható programok fájlját, és az ujjlenyomatukat összeveti a legutóbb ismerttel; az ablakra visszatéréskor minden fület megnéz. Csak akkor szól, ha két egymás utáni olvasás egyezik, így másolás közben, félkész fájlnál nem. Kihúzott pendrive-nál csendben vár. Az ismert ujjlenyomat a munkamenettel mentődik, ezért nem mentett módosításnál újraindítás után is kiderül, ha a fájl közben változott.
@@ -189,13 +189,14 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 
 ## Miért ilyen kicsi?
 
-A program maga szöveg és matematika: a lefordított kód kb. **850 KB**. A két szövegfelismerő (fényképes beolvasás: Tesseract kb. 8 MB, a neurális PaddleOCR a futtatókörnyezetével kb. 26 MB) ezen felül van, de csak akkor töltődik be, ha használod.
+A program maga szöveg és matematika: a lefordított kód kb. **1 MB**. A két szövegfelismerő (fényképes beolvasás: Tesseract kb. 8 MB, a neurális PaddleOCR a futtatókörnyezetével kb. 26 MB) ezen felül van, de csak akkor töltődik be, ha használod.
 
 | Csomag | Méret | Mi van benne a program mellett |
 |---|---|---|
-| Android APK | ~23 MB | az Android-keret – a telefon **beépített** böngészőmotorja futtatja; ~17 MB ebből a két szövegfelismerő |
-| Windows | ~19 MB | a Windows **beépített** böngészőmotorja (WebView2) futtatja – nem kell magával vinnie; ~15 MB ebből a két szövegfelismerő |
-| Linux | ~110–145 MB | egy **teljes Chromium böngészőmotor** (Electron) |
+| Android APK | ~26 MB | az Android-keret – a telefon **beépített** böngészőmotorja futtatja; ~20 MB ebből a két szövegfelismerő |
+| Windows | ~24 MB | a Windows **beépített** böngészőmotorja (WebView2) futtatja – nem kell magával vinnie; ~20 MB ebből a két szövegfelismerő |
+| Linux | ~114–148 MB | egy **teljes Chromium böngészőmotor** (Electron) |
+| Windows kompatibilis | ~180 MB | ugyanaz az Electron, WebView2 nélküli gépekre |
 
 ## Mit használ készen, és mit nem?
 
@@ -206,9 +207,10 @@ A program maga szöveg és matematika: a lefordított kód kb. **850 KB**. A ké
 | esztergaciklusok, G68, polárinterpoláció, kinematika | **Capacitor** – Android keret (MIT) |
 | idővonal, szinkron | **AndroidX DocumentFile** – Android fájlelérés (Apache 2.0) |
 | 2D / 3D rajzolás, mérés, szerszámtest | **esbuild, electron-builder, Tauri CLI** – csak a fordításhoz (MIT) |
-| makró táblázat, szerszámtábla, összehasonlítás, témák, alprogram-kezelés | |
+| makró táblázat, szerszámtábla, összehasonlítás, témák, alprogram-kezelés | **PaddleOCR** modellek (Apache 2.0) az **ONNX Runtime**-mal (MIT), tartaléknak **Tesseract** (Apache 2.0) – program fényképről |
 | nyersdarab és anyagleválasztás, gyorsjárat-ellenőrzés, határérték-figyelmeztetések | |
 | szerszámlista, ciklusidő, beállítólap, N-újraszámozás, forgácsolási számoló | |
+| a fényképről felismert sorok rendezése és javítása, programok szétválogatása, fájlfigyelés | |
 
 ## Ellenőrzés
 
