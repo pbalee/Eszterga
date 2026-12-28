@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.40.1** (2026-12-28): projektből nyitott programnál is látszik, honnan való (a projekt az eredeti mappa végét is megőrzi); az összehasonlítás listájában és fejlécében mindig ott a hely; javítva: több nyitott programnál a választás után nem nyílt meg az összehasonlítás.
 - **0.40.0** (2026-12-28): a szerszámtáblában átírt név a programba is bekerül; esztergán táblázatos szerszámtábla minden szerszámmal; a külön korrekciók (például T0405) saját alakot és helyzetet kaphatnak; a beállítólapról levehető bármelyik szerszám.
 - **0.39.0** (2026-12-28): a szerszámtáblában a szerszám neve, marón az átmérője és a csúcs alakja, esztergán a lapka alakja a szerszámhívás sorának zárójeles szövegéből magától kitöltődik; amit beírsz, az az erősebb.
 - **0.38.0** (2026-12-28): minden számmezőbe vesszővel és ponttal is írható a tizedes; az útmutatóban: melyik gépparaméterből vehető a döntött asztal forgáspontja.
