@@ -111,6 +111,12 @@ Nem húzható a ciklusok pályája (G71, G81 és társai), a külön fájlban l�
 
 **A program a szerszámhívás zárójeles szövegéből magától kitölti**, amit tud. Marón a nevet, az átmérőt és a csúcs alakját (`T1 M6 (MARO D16)`, `T2 M6 (FURO 8.5)`), esztergán a nevet és a lapka alakját (`T0101 (CNMG 120408)`, `T0202 (35 ROMBUSZ R0.4)`), így ott már csak a helyzetét kell megnézned. A kitalált adat marón dőlt betűs. Amit te írsz be, az az erősebb.
 
+**A név átírása a programot is átírja.** Ha a táblázatban más nevet adsz meg, a szerszámhívás sorában a zárójeles szöveg cserélődik, minden olyan sorban, ahol ugyanez a név állt. Ha a hívás mellett nem volt megjegyzés, odakerül. A vezérlő miatt a név ékezet nélküli nagybetűs lesz. A kódban Ctrl+Z-vel visszavonható. Ha a szerszámot egy alprogram hívja, a név csak a táblában változik.
+
+**Esztergán** a *Táblázat* nézetben egyszerre látod és írod minden szerszám nevét, alakját, méretét és helyzetét. Az *Egyenként* nézetben a szár, a döntés és a bemérési pont is állítható, nagy rajzzal.
+
+**Külön korrekció, például T0405.** A 4-es szerszám az 5-ös korrekcióval. Ha a program egy szerszámot több korrekcióval hív, mindegyik külön sort kap. Eleinte ugyanaz az alakjuk, amit átírsz, csak arra a hívásra vonatkozik. Így adható meg például egy beszúró, amelyiknek a bal és a jobb sarka is be van mérve: a T0404 helyzete *a tokmány felé dolgozik*, a T0405-é *a tokmánytól el*.
+
 **Középen álló késnél** (rombusz, háromszög, négyzet) a *Bemérési pont Z-ben* mezővel választod ki, mihez van bemérve: a csúcssugár közepéhez (ez az alap), vagy az elméleti csúcshoz a tokmány felől vagy a szabad oldalról. A rajzon a kereszt mutatja.
 
 **A szerszámozás a programhoz tartozik.** Amit beállítasz, azt a program megjegyzi, gépenként külön, így ugyanazon a T számon másik programnál más szerszám lehet. Új program a *gép alapjából* indul, az első módosítástól lesz sajátja. A táblázat fölött látod, melyik érvényes. Az **Átvétel, mentés…** gombbal:
@@ -216,6 +222,8 @@ A Mazak régebbi vezérlőin ezek a számok 0,0001 mm-ben állnak: 3150000 = 315
 ## 13. Beállítólap méretezett skiccel
 
 **Program → Szerszámlista, ciklusidő, beállítólap…**, vagy kattints az idő kijelzésére. Felül a darab skicce van, mellette a programban használt lapkák beállított állása a programozott ponttal (a piros vagy fehér kereszt), a szerszám számával és a program zárójeles megjegyzésével. Alul a szerszámlista. Két revolvernél a bal revolver lapkái és táblázata bal oldalon, a jobbé jobb oldalon vannak.
+
+**Szerszám levétele a lapról:** a lapka kártyáján vagy a lista sorában lévő **×** gombbal. Csak a lapról tűnik el, a program nem változik. A **Vissza mindet** gomb visszateszi őket.
 
 ![Beállítólap méretezett skiccel](utmutato/beallitolap.webp)
 

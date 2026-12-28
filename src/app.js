@@ -29,7 +29,7 @@ import { diskMixin, print as diskPrint } from './ui/diskwatch.js';
 import { projectMixin, isProject } from './ui/project.js';
 import { resetMixin } from './ui/reset.js';
 import { bindMenu, bindRecent, closeMenu } from './ui/menubar.js';
-import { toolShape, toolNum, noseOf } from './cnc/lathetool.js';
+import { toolShape, toolKey, defAt, defOf, noseOf } from './cnc/lathetool.js';
 import { compLathe, compMill } from './cnc/comp.js';
 import { finishContour } from './cnc/finish.js';
 import { buildSurface } from './cnc/surface.js';
@@ -53,7 +53,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0021, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.39.0';
+const VERSION = '0.40.0';
 
 class App {
   constructor() {
@@ -1271,7 +1271,7 @@ class App {
   }
   insertOf() {
     const all = this.latheTools(), memo = new Map();
-    return (side, e) => { const n = toolNum(e.tool), k = side + n; if (!memo.has(k)) { const q = all[side] && all[side][n] && toolShape(all[side][n]); memo.set(k, q ? q.insert : null); } return memo.get(k); };
+    return (side, e) => { const n = toolKey(e.tool), k = side + n; if (!memo.has(k)) { const f = defAt(all[side], n), q = f && toolShape(f); memo.set(k, q ? q.insert : null); } return memo.get(k); };
   }
   // G41/G42: az eltolt pálya a szakaszokra kerül (sg.co); a sugár a szerszámtáblából jön
   applyComp(sides) {
@@ -1279,7 +1279,7 @@ class App {
     for (const s of SIDES) {
       const d = this.docs[s]; d.compWarn = []; if (!d.res || !sides.includes(s)) continue;
       if (this.isMill()) { const rad = e => this.compRad(e); for (const r of [d.res, d.res2]) if (r) d.compWarn.push(...compMill(r, rad)); }
-      else d.compWarn = compLathe(d.res.trace, e => { const def = all[s] && all[s][toolNum(e.tool)]; return def ? noseOf(def) : null; });
+      else d.compWarn = compLathe(d.res.trace, e => { const def = defOf(all[s], e.tool); return def ? noseOf(def) : null; });
     }
   }
   stock() { return !this.isMill() && !this.isMT() ? stockOf(this.machine()) : null; }

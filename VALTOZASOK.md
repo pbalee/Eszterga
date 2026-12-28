@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.40.0** (2026-12-28): a szerszámtáblában átírt név a programba is bekerül; esztergán táblázatos szerszámtábla minden szerszámmal; a külön korrekciók (például T0405) saját alakot és helyzetet kaphatnak; a beállítólapról levehető bármelyik szerszám.
 - **0.39.0** (2026-12-28): a szerszámtáblában a szerszám neve, marón az átmérője és a csúcs alakja, esztergán a lapka alakja a szerszámhívás sorának zárójeles szövegéből magától kitöltődik; amit beírsz, az az erősebb.
 - **0.38.0** (2026-12-28): minden számmezőbe vesszővel és ponttal is írható a tizedes; az útmutatóban: melyik gépparaméterből vehető a döntött asztal forgáspontja.
 - **0.37.0** (2026-12-28): döntött asztal: az A tengely forgáspontja gépkoordinátában is megadható, így egyszer kell beállítani, és minden G54-nél jó.
