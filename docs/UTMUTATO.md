@@ -109,6 +109,8 @@ Nem húzható a ciklusok pályája (G71, G81 és társai), a külön fájlban l�
 
 **Marón** a **#** gomb, majd a *Szerszámtábla* fül: hossz, átmérő és a csúcs alakja.
 
+**A program a szerszámhívás zárójeles szövegéből magától kitölti**, amit tud. Marón a nevet, az átmérőt és a csúcs alakját (`T1 M6 (MARO D16)`, `T2 M6 (FURO 8.5)`), esztergán a nevet és a lapka alakját (`T0101 (CNMG 120408)`, `T0202 (35 ROMBUSZ R0.4)`), így ott már csak a helyzetét kell megnézned. A kitalált adat marón dőlt betűs. Amit te írsz be, az az erősebb.
+
 **Középen álló késnél** (rombusz, háromszög, négyzet) a *Bemérési pont Z-ben* mezővel választod ki, mihez van bemérve: a csúcssugár közepéhez (ez az alap), vagy az elméleti csúcshoz a tokmány felől vagy a szabad oldalról. A rajzon a kereszt mutatja.
 
 **A szerszámozás a programhoz tartozik.** Amit beállítasz, azt a program megjegyzi, gépenként külön, így ugyanazon a T számon másik programnál más szerszám lehet. Új program a *gép alapjából* indul, az első módosítástól lesz sajátja. A táblázat fölött látod, melyik érvényes. Az **Átvétel, mentés…** gombbal:

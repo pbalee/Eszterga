@@ -23,6 +23,7 @@ import { openGuide } from './ui/guide.js';
 import { useBrowser } from './ui/filebrowser.js';
 import { addRecent } from './ui/recent.js';
 import { toolingMixin } from './ui/tooling.js';
+import { toolNotes } from './cnc/toolnames.js';
 import { sheetMixin } from './ui/sketch.js';
 import { diskMixin, print as diskPrint } from './ui/diskwatch.js';
 import { projectMixin, isProject } from './ui/project.js';
@@ -52,7 +53,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0021, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.38.0';
+const VERSION = '0.39.0';
 
 class App {
   constructor() {
@@ -1231,6 +1232,7 @@ class App {
   runText(side, text) {
     const d = this.docs[side], m = this.machine();
     const subs = this.subTexts(d);
+    { const n = toolNotes([text, ...subs.values()], this.modeOf(m)), k = JSON.stringify([...n]); if (d._nk !== k) { d._nk = k; d.notes = n; } }   // szerszámnevek a megjegyzésekből
     if (m.type === 'mill') {
       let r1, r2 = null;
       const mopt = {

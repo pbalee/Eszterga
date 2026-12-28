@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.38.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.39.0** · Készítő: **pbalee**
 
 ---
 
@@ -213,6 +213,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - **A megnyitott fájl figyelése**: ha a lemezen vagy a pendrive-on megváltozik, szól, megmutatja az eltérést, és egy gombbal frissít.
 - **Megállás-próba** (Program menü, csak esztergán): végigpróbálja a makró számlálókhoz (például lapkacsere) kötött `#3000` riasztásokat, és megmutatja, hogy ha az egyik oldal kiáll, a másik vár vagy tovább dolgozik. A makrótáblázat nem változik. A `#3000` a szimulációt is megállítja.
 - **Szerszámtábla esztergán** (Program menü): szerszámonként megadható a rajzolt lapka alakja, mérete, csúcssugara, állásszöge és a szár. A programozott pont az elméleti csúcs. A beszúró dönthető is. Ha van nyersdarab, az anyagleválasztás is a megadott lapkát követi. A szár ütközését a program nem figyeli.
+- **Szerszámok a program megjegyzéséből**: a szerszámhívás sorában lévő zárójeles szöveg lesz a szerszám neve, és ebből jön marón az átmérő és a csúcs alakja, esztergán a lapka alakja (például `T0101 (CNMG 120408)`). Amit beírsz, az az erősebb.
 - **Szerszámozás programonként**: a szerszámtábla a programhoz és a géphez tartozik, magától megjegyzi. Átvehető másik programból, névvel menthető, és megadható a gép alapja, amiből az új programok indulnak.
 - **G41/G42 sugárkorrekció**: a programozott kontúr mellett látszik a szerszám tényleges, sugárral eltolt útja, marón és esztergán is, és a szerszám ezen halad. A sugár a szerszámtáblából jön (marón a programban lévő D szám szerinti sor átmérőjének fele vagy a D sugár, D nélkül a szerszám saját sora, esztergán a lapka csúcssugara). Szól, ha a szerszám nem fér el egy belső sarokban vagy ívben.
 - **Kontúr másolása**: az eltolás ablakában a *Másolás* jelölővel az eredeti is megmarad, és egy vagy több eltolt példány kerül elé vagy utána, köztük kiállással.
