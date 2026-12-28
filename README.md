@@ -10,7 +10,7 @@ CNC program szerkesztő és szerszámpálya-szimulátor **esztergákhoz** (egy v
 
 > **[Használati útmutató képekkel](docs/UTMUTATO.md)** ([PDF](docs/Eszterga-utmutato.pdf)). A programban is megvan: Súgó → *Használati útmutató*.
 
-Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.github.io/Eszterga/): **Android (APK)**, **Windows (hordozható, telepítés nélkül)**, **Arch Linux (pacman csomag / AppImage)**.
+Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, telepítés nélkül)**, **Arch Linux (pacman csomag / AppImage)**.
 
 ![ikon](docs/icon.png)
 
@@ -48,9 +48,9 @@ Minden fájl a **[Legújabb fordítás](https://github.com/pbalee/Eszterga/relea
 | Arch Linux | [Eszterga-CNC-Editor-Arch.pacman](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Arch.pacman) |
 | Más Linux | [Eszterga-CNC-Editor-Linux.AppImage](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Linux.AppImage) |
 | Android | [Eszterga-CNC-Editor-Android.apk](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Android.apk) |
-| **Böngészőben, telepítés nélkül** | **[pbalee.github.io/Eszterga](https://pbalee.github.io/Eszterga/)** |
+| **Böngészőben, telepítés nélkül: az utód, a ChipLine** | **[pbalee.github.io/Eszterga](https://pbalee.github.io/Eszterga/)** |
 
-A **webes változat** ugyanaz a program, minden feltöltés után automatikusan frissül. Minden a saját gépeden / telefonodon fut – a programjaid és a beolvasott fényképek nem kerülnek fel sehová, a beállítások és a könyvtár a böngészőben maradnak. Chrome-ban és Edge-ben a megnyitott fájlt a helyére menti, és egy egész mappát is megnyithatsz könyvtárnak; más böngészőben (Firefox, Safari) a mentés letöltésként érkezik. A fényképes beolvasás része (~30 MB) csak az első használatkor töltődik le.
+A **webes változat** címén 2026. december 28. óta a program utódja, a [ChipLine](https://github.com/pbalee/chipline) fut, és naponta magától frissül. A régi webes változatban megadott gépeket és beállításokat átveszi, az ott nyitva hagyott programokat nem. Minden a saját gépeden / telefonodon fut – a programjaid és a beolvasott fényképek nem kerülnek fel sehová, a beállítások és a könyvtár a böngészőben maradnak. Chrome-ban és Edge-ben a megnyitott fájlt a helyére menti, és egy egész mappát is megnyithatsz könyvtárnak; más böngészőben (Firefox, Safari) a mentés letöltésként érkezik. A fényképes beolvasás része (~30 MB) csak az első használatkor töltődik le.
 
 A programban a verziót a Súgó → **Névjegy** mutatja.
 

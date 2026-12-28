@@ -1,0 +1,42 @@
+name: Webes változat
+
+# A pbalee.github.io/Eszterga címen a program utódja, a ChipLine fut.
+# A kész weblapot a ChipLine repó gh-pages ágáról veszi át; naponta megnézi, van-e újabb.
+# Az Eszterga saját webes változata így állítható vissza: a www/ mappát (npm run build) kell a gh-pages ágra tenni.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: web
+  cancel-in-progress: false
+
+jobs:
+  web:
+    name: ChipLine a weblapra
+    runs-on: ubuntu-latest
+    steps:
+      - name: Átvétel, ha van újabb
+        run: |
+          uj=$(git ls-remote https://github.com/pbalee/chipline.git refs/heads/gh-pages | cut -f1)
+          test -n "$uj"
+          regi=$(curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/gh-pages/forras.txt" || true)
+          if [ "$uj" = "$regi" ]; then echo "Nincs újabb."; exit 0; fi
+          git clone -q --depth 1 -b gh-pages https://github.com/pbalee/chipline.git www
+          cd www
+          test -s index.html && test -s app.js
+          rm -rf .git
+          touch .nojekyll
+          printf '%s' "$uj" > forras.txt
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "ChipLine webes változat: ${uj::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
