@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.41.0**-s verzióra.
+Érvényes a **0.41.1**-s verzióra.
 
 ---
 
@@ -177,7 +177,7 @@ A lejátszás ezután csak annyi: egy adott időpontra kikeresi (bináris keres�
 - **A nyitott fájlok figyelése** (`src/ui/diskwatch.js`): a program 3 másodpercenként (Androidon 8), és amikor visszatérsz az ablakára, újraolvassa a látható programok fájlját, és az ujjlenyomatukat összeveti a legutóbb ismerttel; az ablakra visszatéréskor minden fület megnéz. Csak akkor szól, ha két egymás utáni olvasás egyezik, így másolás közben, félkész fájlnál nem. Kihúzott pendrive-nál csendben vár. Az ismert ujjlenyomat a munkamenettel mentődik, ezért nem mentett módosításnál újraindítás után is kiderül, ha a fájl közben változott.
 - **Üzemmód-felismerés** (`src/cnc/guessmode.js`): megnyitáskor a program jellegzetes kódokat keres (marás: G43, M6, Y tengely, G54.1/G68, fúróciklus G17-ben; eszterga: G96, G50 S, G70–G76, T0101-féle hívás, U/W). Csak egyértelmű esetben szól – esztergamarón mindkét fajta előfordul, ott nem kérdez. Fényképről beolvasott programnál is szól.
 - **Közös fülek** (`useMachine`, `enterMachine`, `moveTab` az `app.js`-ben): a nyitott programok minden üzemmódban ugyanazok, a fül a gépét (`machineId`) jegyzi meg. Más üzemmódú gép választásakor az a program kapja meg az új gépet, amin a felhasználó dolgozik; ha az új gépen nincs olyan oldal, a fül átkerül a meglévőre, és visszaváltáskor visszamegy (`homeSide`). Ha a gépváltás után egy másik programot nyit meg, és az előző tartalma egyértelműen a régi gépéhez illik, az visszakapja azt (`cameFrom`). A korábbi, üzemmódonként külön mentett munkamenet betöltéskor összeolvad.
-- **Projektfájl** (`src/ui/project.js`): a `.cncproj` egy szöveges JSON fájl a programokkal, alprogramokkal, makrókkal, szerszámozással, nyersdarabbal és a gép beállításával. A saját mappák útvonala nem kerül bele. Megnyitáskor külön gép lesz belőle, a meglévőkhöz nem nyúl; az idegen fájl szövegeiből a jelölőnyelvi jeleket kiszűri. A ChipLine és az Eszterga CNC Editor közös formátuma.
+- **Projektfájl** (`src/ui/project.js`): a `.cncproj` egy szöveges JSON fájl a programokkal, alprogramokkal, makrókkal, szerszámozással, nyersdarabbal és a gép beállításával. A programok mellé csak az eredeti mappájuk utolsó négy tagja kerül (`from`), a teljes útvonal nem. Megnyitáskor külön gép lesz belőle, a meglévőkhöz nem nyúl; az idegen fájl szövegeiből a jelölőnyelvi jeleket kiszűri. A ChipLine és az Eszterga CNC Editor közös formátuma.
 - **Szerszámok a megjegyzésekből** (`src/cnc/toolnames.js`): számolás előtt végigmegy a program és az alprogramok sorain, és minden szerszámhoz szöveget keres: előbb a hívás sorában, aztán a felsorolásban (`(T10 …)`), végül a hívás fölötti megjegyzésben. A szövegből számolt átmérő és alak nem kerül a mentett szerszámtáblába, csak a hiányzó adatokat pótolja, ezért követi a program módosítását.
 - **Szerszámnév vissza a programba** (`renameTool` a `src/cnc/toolnames.js`-ben): ugyanaz a sorfelismerés keresi meg a cserélendő zárójeleket, mint ami a neveket olvassa; csak az azonos szövegűeket írja át, a műveletet leíró megjegyzések maradnak.
 - **Külön korrekció** (`toolKey`, `defAt` a `src/cnc/lathetool.js`-ben): a T0405 kulcsa 405; ha ehhez nincs megadva alak, a 4-es szerszámé érvényes.

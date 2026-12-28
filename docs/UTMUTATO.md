@@ -39,6 +39,7 @@ A pálya színei: a gyorsjárat piros szaggatott, az előtolás folytonos. A **v
 - **fx** vagy F9: kiszámolja a kurzor sorának képleteit.
 - **⇄**: összehasonlítás egy másik nyitott programmal.
 - **Szerkesztés → A+ / A−**: nagyobb vagy kisebb betű.
+- **A kód fölötti útvonal** mutatja, melyik mappából, melyik gépről való a program. Ha nem fér ki, az eleje rövidül. **Dupla kattintás** rajta: a mappa útvonala kijelölve a vágólapra kerül. Windowson és Linuxon mellette a **mappa ikon** a fájlkezelőben nyitja meg a helyét.
 
 **Ha a megnyitott fájl közben megváltozik** (például pendrive-ról rámásoltad a vezérlőről hozott újabb változatot), a kód fölött egy sáv szól:
 
@@ -258,7 +259,9 @@ A kolléga *Fájl → Projekt megnyitása* menüponttal nyitja meg, vagy behúzz
 - Frissebb projekt ugyanazzal a névvel a régi helyére kerül.
 - Ha már nem kell, a *Beállítások → Gép* fülön törölheted.
 
-A fájlban a teljes program benne van, ezért csak annak küldd el, akire tartozik.
+A fájlban a teljes program benne van, és az eredeti mappájának utolsó négy neve is, hogy később látszódjon, melyik gépé volt. Ezért csak annak küldd el, akire tartozik.
+
+A korábban mentett projektekben a mappa még nincs benne: nyisd meg a programokat fájlból, és mentsd újra a projektet.
 
 ## 15. Beállítások átvitele másik gépre
 
