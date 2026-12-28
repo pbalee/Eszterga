@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.35.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.36.0** · Készítő: **pbalee**
 
 ---
 
@@ -157,7 +157,7 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 
 | Menü | Mi van benne |
 |---|---|
-| Fájl | új program, megnyitás, legutóbbi fájlok (névvel és mappával, csak ezen a gépen tárolva), könyvtár, beolvasás fényképről, példa, mentés, bezárás, kilépés |
+| Fájl | új program, megnyitás, legutóbbi fájlok (névvel és mappával, csak ezen a gépen tárolva), könyvtár, beolvasás fényképről, egy fájlba kimentett programok szétválogatása, példa, mentés, bezárás, kilépés |
 | Szerkesztés | visszavonás, kontúr eltolása, mondatszámok, összehasonlítás, betűméret |
 | Program | makrók, alprogramok, szerszámtábla, szerszámlista és ciklusidő, megállás-próba, átvitel másik üzemmódba, referenciapontok |
 | Nézet | revolverek, kész kontúr, korrekciós pálya, segédrács, illesztés, kód és szimuláció elrejtése |
@@ -523,6 +523,7 @@ src/cnc/stock.js      nyersdarab: anyagleválasztás, gyorsjárat az anyagba
 src/cnc/checks.js     határérték-figyelmeztetések
 src/cnc/renumber.js   N mondatszámok újraszámozása / törlése
 src/cnc/sinumerik.js  Siemens Sinumerik → saját belső alak (soronként)
+src/cnc/splitprog.js  az egy fájlba kimentett programok szétválogatása
 src/cnc/ocrfix.js     fényképről felismert G-kód javítása
 src/cnc/ocrmerge.js   a felismert sorokból program: hasábok, képernyőkeret, átfedő képek
 src/cnc/paddle.js     PaddleOCR (szövegdetektálás + sorfelismerés, ONNX)

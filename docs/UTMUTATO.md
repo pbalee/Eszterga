@@ -38,6 +38,7 @@ A pálya színei: a gyorsjárat piros szaggatott, az előtolás folytonos. A **v
 - **N#**: a mondatszámok újraszámozása vagy törlése. A GOTO és a P/Q hivatkozásokat is átírja.
 - **fx** vagy F9: kiszámolja a kurzor sorának képleteit.
 - **⇄**: összehasonlítás egy másik nyitott programmal.
+- **Fájl → Programok szétválogatása egy fájlból**: ha a gép az összes programot egyetlen fájlba mentette (például `ALL-PROG.TXT`), ez O-számonként külön, kiterjesztés nélküli fájlba teszi őket az eredeti mellé. Az eredeti fájl megmarad.
 - **Fájl → Program fényképről**: a programot képernyőről vagy papírról olvassa be. A képernyőn két hasábban futó programot nem kell szétvágni, és több kép is mehet egyszerre: ami átfed, az csak egyszer kerül be. A sárga sorokat mindig nézd át.
 - **Szerkesztés → A+ / A−**: nagyobb vagy kisebb betű.
 
