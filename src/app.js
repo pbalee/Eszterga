@@ -51,7 +51,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0021, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.36.1';
+const VERSION = '0.37.0';
 
 class App {
   constructor() {
@@ -2468,6 +2468,7 @@ class App {
         <div class="xyz"><b>G30 P2</b>${xyz('r2', r2)}</div>
         <h4>Munkadarab nézet (A/C visszaforgatás)</h4>
         <p class="hint">A munkadarab nézet a G54 nullpontot veszi a C tengely közepének. Az A tengely forgáspontja a G54 nullponthoz (ha a program nem használ G54-et: az első használt nullponthoz) képest, gép Y, Z eltolás. Osztófejnél: ha a nullpont a rúd közepén van, 0; ha a forgástengely a Z0 fölött van, annyi, amennyivel feljebb – ha a gép paramétereiből tudod, írd be, akkor a G55/G56 (döntött) furatok is a helyükre kerülnek.</p>
+        <label class="row">A forgáspont megadása <select name="kAbs">${opt('', k.pivotAbs ? '1' : '', 'A nullponthoz képest')}${opt('1', k.pivotAbs ? '1' : '', 'Gépkoordinátában (minden G54-hez jó)')}</select></label>
         <div class="xz"><span>A forgáspont Y</span><input type="number" step="0.001" name="kPy" value="${k.pivotY ?? 0}"><span>Z</span><input type="number" step="0.001" name="kPz" value="${k.pivotZ ?? 0}"></div>
         <label class="row">A forgásirány megfordítása<input type="checkbox" name="kAs" ${k.aSign === -1 ? 'checked' : ''}></label>
         <label class="row">C forgásirány megfordítása<input type="checkbox" name="kCs" ${k.cSign === -1 ? 'checked' : ''}></label>
@@ -2550,7 +2551,7 @@ class App {
       const num = (n, d = 0) => { const v = parseFloat(E[n]?.value); return isFinite(v) ? v : d; };
       if (E.mControl) m.control = E.mControl.value;
       m.ref1 = {}; m.ref2 = {}; for (const a of ['x', 'y', 'z', 'a', 'c']) { m.ref1[a] = num('r1' + a); m.ref2[a] = num('r2' + a); }
-      m.kin = { pivotY: num('kPy'), pivotZ: num('kPz'), aSign: E.kAs?.checked ? -1 : 1, cSign: E.kCs?.checked ? -1 : 1 };
+      m.kin = { pivotY: num('kPy'), pivotZ: num('kPz'), ...(E.kAbs?.value ? { pivotAbs: true } : {}), aSign: E.kAs?.checked ? -1 : 1, cSign: E.kCs?.checked ? -1 : 1 };
       { const ms = this.readMillStock(E); if (ms) m.mstock = ms; }
       m.toolLenBase = num('tLen', 11000); m.toolDiaBase = num('tDia', 13000); m.curToolVar = num('tCur', 0);
       m.rapid = num('rapid', 30000); m.rapidRot = num('rapidRot', 10000); m.toolChange = num('toolChange', 4);

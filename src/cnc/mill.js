@@ -766,7 +766,8 @@ export function interpretMill(text, opts = {}) {
     if (MT || Object.values(offOf(54)).some(v => Math.abs(v) > 1e-9)) return 54;
     const W = trace.filter(e => e.segs.some(s => s.type !== 'ref')).map(e => e.wcs); return !W.length || W.some(w => wcsName(w) === 'G54') ? 54 : W[0];
   })(), off54 = offOf(refWcs);
-  const pivot = { x: off54.x, y: off54.y + (kin.pivotY || 0), z: off54.z + (kin.pivotZ || 0) };
+  // pivotAbs: a forgáspont gépkoordinátában van megadva, így más G54-nél is érvényes; ha a program nem írja be a nullpontokat, nem használható
+  const pivot = kin.pivotAbs ? (off54.y || off54.z ? { x: off54.x, y: kin.pivotY || 0, z: kin.pivotZ || 0 } : { ...off54 }) : { x: off54.x, y: off54.y + (kin.pivotY || 0), z: off54.z + (kin.pivotZ || 0) };
   const toPartMill = (m) => {
     const a = (m.a - off54.a) * RAD * (kin.aSign || 1), c = (m.c - off54.c) * RAD * (kin.cSign || 1);
     // vissza A körül (X tengely), a forgásponthoz képest
