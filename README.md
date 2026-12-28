@@ -14,7 +14,7 @@ Egy kódbázis, három platform és egy [böngészős változat](https://pbalee.
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.40.1** · Készítő: **pbalee**
+Jelenlegi verzió: **0.41.0** · Készítő: **pbalee**
 
 ---
 
@@ -164,7 +164,7 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 | Eszközök | forgácsolási számoló, téma, beállítások |
 | Súgó | használati útmutató, névjegy |
 
-A fejléc alatt apró betűvel látszik, **melyik mappában van** a szerkesztőben látható program (pl. `📁 Belső tár/CNC/PELDA/BAL/O0001`; hosszú útvonalnál az eleje rövidül). Androidon a tárhely neve olvasható alakban jelenik meg (*Belső tár*, *SD / USB*, *Letöltések*).
+A fejléc alatt apró betűvel látszik, **melyik mappában van** a szerkesztőben látható program (pl. `📁 Belső tár/CNC/PELDA/BAL/O0001`; hosszú útvonalnál az eleje rövidül). Androidon a tárhely neve olvasható alakban jelenik meg (*Belső tár*, *SD / USB*, *Letöltések*). **Dupla kattintás** rajta: a mappa útvonala kijelölve a vágólapra kerül. Windowson és Linuxon mellette a **mappa ikon** a fájlkezelőben nyitja meg a helyét.
 
 Kódpanel fejléc gombjai:
 

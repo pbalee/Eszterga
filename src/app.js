@@ -53,7 +53,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0021, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.40.1';
+const VERSION = '0.41.0';
 
 class App {
   constructor() {
@@ -77,6 +77,7 @@ class App {
     const saved = await this.platform.loadSettings().catch(() => null);
     if (saved) this.settings = mergeSettings(defaultSettings(), saved);
     this.theme = applyThemeCss(this.settings);
+    this.bindPaths();
 
     // szerkesztők
     for (const s of SIDES) {
@@ -786,9 +787,11 @@ class App {
   }
 
   // ---------- Fájlok ----------
+  // a tallózás ott kezdődik, ahol a mostani program van; két revolvernél a másik oldal programja mellett
+  dirHint(side) { const p = s => { const d = this.docs[s]; return d && d.loaded && d.ref && d.ref.type === 'path' && d.ref.path ? this.refDir(d.ref) : ''; }; return p(side) || p(side === 'L' ? 'R' : 'L') || undefined; }
   async openProgram(side) {
     if (!this.activeSides().includes(side)) side = this.activeSides()[0];
-    const r = await this.platform.openProgram(side);
+    const r = await this.platform.openProgram(side, this.dirHint(side));
     if (!r) return;
     this.loadDoc(side, r.name, r.text, r.ref);
   }
@@ -1081,7 +1084,7 @@ class App {
     fm.textContent = mn || ''; fm.style.display = mn ? '' : 'none'; fm.title = 'A program gépe';
     el.title = d.ref && d.ref.path ? d.ref.path : (d.name || '');
     const pb = $('#path' + side);
-    if (pb) { const { txt } = this.whereOf(d), n = d.ref && txt.endsWith('/' + d.name) ? d.name.length : 0; pb.innerHTML = txt ? `<span>📁 ${esc(n ? txt.slice(0, -n) : txt)}${n ? `<b>${esc(d.name)}</b>` : ''}</span>` : ''; pb.title = txt; }
+    if (pb) { const { txt } = this.whereOf(d), n = d.ref && txt.endsWith('/' + d.name) ? d.name.length : 0; const fold = this.platform.showInFolder && d.ref && d.ref.type === 'path'; pb.innerHTML = txt ? `<span class="pb-t"><span>${esc(n ? txt.slice(0, -n) : txt)}${n ? `<b>${esc(d.name)}</b>` : ''}</span></span>${fold ? '<button type="button" class="pb-dir" title="A mappa megnyitása a fájlkezelőben" aria-label="A mappa megnyitása a fájlkezelőben"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6.5h6l2 2.5h10v10H3z"/></svg></button>' : ''}` : ''; pb.title = txt && this.whereOf(d).dir ? `${txt}\nDupla kattintás: a mappa útvonala a vágólapra` : txt; }
     this.renderTabs(side);
     this.saveSessionSoon();
   }
@@ -1349,7 +1352,9 @@ class App {
     if (!L || !R || !L.zero || !R.zero) return out;
     const wl = Object.keys(L.zero).map(Number), wr = Object.keys(R.zero).map(Number);
     const fmtW = a => a.map(w => 'G' + w).join(', ') || '—';
-    if (wl.join() !== wr.join()) {
+    // önmagában megnyitott alprogram (M99, nincs M30): a nullpont a főprogramban van, a hiánya nem hiba
+    const alone = s => { const t = this.docText(this.docs[s]).replace(/\([^)]*\)/g, ''); return /M99(?!\d)/i.test(t) && !/M(30|0?2)(?!\d)/i.test(t); };
+    if (wl.join() !== wr.join() && !(!wl.length && alone('L') || !wr.length && alone('R'))) {
       out.push({ msg: `Eltérő koordináta-rendszer: bal ${fmtW(wl)}, jobb ${fmtW(wr)}`, lineL: wl.length ? L.zero[wl[0]].line : null, lineR: wr.length ? R.zero[wr[0]].line : null });
     }
     const srcLine = (ax, z) => ax.src && ax.src.prog === 0 ? ax.src.line : z.line;
