@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.46.0** (2026-12-30): a beállítólapra beírható az alapanyag neve, mellé a nyersdarab beállításából kerül a fajta és a méret (rúd, cső, hasáb, henger vagy alakos előgyártmány), marón is.
 - **0.45.0** (2026-12-30): a Fájl menüben külön csoportban a program és a projekt mentése; projektből nyitott program mentésekor kiírja, hogy ez csak a program.
 - **0.44.0** (2026-12-30): a pálya szerkesztésénél Kijelölés kapcsoló: bekapcsolva a kattintás és a koppintás hozzávesz vagy elvesz, kikapcsolva a kijelölés rögzítve van; a mellényomás többé nem veszi el a kijelölést; telefonon szerkesztés közben a rajzé az egész hely, és ujjal könnyebb eltalálni a vonalakat.
 - **0.43.0** (2026-12-30): az offset iránya + és − gomb (Enterre a beírt szám előjele dönt), a másolat egyetlen jelölő.
