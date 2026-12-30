@@ -14,7 +14,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.42.0** · Készítő: **pbalee**
+Jelenlegi verzió: **0.42.1** · Készítő: **pbalee**
 
 ---
 
@@ -158,7 +158,7 @@ Ha az AppImage nem indul, Archon kell hozzá a `fuse2` csomag: `sudo pacman -S f
 | Menü | Mi van benne |
 |---|---|
 | Fájl | új program, megnyitás, legutóbbi fájlok (névvel és mappával, csak ezen a gépen tárolva), könyvtár, beolvasás fényképről, egy fájlba kimentett programok szétválogatása, példa, mentés, bezárás, kilépés |
-| Szerkesztés | visszavonás, kontúr eltolása, mondatszámok, összehasonlítás, betűméret |
+| Szerkesztés | visszavonás, kontúr eltolása, kontúr offsetje, mondatszámok, összehasonlítás, betűméret |
 | Program | makrók, alprogramok, szerszámtábla, szerszámlista és ciklusidő, megállás-próba, átvitel másik üzemmódba, referenciapontok |
 | Nézet | revolverek, kész kontúr, korrekciós pálya, segédrács, illesztés, kód és szimuláció elrejtése |
 | Eszközök | forgácsolási számoló, téma, beállítások |
@@ -554,6 +554,7 @@ src/ui/project.js     projektfájl (.cncproj)
 src/ui/tooling.js     szerszámozás programonként
 src/ui/toollist.js    szerszámlista, ciklusidő, beállítólap
 src/cnc/pathedit.js   a pálya szerkesztése a rajzon (felülete: src/ui/pathedit.js)
+src/cnc/offset.js     a kontúr offsetje (párhuzamos kontúr)
 src/ui/sketch.js      a beállítólap méretezett skicce
 src/cnc/surface.js    a megmaradt darab pontos körvonala (blank.js: sarkok, lekerekítések)
 src/ui/ocr.js         program fényképről (PaddleOCR + Tesseract, a készüléken)

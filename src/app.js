@@ -53,7 +53,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0021, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.42.0';
+const VERSION = '0.42.1';
 
 class App {
   constructor() {
@@ -2632,6 +2632,8 @@ class App {
         <tr><td>Ctrl+N · Ctrl+O</td><td>új program · megnyitás</td></tr>
         <tr><td>Ctrl+Tab · Ctrl+Shift+Tab</td><td>következő · előző fül</td></tr>
         <tr><td>Ctrl+E</td><td>a pálya szerkesztése a rajzon</td></tr>
+        <tr><td>O · X, Y, Z</td><td>szerkesztés közben: offset · eltolás számmal</td></tr>
+        <tr><td>dupla kattintás szerkesztés közben</td><td>az egész összefüggő kontúr kijelölése</td></tr>
         <tr><td>Ctrl+W · Ctrl+Q</td><td>a program bezárása · minden program bezárása</td></tr>
         <tr><td>Esc</td><td>mérés vége, kijelölés törlése</td></tr>
         <tr><td>dupla kattintás a kódban</td><td>a szimuláció odaugrik</td></tr>

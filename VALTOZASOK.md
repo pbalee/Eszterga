@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.42.1** (2026-12-30): a billentyűk listája, az útmutató és a képei frissítve az offsethez.
 - **0.42.0** (2026-12-30): kontúr offsetje a rajzon (Ctrl+E, Offset): kijelölt szakasz vagy zárt kontúr nagyobbra vagy kisebbre, az eredeti átírásával vagy megtartásával, több fogásban is, mindkét irány előnézetével.
 - **0.41.1** (2026-12-28): az útmutató frissítve: útvonal a kód fölött; pontosítva, mi kerül a projektfájlba.
 - **0.41.0** (2026-12-28): az útvonalra duplán kattintva a mappa a vágólapra kerül, mellette ikon nyitja meg a fájlkezelőben (Windows, Linux); szűk helyen mindig az útvonal vége látszik; a megnyitás a másik oldal mappájából indul; javítva: Linuxon a megnyitó ablak nem mutatta a kiterjesztés nélküli programokat; önmagában megnyitott alprogramnál nincs téves nullpont-riasztás.
