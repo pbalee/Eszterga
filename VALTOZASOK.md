@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.47.1** (2026-12-30): ha egyszer már elmentetted a projektet, a Projekt mentése ugyanabba a fájlba ment, tallózás nélkül.
 - **0.47.0** (2026-12-30): a projekt csak addig szerepel a gépek listájában, amíg nyitva van; a Ctrl+S a megnyitott projektfájlba ment vissza, bezáráskor szól, ha változott; a tallózó a nyitott fájl mappájából indul.
 - **0.46.1** (2026-12-30): telefonon nyitott számbillentyűzetnél nem vész el az első koppintás a gombokon.
 - **0.46.0** (2026-12-30): a beállítólapra beírható az alapanyag neve, mellé a nyersdarab beállításából kerül a fajta és a méret (rúd, cső, hasáb, henger vagy alakos előgyártmány), marón is.
