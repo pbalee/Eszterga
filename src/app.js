@@ -53,7 +53,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0021, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.41.1';
+const VERSION = '0.42.0';
 
 class App {
   constructor() {
@@ -770,6 +770,7 @@ class App {
       if (a === 'calc') return openCutCalc(this);
       if (a === 'tools') return openToolList(this);
       if (a === 'cof') return this.cof.open();
+      if (a === 'pathOfs') { if (this.mode !== 'edit') this.setMode('edit'); return this.pe.act('offset'); }
       if (a === 'moveMode') return this.moveDialog();
       if (a === 'ocr') return openPhotoImport(this);
       if (a === 'split') return await openSplit(this);

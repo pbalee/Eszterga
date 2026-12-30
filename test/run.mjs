@@ -777,3 +777,20 @@ M30
   assert.deepEqual(parseProject(projectText(P)).programs.map(q => q.from), ['…/G1/bBAL', '']);
   console.log('OK program eredete a projektben');
 }
+{   // kontúr offsetje: átírás, másolat, eltűnő elemek
+  const { editPath, model, editable, contourAt, outSide } = await import('../src/cnc/pathedit.js'), { interpretMill } = await import('../src/cnc/mill.js'), { offsetEls, maxOffset } = await import('../src/cnc/offset.js');
+  const lat = t => interpret(t, {}), mil = t => interpretMill(t, { ref1: { x: 0, y: 0, z: 300, a: 0, c: 0 }, kin: {}, tools: [], mt: {}, rapid: 20000, rapidRot: 5000, toolChange: 1 });
+  const go = (t, mill, ls, op) => { const run = mill ? mil : lat, M = model(run(t), mill); let i = M.Q.filter(q => ls.includes(q.line + 1) && editable(q)).map(q => q.i); if (ls.length === 1 && !op.one) i = contourAt(M, i[0]); const r = editPath(t, run(t), mill, { kind: 'offset', sel: i, ...op }, run); return r.error || r.text.split('\n').filter(l => !t.split('\n').includes(l)); };
+  const S = 'O2\nT1 M6\nG90 G54 G17\nG0 X50. Y0 S2000 M3\nG43 H1 Z50.\nZ2.\nG1 Z-5. F200\nX95. F500\nG3 X100. Y5. R5.\nG1 Y50.\nX0\nY0\nX50.\nG0 Z50.\nM30';
+  assert.deepEqual(go(S, true, [8], { d: 2 }), ['G0 X50. Y2. S2000 M3', 'G3 X98. Y5. R3.', 'G1 Y48.', 'X2.', 'Y2.']); assert.deepEqual(go(S, true, [8], { d: -3 }), ['G0 X50. Y-3. S2000 M3', 'G3 X103. Y5. R8.', 'G1 Y53.', 'X-3.', 'Y-3.']);
+  assert.deepEqual(go(S, true, [8], { d: 8 }), ['G0 X50. Y8. S2000 M3', 'X92. F500', 'G1 Y42.', 'X8.', 'Y8.']); assert.match(go(S, true, [8], { d: 30 }), /legfeljebb 24\.99 mm/);
+  assert.equal(go(S, true, [8], { d: 2, keep: true, n: 3, before: true }).filter(l => /OFFSET/.test(l)).join(), '(OFFSET 6.),(OFFSET 4.),(OFFSET 2.)'); assert.ok(Array.isArray(go(S, true, [8], { d: -2, keep: true, n: 1, before: false })));
+  const I = 'O3\nG90G54G17\nG0X-20.Y-20.\nZ5.\nG1Z-3.F100.\nG1X-5.Y0F300.\nG3X0Y5.R5.\nG1Y40.\nG2X10.Y50.I10.J0.\nG1X60.\nY0\nX5.\nG2X0Y5.I0J5.\nG3X-5.Y10.R5.\nG1X-20.\nG0Z5.\nM30';
+  assert.deepEqual(go(I, true, [8], { d: 2 }), ['G0X-22.Y-20.', 'G1X-7.Y0F300.', 'G3X-2.Y5.R5.', 'G2X10.Y52.I12.J0.', 'G1X62.', 'Y-2.', 'G2X-2.Y5.I0J7.', 'G3X-7.Y10.R5.', 'G1X-22.']);
+  const A = 'O1\nT0101\nG96 S200 M4\nG0 X62. Z2.\nX40.\nG1 Z-30. F0.2\nG2 X50. Z-35. R5.\nG1 X60. F0.3\nZ-50.\nX70.\nG0 X100. Z50.\nM30', B = 'O5\nT0303\nG0X20.Z5.\nX36.\nG1Z-10.F0.15\nX30.Z-13.\nZ-40.\nU-1.\nG0Z5.\nX200.Z100.\nM30';
+  assert.deepEqual(go(A, false, [6], { d: -1 }), ['X38.', 'G2 X50. Z-36. R6.', 'G1 X58. F0.3', 'Z-51.']); assert.deepEqual(go(A, false, [9], { d: -1, one: 1 }), ['G1 X58. F0.3']); assert.deepEqual(go(B, false, [5], { d: -1 }), ['X34.', 'G1Z-9.5858F0.15', 'X28.Z-12.5858']);
+  assert.equal(go(A, false, [6], { d: 1, keep: true, n: 2, before: true }).length > 10, true); const sd = (t, m, l) => { const M = model((m ? mil : lat)(t), m); return outSide(M, new Set(contourAt(M, M.Q.find(q => q.line === l - 1 && q.real).i))).side; }; assert.equal(sd(A, false, 6), 1); assert.equal(sd(B, false, 5), -1); assert.equal(sd(S, true, 8), -1);
+  const G = S.replace('X95. F500', 'G41 D1 X95. F500'); assert.match(go(G, true, [8], { d: 2, keep: true, n: 1, before: true }), /G41/);
+  const poly = P => P.map((p, i) => ({ a: p, b: P[(i + 1) % P.length] })), U = poly([[0, 0], [30, 0], [30, 30], [20, 30], [20, 10], [10, 10], [10, 30], [0, 30]]); assert.deepEqual(offsetEls(U, -6).gone, [2, 3, 4, 5]); assert.ok(maxOffset(U, 9) > 4.9 && maxOffset(U, 9) < 5.01); assert.equal(offsetEls(poly([[0, 0], [50, 0], [0, 5]]), -1).caps.length, 1);
+  console.log('OK kontúr offsetje');
+}

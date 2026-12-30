@@ -102,6 +102,24 @@ A kijelölt rész szomszédai a helyükön maradnak, és a mozgatott véghez iga
 
 Nem húzható a ciklusok pályája (G71, G81 és társai), a külön fájlban lévő alprogram és a G68-cal elforgatott rész. Ezeket a kódban kell átírni. Ha egy sor ciklusban többször lefut, a módosítás minden futására érvényes.
 
+**Offset: nagyobb vagy kisebb kontúr**
+
+Az offset minden elemet a rá merőleges irányban, ugyanannyival tol el. Az ívek sugara is változik, a sarkok élesek maradnak.
+
+1. Nyomd meg az **Offset** gombot (vagy az **O** billentyűt), és kattints a kontúr **első**, majd **utolsó** elemére. **Dupla kattintással** az egész összefüggő kontúr kijelölődik.
+2. Írd be a távolságot. A rajzon mindkét irány látszik.
+3. Válaszd ki, hogy **átírja az eredetit**, vagy **az eredeti is maradjon**. Az utóbbinál megadhatod, hány fogás legyen, és hogy az eredeti elé vagy után kerüljenek. A fogások közé kiállás és ráállás is kerül.
+4. Nyomd meg az irány gombját (**Nagyobb / Kisebb**, esztergán **Anyagtól el / Anyag felé**), vagy kattints a rajzon a megfelelő vonalra.
+
+Jó tudni:
+
+- **Esztergán** a távolság a felületre merőleges: 0,5 mm offset átmérőben 1 mm.
+- Ha egy rövid elem vagy kis belső ív már nem fér el, kimarad, a szomszédai érnek össze. Ha az egész nem fér el, a program kiírja a legnagyobb lehetséges értéket.
+- Zárt kontúrnál a rá- és a kiállás változatlan alakkal megy a kontúrral.
+- **G41 / G42** alatt a vezérlő is eltol, a kettő összeadódik. Erre figyelmeztet, és ott csak az átírás működik.
+- Hurokban vagy alprogramban többször lefutó kontúrnál is csak az átírás működik.
+- A másolatok lejátszása után ellenőrizd a kiállást, főleg ha szorító vagy váll van a közelben.
+
 ## 5. Szerszámok
 
 **Esztergán** *Program → Szerszámtábla*: szerszámonként a lapka alakja, élhossza, csúcssugara és állása. A rajz mutatja, hol van a programozott pont.

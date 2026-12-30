@@ -2,7 +2,7 @@
 
 Ez a leírás azt mutatja be, mi történik a program belsejében: hogyan lesz egy NC programból kirajzolt pálya, idő és technológiai adat. A használatról a [README](README.md) szól.
 
-Érvényes a **0.41.1**-s verzióra.
+Érvényes a **0.42.0**-s verzióra.
 
 ---
 
@@ -239,6 +239,10 @@ A szimuláció a **dokumentált** Fanuc / Mazak EIA szabályokat és a valós pr
 Érintőképernyőn nincs keret: az ujjal húzást a nézet kapja meg, hacsak nem kijelölt elemről indul.
 
 A kijelölés sorokra szól, így a többször lefutó sor minden futása együtt mozog; ha a futások más-más értéket kívánnának, a művelet hibaüzenettel leáll.
+
+### Offset
+
+A geometria a `src/cnc/offset.js`-ben van (`offsetEls`): minden egyenes és ív párhuzamosa, a sarkokban a metszéspontjuk. Ha külső sarokban nem metszik egymást, összekötő ív kerül közéjük; a belső sarokban megforduló elem kimarad. Végül ellenőrzi, hogy az új kontúr minden pontja legalább a megadott távolságra van az eredetitől. A `pathedit.js` `plan()` függvénye igazítja hozzá a rá- és kiállást, a `planCopies()` írja a másolatokat. Mindkettő után újra lefut a program, és csak akkor marad meg a változás, ha pontosan a tervezett pálya jön ki.
 
 ## Kontúr eltolás
 
