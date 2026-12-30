@@ -707,3 +707,6 @@ body[data-mtype="mill"]:not(.is-mt) .turn-only { display: none !important; }
 @media (max-width: 700px) { .pe-r select { height: 34px; } }
 
 .pe-bar button.pe-pm { width: 44px; padding: 0; font: 700 22px/1 system-ui, sans-serif; }
+/* telefon: szerkesztés közben a kezelősáv a számbillentyűzet fölé kerül */
+@media (max-width: 700px) and (orientation: portrait) { body.np-open.pe-on #ws { box-sizing: border-box; padding-bottom: calc(var(--np, 160px) - 20px); } }
+@media (max-width: 700px) and (orientation: portrait) { #ws { transition: padding-bottom 0s .35s; } body.np-open.pe-on #ws { transition: none; } }   /* késve csúszik vissza, hogy a koppintás a gombon maradjon */

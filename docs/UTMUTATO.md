@@ -81,9 +81,12 @@ Kapcsold be a **✎** gombbal, vagy **Ctrl+E**. Amit a rajzon elmozdítasz vagy 
 
 **Kijelölés**
 
-- Kattints egy vonalra vagy egy sarokra. **Ctrl** vagy **Shift** mellett több elemet is kijelölhetsz.
+- **Kijelölés kapcsoló** (gépen a **K** billentyű is): bekapcsolva minden kattintás vagy koppintás **hozzávesz** egy elemet, a már kijelöltet pedig **leveszi**. Ha mellényomsz, az eddigi kijelölés megmarad. Ha kész vagy, kapcsold ki: a kijelölés rögzül, a rajzot szabadon mozgathatod, nagyíthatod.
+- Vonalakat vagy sarkokat jelölhetsz ki, egyszerre csak az egyik fajtát.
+- **Az összes megszüntetése:** a sávban a darabszám melletti **✕** (például **3 sor ✕**), gépen az **Esc** is.
+- Forgatás, méretezés, offset és szám beírása közben a kijelölés magától rögzül, utána visszaáll.
 - Húzz keretet üres helyről. **Balról jobbra** (kék) azt jelöli ki, ami teljesen benne van, **jobbról balra** (zöld, szaggatott) azt is, amit csak érint.
-- **Telefonon:** koppintással jelölsz ki, a **Több** gombbal egymás után többet is. Az ujjal húzás a rajzot mozgatja, kivéve, ha a már kijelölt elemről indul.
+- **Telefonon** szerkesztés közben a rajzé az egész hely, a kód a **Kész** után jön vissza. Az ujjal húzás a rajzot mozgatja; a kijelölt részt akkor húzhatod arrébb, ha a **Kijelölés** már ki van kapcsolva.
 - A gyorsjárat alapból kimarad a keretből, a sávban lévő pipával bekapcsolható.
 
 **Mozgatás**

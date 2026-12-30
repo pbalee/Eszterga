@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.44.0** (2026-12-30): a pálya szerkesztésénél Kijelölés kapcsoló: bekapcsolva a kattintás és a koppintás hozzávesz vagy elvesz, kikapcsolva a kijelölés rögzítve van; a mellényomás többé nem veszi el a kijelölést; telefonon szerkesztés közben a rajzé az egész hely, és ujjal könnyebb eltalálni a vonalakat.
 - **0.43.0** (2026-12-30): az offset iránya + és − gomb (Enterre a beírt szám előjele dönt), a másolat egyetlen jelölő.
 - **0.42.1** (2026-12-30): a billentyűk listája, az útmutató és a képei frissítve az offsethez.
 - **0.42.0** (2026-12-30): kontúr offsetje a rajzon (Ctrl+E, Offset): kijelölt szakasz vagy zárt kontúr nagyobbra vagy kisebbre, az eredeti átírásával vagy megtartásával, több fogásban is, mindkét irány előnézetével.
