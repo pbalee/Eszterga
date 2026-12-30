@@ -280,7 +280,7 @@ A méretek a programhoz tartoznak: újraindítás után is megvannak, és a proj
 A kolléga *Fájl → Projekt megnyitása* menüponttal nyitja meg, vagy behúzza az ablakba. A ChipLine-ban készült projektet is megnyitja.
 
 - **Külön gépként** kerül be, például *Projekt O1000* néven. A saját gépei, makrói és szerszámai nem változnak.
-- A programok még nincsenek fájlba mentve: az első *Mentés* kérdezi meg, hova kerüljenek. Az alprogramok a projektben maradnak, ott szerkeszthetők és menthetők.
+- A programok még nincsenek fájlba mentve: az első *Program mentése* (két revolvernél *Bal mentése*, *Jobb mentése*) kérdezi meg, hova kerüljenek. Az alprogramok a projektben maradnak, ott szerkeszthetők és menthetők.
 - Frissebb projekt ugyanazzal a névvel a régi helyére kerül.
 - Ha már nem kell, a *Beállítások → Gép* fülön törölheted.
 

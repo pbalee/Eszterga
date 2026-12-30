@@ -96,7 +96,7 @@ export const projectMixin = {
     }
     S.view.codeTab = act.includes(P.programs[0].side) ? P.programs[0].side : act[0]; if (S.view.hideCode && S.view.hideSim) S.view.hideCode = false;
     this.enterMachine(m); await this.afterMachineChange(); for (const s of SIDES) this.updateName(s); this.setTime(0); this.visibleViews().forEach(w => w.fit()); this.saveSettings(); this.saveSessionSoon();
-    this.status(`Projekt megnyitva: ${P.name}. ${notes.join(' ')} A programok még nincsenek fájlba mentve, a Mentés kérdezi meg, hova kerüljenek.`);
+    this.status(`Projekt megnyitva: ${P.name}. ${notes.join(' ')} A programok még nincsenek fájlba mentve, a Program mentése kérdezi meg, hova kerüljenek.`);
   },
   projSide(m, s) { return m.type === 'mill' ? 'P' : s; },
   // a projekttel kapott alprogram; saját hivatkozása van, így szerkeszthető és visszamenthető a projektbe

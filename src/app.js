@@ -53,7 +53,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0021, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.44.0';
+const VERSION = '0.45.0';
 
 class App {
   constructor() {
@@ -1158,7 +1158,7 @@ class App {
     } finally { d._saving = false; }
     d.dirty = false; this.updateName(side); this.markDisk(d);
     this.syncSubText(d, txt);
-    this.status(`${this.sideProg(side)} mentve: ${d.name}`);
+    this.status(`${this.sideProg(side)} mentve: ${d.name}${d.from ? '. Ez csak a program: a teljes projektet a Projekt mentése teszi el.' : ''}`);
   }
   async saveProgramAs(side) {
     const d = this.docs[side]; if (!d.loaded) return;
@@ -1166,7 +1166,7 @@ class App {
     if (!r) return;
     d.name = r.name; d.ref = r.ref; d.dirty = false; this.updateName(side); this.markDisk(d); addRecent(d.name, d.ref, side); this.keepTooling(d); this.keepSheet(d); this.saveSettings();
     this.syncSubText(d, d.editor.getText());
-    this.status(`${this.sideProg(side)} mentve: ${d.name}`);
+    this.status(`${this.sideProg(side)} mentve: ${d.name}${d.from ? '. Ez csak a program: a teljes projektet a Projekt mentése teszi el.' : ''}`);
   }
   async saveToLibrary(side) {
     const d = this.docs[side]; if (!d.loaded) return;
