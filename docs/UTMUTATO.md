@@ -110,8 +110,8 @@ Az offset minden elemet a rá merőleges irányban, ugyanannyival tol el. Az ív
 
 1. Nyomd meg az **Offset** gombot (vagy az **O** billentyűt), és kattints a kontúr **első**, majd **utolsó** elemére. **Dupla kattintással** az egész összefüggő kontúr kijelölődik.
 2. Írd be a távolságot. A rajzon mindkét irány látszik.
-3. Válaszd ki, hogy **átírja az eredetit**, vagy **az eredeti is maradjon**. Az utóbbinál megadhatod, hány fogás legyen, és hogy az eredeti elé vagy után kerüljenek. A fogások közé kiállás és ráállás is kerül.
-4. Nyomd meg az irány gombját (**Nagyobb / Kisebb**, esztergán **Anyagtól el / Anyag felé**), vagy kattints a rajzon a megfelelő vonalra.
+3. Ha az eredeti is kell, kapcsold be a **Másolat** jelölőt: megadhatod, hány fogás legyen, és hogy az eredeti elé vagy után kerüljenek. A fogások közé kiállás és ráállás is kerül. Bekapcsolás nélkül a program az eredetit írja át.
+4. Válassz irányt a **+** vagy a **−** gombbal: a **+** nagyobb kontúr, esztergán az anyagtól el; a **−** kisebb, esztergán az anyag felé. A rajzon a megfelelő vonalra is kattinthatsz. Enterre a beírt szám előjele dönt.
 
 ![Offset, mindkét irány előnézete](utmutato/offset.webp)
 
