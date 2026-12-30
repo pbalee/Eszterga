@@ -281,10 +281,11 @@ A méretek a programhoz tartoznak: újraindítás után is megvannak, és a proj
 
 A kolléga *Fájl → Projekt megnyitása* menüponttal nyitja meg, vagy behúzza az ablakba. A ChipLine-ban készült projektet is megnyitja.
 
-- **Külön gépként** kerül be, például *Projekt O1000* néven. A saját gépei, makrói és szerszámai nem változnak.
-- A programok még nincsenek fájlba mentve: az első *Program mentése* (két revolvernél *Bal mentése*, *Jobb mentése*) kérdezi meg, hova kerüljenek. Az alprogramok a projektben maradnak, ott szerkeszthetők és menthetők.
-- Frissebb projekt ugyanazzal a névvel a régi helyére kerül.
-- Ha már nem kell, a *Beállítások → Gép* fülön törölheted.
+- A nyitott projekt a saját fülén van, és a gépnév listájában, 📦 jellel is látszik. A géplistát nem növeli: **bezáráskor eltűnik onnan**, mert minden benne van a fájljában. A saját gépeid, makróid és szerszámaid nem változnak.
+- **Mentés:** a projektből nyitott programnál a Ctrl+S a projektet menti vissza a saját fájljába, kérdés nélkül. Másik néven vagy helyre: *Projekt mentése másként*. Ha csak a G-kód kell, a program *Mentés másként* pontja külön fájlba írja ki. Az alprogramok a projektben maradnak, ott szerkeszthetők és menthetők.
+- **Bezáráskor** szól, ha bármi változott benne, a makró vagy a szerszám is. A két oldal programja és az alprogramok együtt záródnak.
+- **Sok gép, sok munka:** a felajánlott név a gép és a program neve, például *Eszterga 1 O1000*. Érdemes gépenként egy mappát tartani. A tallózó abból a mappából indul, ahol a nyitott program vagy projekt van, ha ilyen nincs, a legutóbb használtból.
+- Régebbi változatból a listában maradt projekt a *Beállítások → Gép* fülön törölhető.
 
 A fájlban a teljes program benne van, és az eredeti mappájának utolsó négy neve is, hogy később látszódjon, melyik gépé volt. Ezért csak annak küldd el, akire tartozik.
 
