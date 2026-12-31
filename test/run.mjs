@@ -800,3 +800,11 @@ M30
   const poly = P => P.map((p, i) => ({ a: p, b: P[(i + 1) % P.length] })), U = poly([[0, 0], [30, 0], [30, 30], [20, 30], [20, 10], [10, 10], [10, 30], [0, 30]]); assert.deepEqual(offsetEls(U, -6).gone, [2, 3, 4, 5]); assert.ok(maxOffset(U, 9) > 4.9 && maxOffset(U, 9) < 5.01); assert.equal(offsetEls(poly([[0, 0], [50, 0], [0, 5]]), -1).caps.length, 1);
   console.log('OK kontúr offsetje');
 }
+// ---------- képlet a számmezőkben ----------
+{
+  const { isFormula, formulaValue } = await import('../src/ui/mathfield.js');
+  for (const [s, v] of [['5-2', '3'], ['8*2,2', '17.6'], ['(120-35)/2', '42.5'], ['-7,5+4', '-3.5'], ['10/3', '3.3333'], ['8x2', '16'], ['0,3-0,1*3', '0'], ['5--2', '7']]) { assert.ok(isFormula(s), s); assert.equal(formulaValue(s), v, s); }
+  for (const s of ['', '5', '-5', '−5', '5,2', '-', '.5', '1e-5', '#100', 'G54', '10x0 10x20 J', 'abc']) assert.ok(!isFormula(s), s);
+  for (const s of ['5-', '5/0', '(2))']) { assert.ok(isFormula(s), s); assert.equal(formulaValue(s), null, s); } assert.equal(formulaValue('7/2', true), '4');
+  console.log('OK képlet a számmezőkben');
+}
