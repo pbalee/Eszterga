@@ -1,5 +1,5 @@
 // Szerszámpálya rajzoló vászon: zoom, mozgatás, mérés, technológia-info
-import { turnBtn, noWheelClick } from './mouse.js';
+import { turnBtn, noWheelClick, turnDouble, rayPart, pivotDot } from './mouse.js';
 import { ctx2d, onScreen } from './ctx2d.js';
 import { InfoBoxes } from './infobox.js';
 import { Crosshair, kindOf } from './crosshair.js';
@@ -61,13 +61,13 @@ export class SimView {
   get tiltAng() { const m = this.app.machine(), t = m && m.viewTilt; return t && (t[0] || t[1]) ? t : null; }
   tilt3(m2) {
     const [a, b, c, d] = m2, t = this.tiltAng;
-    this._M3 = [a, b, 0, c, d, 0];
+    this._M3 = [a, b, 0, c, d, 0]; this._D3 = [0, 0, 1];
     if (!t) return m2;
     const y = t[0] * Math.PI / 180, p = t[1] * Math.PI / 180, cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p);
     // oszlopvektorok a képernyő terében: (u jobbra, v lefelé, q a néző felé)
-    const col = (u, v, q) => { const u1 = u * cy + q * sy, q1 = -u * sy + q * cy; const v1 = v * cp - q1 * sp; return [u1, v1]; };
+    const col = (u, v, q) => { const u1 = u * cy + q * sy, q1 = -u * sy + q * cy; const v1 = v * cp - q1 * sp; return [u1, v1, v * sp + q1 * cp]; };
     const e1 = col(a, c, 0), e2 = col(b, d, 0), e3 = col(0, 0, 1);
-    this._M3 = [e1[0], e2[0], e3[0], e1[1], e2[1], e3[1]];
+    this._M3 = [e1[0], e2[0], e3[0], e1[1], e2[1], e3[1]]; this._D3 = [e1[2], e2[2], e3[2]];
     return [e1[0], e2[0], e1[1], e2[1]];
   }
   get M3() { this.M; return this._M3 || [1, 0, 0, 0, -1, 0]; }
@@ -135,14 +135,22 @@ export class SimView {
   // ---------- Bemenet ----------
   // forgatás a képernyő egy pontja körül (jobb egérgomb húzása): a pont alatti világpont a helyén marad
   // szabad 3D forgatás (jobb egérgomb húzása): dx -> függőleges tengely körül, dy -> vízszintes tengely körül
-  orbitBy(dx, dy, px, py) {
+  // a kurzor alatti pont, ami körül a nézet forog: a darab felülete; metszetnél és darab nélkül a pálya síkja
+  pivotAt(px, py) {
+    const [a, b, e, c, d, f] = this.M3, D = this._D3, u = (px - this.ox) / this.k, v = (py - this.oy) / this.k, o = [u * a + v * c, u * b + v * d, u * e + v * f], S = this.settingsView().hideStock ? null : this.app.stock && this.app.stock(), cut = /^(full|half)$/.test(this.settingsView().cut || ''); let t = null;
+    if (S && !cut) t = rayPart({ loops: this._loops || [[[S.Ri || 0, S.z0], [S.R, S.z0], [S.R, S.z1], [S.Ri || 0, S.z1]]] }, [o[0], o[2], o[1]], [D[0], D[2], D[1]]);
+    if (t == null && Math.abs(D[2]) > .35) t = -o[2] / D[2]; if (t == null) { const q = this.boundsSigned(); t = q ? D[1] * (q.z0 + q.z1) / 2 : 0; }
+    return { x: px, y: py, w: [0, 1, 2].map(i => o[i] + D[i] * t) };
+  }
+  settingsView() { return this.app.settings.view; }
+  orbitBy(dx, dy, px, py, piv) {
     const m = this.app.machine(); if (!m) return;
     const w = this.toWorld(px, py);
     const t = m.viewTilt || [0, 0];
     let yw = t[0] + dx, pt = Math.max(-90, Math.min(90, t[1] + dy));
     yw = ((yw + 180) % 360 + 360) % 360 - 180;
-    m.viewTilt = [Math.round(yw * 10) / 10, Math.round(pt * 10) / 10];
-    const [sx, sy] = this.W2S(w.wx, w.wy); this.ox += px - sx; this.oy += py - sy;
+    m.viewTilt = [Math.round(yw * 10) / 10, Math.round(pt * 10) / 10]; if (piv) { px = piv.x; py = piv.y; pivotDot(this.cv, px, py); }
+    const [sx, sy] = piv ? this.W3(...piv.w) : this.W2S(w.wx, w.wy); this.ox += px - sx; this.oy += py - sy;
     this.userMoved = true; this.render();
   }
   resetTilt() {
@@ -161,7 +169,7 @@ export class SimView {
   }
   bind() {
     const cv = this.cv;
-    cv.addEventListener('contextmenu', e => e.preventDefault()); noWheelClick(cv);
+    cv.addEventListener('contextmenu', e => e.preventDefault()); noWheelClick(cv); turnDouble(this);
     cv.addEventListener('wheel', e => {
       e.preventDefault();
       const r = cv.getBoundingClientRect();
@@ -181,8 +189,8 @@ export class SimView {
         if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > 6) p.moved = true;
         if (p.moved && p.btn === turnBtn(this.app)) {
           // a forgató gomb: szabad 3D forgatás; Shift-tel a képernyő síkjában forgat
-          if (e.shiftKey) this.rotateBy((x - p.x) * 0.4, this.w / 2, this.h / 2);
-          else this.orbitBy((x - p.x) * 0.5, -(y - p.y) * 0.5, this.w / 2, this.h / 2);
+          if (e.shiftKey) this.rotateBy((x - p.x) * 0.4, p.sx, p.sy);
+          else this.orbitBy((x - p.x) * 0.5, -(y - p.y) * 0.5, p.sx, p.sy, p.piv ??= this.pivotAt(p.sx, p.sy));
         } else if (p.moved) { this.ox += x - p.x; this.oy += y - p.y; this.userMoved = true; this.render(); }
         p.x = x; p.y = y;
       } else if (this.pointers.size === 2) {
@@ -198,7 +206,7 @@ export class SimView {
     });
     const up = e => {
       const p = this.pointers.get(e.pointerId); if (!p) return;
-      this.pointers.delete(e.pointerId);
+      this.pointers.delete(e.pointerId); pivotDot(cv);
       if (this.pointers.size < 2) this.pinch = null;
       if (p.btn === 2 && p.moved && turnBtn(this.app) !== 2) return;   // a jobb gomb most csak mozgatott
       if (p.btn === 2 || p.btn === 1 && p.moved && turnBtn(this.app) === 1) {
@@ -223,7 +231,7 @@ export class SimView {
       }
     };
     cv.addEventListener('pointerup', up);
-    cv.addEventListener('pointercancel', e => { this.pointers.delete(e.pointerId); this.pinch = null; });
+    cv.addEventListener('pointercancel', e => { pivotDot(cv); this.pointers.delete(e.pointerId); this.pinch = null; });
     cv.addEventListener('pointermove', e => {
       if (this.pointers.size) return;
       const r = cv.getBoundingClientRect();

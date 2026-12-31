@@ -24,6 +24,8 @@ Balra a program, jobbra a rajz, alatta a lejátszás. A rajz jobb szélén vanna
 | Odébb húzni | húzás |
 | Nagyítani | görgő, telefonon két ujj széthúzása |
 | Térben forgatni | jobb gombbal húzás; a *Beállítások → Egér a rajzokon* pontban lenyomott görgőre állítható, ekkor a jobb gomb mozgat |
+| Mi körül forog | a kurzor alatti pont körül, kis pötty jelzi |
+| Illesztés | dupla kattintás a forgató gombbal is |
 | Mindent látni | dupla kattintás, vagy a **⤢** gomb |
 | 90°-kal elforgatni | **⟲** és **⟳** |
 | Egy sorhoz ugrani | dupla kattintás a kódban |
@@ -34,7 +36,7 @@ A pálya színei: a gyorsjárat piros szaggatott, az előtolás folytonos. A **v
 
 ## 3. A program szerkesztése
 
-- **💾** vagy Ctrl+S: mentés az eredeti fájlba. Módosított program bezárásakor menteni is lehet, az Enter mentés nélkül zár be. **↶ ↷**: visszavonás és újra.
+- **💾** vagy Ctrl+Shift+S: a program mentése az eredeti fájlba. Módosított program bezárásakor menteni is lehet, az Enter mentés nélkül zár be. **↶ ↷**: visszavonás és újra.
 - **N#**: a mondatszámok újraszámozása vagy törlése. A GOTO és a P/Q hivatkozásokat is átírja.
 - **fx** vagy F9: kiszámolja a kurzor sorának képleteit.
 - **⇄**: összehasonlítás egy másik nyitott programmal.
@@ -282,7 +284,7 @@ A méretek a programhoz tartoznak: újraindítás után is megvannak, és a proj
 A kolléga *Fájl → Projekt megnyitása* menüponttal nyitja meg, vagy behúzza az ablakba. A ChipLine-ban készült projektet is megnyitja.
 
 - A nyitott projekt a saját fülén van, és a gépnév listájában, 📦 jellel is látszik. A géplistát nem növeli: **bezáráskor eltűnik onnan**, mert minden benne van a fájljában. A saját gépeid, makróid és szerszámaid nem változnak.
-- **Mentés:** a projektből nyitott programnál a Ctrl+S a projektet menti vissza a saját fájljába, kérdés nélkül. Ha a programot magad nyitottad meg, csak az első *Projekt mentése* kérdez nevet és helyet, a következők ugyanazt a fájlt frissítik. Másik néven vagy helyre: *Projekt mentése másként*. Ha csak a G-kód kell, a program *Mentés másként* pontja külön fájlba írja ki. Az alprogramok a projektben maradnak, ott szerkeszthetők és menthetők.
+- **Mentés:** a **Ctrl+S mindig a projektet menti**, vagyis a programot a szerszámokkal, makrókkal és nyersdarabbal együtt; az első mentésnél kér nevet és helyet, utána ugyanazt a fájlt frissíti. Csak a G-kódot a **Ctrl+Shift+S** menti. Ha a programot magad nyitottad meg, csak az első *Projekt mentése* kérdez nevet és helyet, a következők ugyanazt a fájlt frissítik. Másik néven vagy helyre: *Projekt mentése másként*. Ha csak a G-kód kell, a program *Mentés másként* pontja külön fájlba írja ki. Az alprogramok a projektben maradnak, ott szerkeszthetők és menthetők.
 - **Bezáráskor** szól, ha bármi változott benne, a makró vagy a szerszám is. A két oldal programja és az alprogramok együtt záródnak.
 - **Sok gép, sok munka:** a felajánlott név a gép és a program neve, például *Eszterga 1 O1000*. Érdemes gépenként egy mappát tartani. A tallózó abból a mappából indul, ahol a nyitott program vagy projekt van, ha ilyen nincs, a legutóbb használtból.
 - Régebbi változatból a listában maradt projekt a *Beállítások → Gép* fülön törölhető.
@@ -334,7 +336,9 @@ A gépenkénti könyvtár a *CNC-Editor* mappában csak akkor jön létre, amiko
 | F10, Shift+F10 | következő, előző mondat |
 | F9 | a sor kiértékelése |
 | Ctrl+E | a pálya szerkesztése a rajzon |
-| Ctrl+S, Ctrl+O, Ctrl+N | mentés, megnyitás, új program |
+| Ctrl+S | a projekt mentése |
+| Ctrl+Shift+S | csak a program mentése |
+| Ctrl+O, Ctrl+N | megnyitás, új program |
 | Ctrl+Z, Ctrl+Y | visszavonás, újra |
 | Ctrl+Tab, Ctrl+W, Ctrl+Q | következő fül, a program bezárása, minden program bezárása |
 | Ctrl+F | keresés a kódban |

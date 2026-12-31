@@ -1,5 +1,5 @@
 // Maró szerszámpálya: 3D ortografikus nézet (felül / elöl / oldal / 3D), forgatás, zoom, mérés
-import { turnBtn, noWheelClick } from './mouse.js';
+import { turnBtn, noWheelClick, turnDouble, rayPart, pivotDot } from './mouse.js';
 import { ctx2d } from './ctx2d.js';
 import { InfoBoxes } from './infobox.js';
 import { Crosshair, kindOf } from './crosshair.js';
@@ -90,8 +90,8 @@ export class MillView {
   }
   proj(p) { const r = this.rot(p); return [this.ox + r[0] * this.k, this.oy - r[1] * this.k, r[2]]; }
   // képernyőpont -> világ (a nézet síkjában, a nullponton át)
-  unproj(px, py) {
-    let X = (px - this.ox) / this.k, Y = (this.oy - py) / this.k; const Z = 0;
+  unproj(px, py, Z = 0) {
+    let X = (px - this.ox) / this.k, Y = (this.oy - py) / this.k;
     if (this.roll) { const cr = Math.cos(-this.roll * D2R), sr = Math.sin(-this.roll * D2R); [X, Y] = [X * cr - Y * sr, X * sr + Y * cr]; }
     const cy = Math.cos(this.yaw * D2R), sy = Math.sin(this.yaw * D2R), cp = Math.cos(this.pitch * D2R), sp = Math.sin(this.pitch * D2R);
     const y1 = Y * cp + Z * sp, z1 = -Y * sp + Z * cp;
@@ -113,6 +113,16 @@ export class MillView {
     this.fitted = !!b; this.userMoved = false;
     this.render();
   }
+  // a kurzor alatti pont, ami körül a nézet forog: a darab felülete, ha nincs ott darab, a pálya közepének mélységében
+  pivotAt(px, py) {
+    let Z = null;
+    if (Z == null) { const r = this.res, b = r && r.bounds[this.frame === 'mach' ? 'mach' : this.frame === 'prog' ? 'prog' : 'part']; Z = b && b.x0 <= b.x1 ? this.rot([(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2])[2] : 0; }
+    return { x: px, y: py, w: this.unproj(px, py, Z) };
+  }
+  orbitBy(dx, dy, piv) {
+    this.yaw += dx * 0.4; this.pitch = Math.max(-180, Math.min(0, this.pitch + dy * 0.4)); this.preset = 'free';
+    const q = this.proj(piv.w); this.ox += piv.x - q[0]; this.oy += piv.y - q[1]; pivotDot(this.cv, piv.x, piv.y);
+  }
   zoomAt(px, py, f) {
     const nk = Math.min(Math.max(this.k * f, 0.005), 800); f = nk / this.k;
     this.ox = px - (px - this.ox) * f; this.oy = py - (py - this.oy) * f; this.k = nk; this.userMoved = true; this.render();
@@ -120,7 +130,7 @@ export class MillView {
 
   bind() {
     const cv = this.cv;
-    cv.addEventListener('contextmenu', e => e.preventDefault()); noWheelClick(cv);
+    cv.addEventListener('contextmenu', e => e.preventDefault()); noWheelClick(cv); turnDouble(this);
     cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); this.zoomAt(e.clientX - r.left, e.clientY - r.top, Math.pow(1.0015, -e.deltaY)); }, { passive: false });
     cv.addEventListener('pointerdown', e => {
       cv.setPointerCapture(e.pointerId); const r = cv.getBoundingClientRect();
@@ -136,8 +146,7 @@ export class MillView {
         if (p.moved) {
           const orbit = (this.orbit && p.btn === 0 && !p.shift) || p.btn === turnBtn(this.app) || (p.btn === 0 && p.shift && !this.orbit);
           if (orbit) {
-            this.yaw += (x - p.x) * 0.4; this.pitch = Math.max(-180, Math.min(0, this.pitch + (y - p.y) * 0.4));
-            this.preset = 'free'; this.app.updateMillPresetUi && this.app.updateMillPresetUi();
+            this.orbitBy(x - p.x, y - p.y, p.piv ??= this.pivotAt(p.sx, p.sy)); this.app.updateMillPresetUi && this.app.updateMillPresetUi();
           } else { this.ox += x - p.x; this.oy += y - p.y; }
           this.userMoved = true; this.render();
         }
@@ -151,7 +160,7 @@ export class MillView {
     });
     const up = e => {
       const p = this.pointers.get(e.pointerId); if (!p) return;
-      this.pointers.delete(e.pointerId); if (this.pointers.size < 2) this.pinch = null;
+      pivotDot(cv); this.pointers.delete(e.pointerId); if (this.pointers.size < 2) this.pinch = null;
       if (!p.moved && this.pointers.size === 0 && p.btn === 0) {
         const now = performance.now();
         if (this.app.mode === 'info' && !this.app.cof.picking && now - this.lastTap < 300 && Math.hypot(p.x - this.lastTapX, p.y - this.lastTapY) < 20) { this.fit(); this.lastTap = 0; return; }
@@ -160,7 +169,7 @@ export class MillView {
       }
     };
     cv.addEventListener('pointerup', up);
-    cv.addEventListener('pointercancel', e => { this.pointers.delete(e.pointerId); this.pinch = null; });
+    cv.addEventListener('pointercancel', e => { pivotDot(cv); this.pointers.delete(e.pointerId); this.pinch = null; });
   }
   pinchInfo() { const [a, b] = [...this.pointers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; }
 

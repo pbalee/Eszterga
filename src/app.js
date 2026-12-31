@@ -54,7 +54,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0021, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.49.0';
+const VERSION = '0.50.0';
 
 class App {
   constructor() {
@@ -648,7 +648,7 @@ class App {
     window.addEventListener('keydown', e => {
       const mod = (e.ctrlKey || e.metaKey) && !e.altKey, k = (e.key || '').toLowerCase();
       if (mod && document.querySelector('dialog[open]')) return;        // párbeszédablak közben ne
-      if (mod && k === 's') { e.preventDefault(); this.action('save' + this.focusSide()); }
+      if (mod && k === 's') { e.preventDefault(); const s = this.focusSide(), d = this.docs[s]; if (e.shiftKey) this.action((this.projMain(d) ? 'saveAs' : 'save') + s); else if (this.activeSides().some(x => this.docs[x].loaded)) this.saveProject(); else this.action('save' + s); }
       else if (mod && (k === 'tab' || e.code === 'Tab')) { e.preventDefault(); this.cycleTab(this.focusSide(), e.shiftKey ? -1 : 1); }
       else if (mod && k === 'w') { e.preventDefault(); this.closeProgram(this.focusSide()); }
       else if (mod && k === 'e') { e.preventDefault(); this.setMode(this.mode === 'edit' ? 'info' : 'edit'); }
@@ -2636,7 +2636,7 @@ class App {
         <tr><td>F10 / Shift+F10</td><td>következő / előző mondat</td></tr>
         <tr><td>F9</td><td>a kurzor sorának kiértékelése (fx)</td></tr>
         <tr><td>F7 / Shift+F7</td><td>összehasonlításban: következő / előző eltérés</td></tr>
-        <tr><td>Ctrl+S · Ctrl+F</td><td>mentés · keresés</td></tr>
+        <tr><td>Ctrl+S · Ctrl+Shift+S · Ctrl+F</td><td>projekt mentése · program mentése · keresés</td></tr>
         <tr><td>Ctrl+Z · Ctrl+Y</td><td>visszavonás · újra (gomb: ↶ ↷)</td></tr>
         <tr><td>Ctrl+N · Ctrl+O</td><td>új program · megnyitás</td></tr>
         <tr><td>Ctrl+Tab · Ctrl+Shift+Tab</td><td>következő · előző fül</td></tr>
