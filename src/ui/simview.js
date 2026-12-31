@@ -1,4 +1,5 @@
 // Szerszámpálya rajzoló vászon: zoom, mozgatás, mérés, technológia-info
+import { turnBtn, noWheelClick } from './mouse.js';
 import { ctx2d, onScreen } from './ctx2d.js';
 import { InfoBoxes } from './infobox.js';
 import { Crosshair, kindOf } from './crosshair.js';
@@ -160,7 +161,7 @@ export class SimView {
   }
   bind() {
     const cv = this.cv;
-    cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('contextmenu', e => e.preventDefault()); noWheelClick(cv);
     cv.addEventListener('wheel', e => {
       e.preventDefault();
       const r = cv.getBoundingClientRect();
@@ -178,8 +179,8 @@ export class SimView {
       const x = e.clientX - r.left, y = e.clientY - r.top;
       if (this.pointers.size === 1) {
         if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > 6) p.moved = true;
-        if (p.moved && p.btn === 2) {
-          // jobb gomb: szabad 3D forgatás; Shift-tel a képernyő síkjában forgat
+        if (p.moved && p.btn === turnBtn(this.app)) {
+          // a forgató gomb: szabad 3D forgatás; Shift-tel a képernyő síkjában forgat
           if (e.shiftKey) this.rotateBy((x - p.x) * 0.4, this.w / 2, this.h / 2);
           else this.orbitBy((x - p.x) * 0.5, -(y - p.y) * 0.5, this.w / 2, this.h / 2);
         } else if (p.moved) { this.ox += x - p.x; this.oy += y - p.y; this.userMoved = true; this.render(); }
@@ -199,7 +200,8 @@ export class SimView {
       const p = this.pointers.get(e.pointerId); if (!p) return;
       this.pointers.delete(e.pointerId);
       if (this.pointers.size < 2) this.pinch = null;
-      if (p.btn === 2) {
+      if (p.btn === 2 && p.moved && turnBtn(this.app) !== 2) return;   // a jobb gomb most csak mozgatott
+      if (p.btn === 2 || p.btn === 1 && p.moved && turnBtn(this.app) === 1) {
         const m = this.app.machine();
         if (!p.moved) { // jobb klikk húzás nélkül: a térbeli nézetből vissza a síkba, síkban 90°
           if (!e.shiftKey && this.resetTilt()) this.app.status && this.app.status('Nézet visszaállítva síkba');
@@ -213,7 +215,7 @@ export class SimView {
         this.app.saveSettings(); this.app.fillViewLbl && this.app.fillViewLbl();
         return;
       }
-      if (!p.moved && this.pointers.size === 0) {
+      if (!p.moved && this.pointers.size === 0 && p.btn !== 1) {
         const now = performance.now();
         if (this.app.mode === 'info' && !this.app.cof.picking && now - this.lastTap < 300 && Math.hypot(p.x - this.lastTapX, p.y - this.lastTapY) < 20) { this.fit(); this.lastTap = 0; return; }
         this.lastTap = now; this.lastTapX = p.x; this.lastTapY = p.y;

@@ -1,4 +1,5 @@
 // Eszterga CNC Editor – fő alkalmazás
+import { MOUSE } from './ui/mouse.js';
 import { commaDecimals } from './ui/decimal.js';
 import { interpret } from './cnc/interp.js';
 import { buildTimeline, stateAt, nextBoundary, prevBoundary } from './cnc/timeline.js';
@@ -53,7 +54,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0021, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.47.1';
+const VERSION = '0.48.0';
 
 class App {
   constructor() {
@@ -2366,6 +2367,7 @@ class App {
         <label class="row">Kódszínezés <select name="lineMode">${opt('', S.lineMode || '', 'A téma szerint')}${opt('motion', S.lineMode || '', 'Teljes sor a mozgás színével')}${opt('token', S.lineMode || '', 'Kódonként (Notepad++)')}</select></label>
         <label class="row">Betűtípus (CSS) <input type="text" name="font" value="${esc(S.font || '')}" placeholder="${esc(THEMES[S.theme]?.font || '')}"></label>
         <label class="row">Betűméret a szerkesztőben (px) <input type="number" name="fontSize" min="7" max="32" value="${S.fontSize}"></label>
+        <label class="row">Egér a rajzokon <select name="mouse">${MOUSE.map(([v, n]) => opt(v, S.view.mouse || '', n)).join('')}</select></label>
         <label class="row">Felület mérete (%) <input type="number" name="uiScale" min="60" max="150" step="5" value="${S.uiScale || 100}"></label>
         <p class="hint">A szerkesztő betűmérete gyorsan is állítható: Szerkesztés → A− / A+, Ctrl + / Ctrl −, vagy érintőképernyőn két ujjal csippentve a kódban.</p>
         <p class="hint">A szerkesztő és a szimuláció közti szélesség az elválasztó csík húzásával állítható, dupla kattintás visszaállítja.</p>
@@ -2390,7 +2392,7 @@ class App {
       title: 'Beállítások', body, buttons: [['Mégse', 'cancel'], ['Mentés', 'ok', true]],
       onClose: (v, form) => {
         if (v !== 'ok') { this.settings = JSON.parse(before); this.theme = applyThemeCss(this.settings); this.fillMachineSel(); this.applyLayout(); this.docs.L.editor.refresh(); this.docs.R.editor.refresh(); return; }
-        this.readMachineForm(form);
+        this.readMachineForm(form); this.settings.view.mouse = form.elements.mouse.value;
         this.saveSettings();
         this.afterMachineChange();
       },

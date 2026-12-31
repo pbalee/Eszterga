@@ -1,4 +1,5 @@
 // Maró szerszámpálya: 3D ortografikus nézet (felül / elöl / oldal / 3D), forgatás, zoom, mérés
+import { turnBtn, noWheelClick } from './mouse.js';
 import { ctx2d } from './ctx2d.js';
 import { InfoBoxes } from './infobox.js';
 import { Crosshair, kindOf } from './crosshair.js';
@@ -119,7 +120,7 @@ export class MillView {
 
   bind() {
     const cv = this.cv;
-    cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('contextmenu', e => e.preventDefault()); noWheelClick(cv);
     cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); this.zoomAt(e.clientX - r.left, e.clientY - r.top, Math.pow(1.0015, -e.deltaY)); }, { passive: false });
     cv.addEventListener('pointerdown', e => {
       cv.setPointerCapture(e.pointerId); const r = cv.getBoundingClientRect();
@@ -133,7 +134,7 @@ export class MillView {
       if (this.pointers.size === 1) {
         if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > 6) p.moved = true;
         if (p.moved) {
-          const orbit = (this.orbit && p.btn === 0 && !p.shift) || p.btn === 2 || (p.btn === 0 && p.shift && !this.orbit);
+          const orbit = (this.orbit && p.btn === 0 && !p.shift) || p.btn === turnBtn(this.app) || (p.btn === 0 && p.shift && !this.orbit);
           if (orbit) {
             this.yaw += (x - p.x) * 0.4; this.pitch = Math.max(-180, Math.min(0, this.pitch + (y - p.y) * 0.4));
             this.preset = 'free'; this.app.updateMillPresetUi && this.app.updateMillPresetUi();
