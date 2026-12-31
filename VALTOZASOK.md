@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.51.0** (2026-12-31): *Főprogram behívása* (Fájl menü): egy külön beállított alprogram fölé hívja a főprogramot, a szerszámok, a nyersdarab és a gép beállítása megmarad, a hívó makró értéke megadható; a projektben az az alprogram is megmarad, amit a makrók miatt épp nem hív a főprogram.
 - **0.50.1** (2026-12-31): a görgővel dupla kattintás illeszt, bármelyik gomb forgat is.
 - **0.50.0** (2026-12-31): a Ctrl+S mindig a projektet menti, a Ctrl+Shift+S csak a programot; térben a nézet a kurzor alatti pont körül forog; dupla kattintás a forgató gombbal illeszt; a más programmal, UTF-8 kódolással mentett projektfájl ékezetei is jók.
 - **0.49.0** (2026-12-31): a számmezőkbe képlet is írható (5-2, 8*2,2, (120-35)/2), az eredmény már gépelés közben látszik; telefonon a számbillentyűzeten is vannak műveleti jelek.

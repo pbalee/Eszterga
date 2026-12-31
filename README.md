@@ -14,7 +14,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.50.1** · Készítő: **pbalee**
+Jelenlegi verzió: **0.51.0** · Készítő: **pbalee**
 
 ---
 
@@ -209,7 +209,7 @@ Telefonon a kódpanel fejlécében csak a gyakori gombok (megnyitás, mentés, v
 - **Szélesség**: asztali gépen a szerkesztő és a szimuláció közti elválasztó csík húzható, a szélességet elrendezésenként (egy szerkesztő / két revolver) megjegyzi; dupla kattintás a csíkon visszaállítja.
 - **Segédrács**: a szimuláció ▦ gombjával kapcsolható be. Halvány, a kép közepén a legerősebb, a szélek felé elhalványul; minden ötödik vonal vastagabb. Az osztást a **Nézet** panel *Segédrács* sorában állítod: *Auto* (a nagyításhoz igazodik), 1, 5, 10, 25, 50 vagy 100 mm – ha a választott osztás a nagyításhoz túl sűrű lenne, tízszereset rajzol. A bal alsó sarokban kiírja a lépést. Esztergán a megmunkálás síkjában van, valódi méretben (X sugár szerint, így a négyzetek egyformák), térbeli nézetben is; marón a G54 nullpont XY síkjában, esztergamarón a munkadarab Z–X síkjában.
 - **Minden visszaállítása** (Beállítások, Adatmappa fül): tiszta lap, mint az első indításkor. A programfájlok megmaradnak, az előző állapot egy gombbal visszatölthető.
-- **Projektfájl** (Fájl menü): egy teljesen beállított megmunkálás egyetlen `.cncproj` fájlban, programokkal, alprogramokkal, makrókkal, szerszámokkal, nyersdarabbal. A Ctrl+S mindig a projektet menti, ugyanabba a fájlba (csak a programot a Ctrl+Shift+S), bezáráskor a géplistából is eltűnik.
+- **Projektfájl** (Fájl menü): egy teljesen beállított megmunkálás egyetlen `.cncproj` fájlban, programokkal, alprogramokkal, makrókkal, szerszámokkal, nyersdarabbal. A Ctrl+S mindig a projektet menti, ugyanabba a fájlba (csak a programot a Ctrl+Shift+S), bezáráskor a géplistából is eltűnik. A *Főprogram behívása* egy külön beállított alprogram fölé teszi a főprogramot, a beállításokkal együtt.
 - **A megnyitott fájl figyelése**: ha a lemezen vagy a pendrive-on megváltozik, szól, megmutatja az eltérést, és egy gombbal frissít.
 - **Megállás-próba** (Program menü, csak esztergán): végigpróbálja a makró számlálókhoz (például lapkacsere) kötött `#3000` riasztásokat, és megmutatja, hogy ha az egyik oldal kiáll, a másik vár vagy tovább dolgozik. A makrótáblázat nem változik. A `#3000` a szimulációt is megállítja.
 - **Szerszámtábla esztergán** (Program menü): szerszámonként megadható a rajzolt lapka alakja, mérete, csúcssugara, állásszöge és a szár. A programozott pont az elméleti csúcs. A beszúró dönthető is. Ha van nyersdarab, az anyagleválasztás is a megadott lapkát követi. A szár ütközését a program nem figyeli.

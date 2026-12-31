@@ -54,7 +54,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0021, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.50.1';
+const VERSION = '0.51.0';
 
 class App {
   constructor() {
@@ -759,6 +759,7 @@ class App {
       if (a === 'jumpL' || a === 'jumpR') return this.jumpToLine(side, this.docs[side].editor.currentLine());
       if (a === 'projSave') return this.saveProject();
       if (a === 'projSaveAs') return this.saveProject(1);
+      if (a === 'projMain') return this.addMainProgram();
       if (a === 'projOpen') return this.openProjectFile();
       if (a === 'lib') return this.browseLibrary();
       if (a === 'settings') return this.openSettings();

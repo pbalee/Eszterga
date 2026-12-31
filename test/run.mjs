@@ -816,3 +816,8 @@ M30
   for (const s of ['Maró', '…/ősz', 'Ø50', 'abc', 'Å']) { assert.equal(fixUtf8(Buffer.from(s, 'utf8').toString('latin1')), s); assert.equal(fixUtf8(s), s); }
   console.log('OK forgáspont, projektfájl ékezetei');
 }
+{
+  const { mainVar } = await import('../src/ui/project.js');
+  assert.equal(mainVar('M98P#120', 15), 120); assert.equal(mainVar('G65 P[#101] A1.', 15), 101); assert.equal(mainVar('IF[#120EQ15.]GOTO5', 15), 120); assert.equal(mainVar('IF[#120EQ150]GOTO5\nM98P0015', 15), 0); assert.equal(mainVar('(M98P#5)\nM98P15', 15), 0);
+  console.log('OK főprogram: melyik makró hív');
+}
