@@ -25,7 +25,7 @@ Balra a program, jobbra a rajz, alatta a lejátszás. A rajz jobb szélén vanna
 | Nagyítani | görgő, telefonon két ujj széthúzása |
 | Térben forgatni | jobb gombbal húzás; a *Beállítások → Egér a rajzokon* pontban lenyomott görgőre állítható, ekkor a jobb gomb mozgat |
 | Mi körül forog | a kurzor alatti pont körül, kis pötty jelzi |
-| Illesztés | dupla kattintás a forgató gombbal is |
+| Illesztés | dupla kattintás a görgővel is |
 | Mindent látni | dupla kattintás, vagy a **⤢** gomb |
 | 90°-kal elforgatni | **⟲** és **⟳** |
 | Egy sorhoz ugrani | dupla kattintás a kódban |

@@ -1,5 +1,5 @@
 // Szerszámpálya rajzoló vászon: zoom, mozgatás, mérés, technológia-info
-import { turnBtn, noWheelClick, turnDouble, rayPart, pivotDot } from './mouse.js';
+import { turnBtn, noWheelClick, wheelDouble, rayPart, pivotDot } from './mouse.js';
 import { ctx2d, onScreen } from './ctx2d.js';
 import { InfoBoxes } from './infobox.js';
 import { Crosshair, kindOf } from './crosshair.js';
@@ -169,7 +169,7 @@ export class SimView {
   }
   bind() {
     const cv = this.cv;
-    cv.addEventListener('contextmenu', e => e.preventDefault()); noWheelClick(cv); turnDouble(this);
+    cv.addEventListener('contextmenu', e => e.preventDefault()); noWheelClick(cv); wheelDouble(this);
     cv.addEventListener('wheel', e => {
       e.preventDefault();
       const r = cv.getBoundingClientRect();
