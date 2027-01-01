@@ -2,7 +2,7 @@
 
 CNC program szerkesztő és szerszámpálya-szimulátor **esztergákhoz** (egy vagy két revolver, M5xx szinkron), **5 tengelyes marógépekhez** (A/C asztal, Fanuc és Mazak EIA) és **esztergamaró központokhoz** (X Y Z, B fej, C orsó; vízszintes és függőleges kivitel, EIA/ISO). Fanuc jellegű G-kódok, makrók, alprogramok, Excel-szerű makró táblázat.
 
-> **Van újabb:** a program újragondolt felületű utódja a **[ChipLine](https://github.com/pbalee/chipline)**. Az Eszterga CNC Editor is használható marad, a számoló rész javításait ez is megkapja.
+> **Van újabb:** a program újragondolt felületű utódja a **[LemonNC](https://github.com/pbalee/chipline)** (korábban ChipLine). Az Eszterga CNC Editor is használható marad, a számoló rész javításait ez is megkapja.
 
 > ⚠ **FIGYELMEZTETÉS – A szimuláció kizárólag tájékoztató jellegű.** Nem garantálja a CNC-program tényleges gépi végrehajtásának helyességét vagy biztonságosságát. Nem helyettesíti a gépgyártói dokumentációt, a vezérlő tényleges viselkedésének ellenőrzését, az ütközésvizsgálatot és a megfelelő biztonsági eljárásokat; anyagleválasztást csak esztergán, egyszerűsítve mutat, ütközést csak a gyorsjárat és a nyersdarab között vizsgál, egyes funkciókat nem vagy csak egyszerűsítve szimulál (lásd [Korlátok](#korlátok)). A programot a gépen kizárólag megfelelő szakmai ellenőrzés után futtasd.
 
@@ -48,9 +48,9 @@ Minden fájl a **[Legújabb fordítás](https://github.com/pbalee/Eszterga/relea
 | Arch Linux | [Eszterga-CNC-Editor-Arch.pacman](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Arch.pacman) |
 | Más Linux | [Eszterga-CNC-Editor-Linux.AppImage](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Linux.AppImage) |
 | Android | [Eszterga-CNC-Editor-Android.apk](https://github.com/pbalee/Eszterga/releases/download/legujabb/Eszterga-CNC-Editor-Android.apk) |
-| **Böngészőben, telepítés nélkül: az utód, a ChipLine** | **[pbalee.github.io/Eszterga](https://pbalee.github.io/Eszterga/)** |
+| **Böngészőben, telepítés nélkül: az utód, a LemonNC** | **[pbalee.github.io/Eszterga](https://pbalee.github.io/Eszterga/)** |
 
-A **webes változat** címén 2026. december 28. óta a program utódja, a [ChipLine](https://github.com/pbalee/chipline) fut, és naponta magától frissül. A régi webes változatban megadott gépeket és beállításokat átveszi, az ott nyitva hagyott programokat nem. Minden a saját gépeden / telefonodon fut – a programjaid és a beolvasott fényképek nem kerülnek fel sehová, a beállítások és a könyvtár a böngészőben maradnak. Chrome-ban és Edge-ben a megnyitott fájlt a helyére menti, és egy egész mappát is megnyithatsz könyvtárnak; más böngészőben (Firefox, Safari) a mentés letöltésként érkezik. A fényképes beolvasás része (~30 MB) csak az első használatkor töltődik le.
+A **webes változat** címén 2026. december 28. óta a program utódja, a [LemonNC](https://github.com/pbalee/chipline) fut, és naponta magától frissül. A régi webes változatban megadott gépeket és beállításokat átveszi, az ott nyitva hagyott programokat nem. Minden a saját gépeden / telefonodon fut – a programjaid és a beolvasott fényképek nem kerülnek fel sehová, a beállítások és a könyvtár a böngészőben maradnak. Chrome-ban és Edge-ben a megnyitott fájlt a helyére menti, és egy egész mappát is megnyithatsz könyvtárnak; más böngészőben (Firefox, Safari) a mentés letöltésként érkezik. A fényképes beolvasás része (~30 MB) csak az első használatkor töltődik le.
 
 A programban a verziót a Súgó → **Névjegy** mutatja.
 

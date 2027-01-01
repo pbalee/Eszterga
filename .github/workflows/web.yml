@@ -1,7 +1,7 @@
 name: Webes változat
 
-# A pbalee.github.io/Eszterga címen a program utódja, a ChipLine fut.
-# A kész weblapot a ChipLine repó gh-pages ágáról veszi át; naponta megnézi, van-e újabb.
+# A pbalee.github.io/Eszterga címen a program utódja, a LemonNC fut.
+# A kész weblapot a LemonNC repó gh-pages ágáról veszi át; naponta megnézi, van-e újabb.
 # Az Eszterga saját webes változata így állítható vissza: a www/ mappát (npm run build) kell a gh-pages ágra tenni.
 on:
   push:
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   web:
-    name: ChipLine a weblapra
+    name: LemonNC a weblapra
     runs-on: ubuntu-latest
     steps:
       - name: Átvétel, ha van újabb
@@ -38,5 +38,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "ChipLine webes változat: ${uj::7}"
+          git commit -q -m "LemonNC webes változat: ${uj::7}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

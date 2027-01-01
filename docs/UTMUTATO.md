@@ -164,7 +164,7 @@ Ezekből számol a G41/G42 pálya, esztergán az anyagleválasztás és a *Néze
 
 A nyersdarabot a program elejére is beírhatod megjegyzésben: `(NYERS D60 X 105)`.
 
-Alakos előgyártmányt, térbeli metszetet és marós anyagleválasztást a program utódja, a [ChipLine](https://github.com/pbalee/chipline) tud.
+Alakos előgyártmányt, térbeli metszetet és marós anyagleválasztást a program utódja, a [LemonNC](https://github.com/pbalee/chipline) tud.
 
 ## 7. Két revolver
 
@@ -281,7 +281,7 @@ A méretek a programhoz tartoznak: újraindítás után is megvannak, és a proj
 
 *Fájl → Projekt mentése*: egyetlen `.cncproj` fájlba kerül a program (két revolvernél mindkettő), az alprogramok, a makrók, a szerszámozás, a nyersdarab és a gép beállítása a referenciaponttal együtt. Mentés előtt látod, mi kerül bele, és szól, ha hiányzik egy alprogram.
 
-A kolléga *Fájl → Projekt megnyitása* menüponttal nyitja meg, vagy behúzza az ablakba. A ChipLine-ban készült projektet is megnyitja.
+A kolléga *Fájl → Projekt megnyitása* menüponttal nyitja meg, vagy behúzza az ablakba. A LemonNC-ben készült projektet is megnyitja.
 
 - A nyitott projekt a saját fülén van, és a gépnév listájában, 📦 jellel is látszik. A géplistát nem növeli: **bezáráskor eltűnik onnan**, mert minden benne van a fájljában. A saját gépeid, makróid és szerszámaid nem változnak.
 - **Mentés:** a **Ctrl+S mindig a projektet menti**, vagyis a programot a szerszámokkal, makrókkal és nyersdarabbal együtt; az első mentésnél kér nevet és helyet, utána ugyanazt a fájlt frissíti. Csak a G-kódot a **Ctrl+Shift+S** menti. Ha a programot magad nyitottad meg, csak az első *Projekt mentése* kérdez nevet és helyet, a következők ugyanazt a fájlt frissítik. Másik néven vagy helyre: *Projekt mentése másként*. Ha csak a G-kód kell, a program *Mentés másként* pontja külön fájlba írja ki. Az alprogramok a projektben maradnak, ott szerkeszthetők és menthetők.
