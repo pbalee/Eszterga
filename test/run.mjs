@@ -371,6 +371,7 @@ M30
 {
   const { guessProgMode } = await import('../src/cnc/guessmode.js');
   assert.equal(guessProgMode('O1(MARO)\nG17G90G54\nT1M6\nG43H1Z50.\nG0X10.Y20.\nM30').mode, 'mill');
+  { const txt = readFileSync(new URL('../samples/pelda/maro.nc', import.meta.url), 'utf8'); assert.equal(guessProgMode(txt).mode, 'mill'); for (const control of ['fanuc', 'mazak']) assert.deepEqual(interpretMill(txt, { control, tools: [] }).warnings, [], 'marós példa ' + control); }
   assert.equal(guessProgMode(readFileSync(new URL('../samples/pelda/tengely.nc', import.meta.url), 'utf8')).mode, 'lathe');
   assert.equal(guessProgMode('G0X10.Z5.\nG1Z-5.F0.2\nM30'), null, 'kétes esetben nem kérdez');
   console.log('OK – üzemmód felismerése');

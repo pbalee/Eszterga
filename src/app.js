@@ -54,7 +54,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0012, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.52.0';
+const VERSION = '0.52.1';
 
 class App {
   constructor() {
@@ -1191,7 +1191,7 @@ class App {
       if (!(m.mt && m.mt.stockD > 0)) { m.mt = { ...(m.mt || {}), stockD: 80, stockL: 60, stockZ: 0 }; this.saveSettings(); }
       return this.loadDoc('L', 'O2000 (példa, esztergamaró)', SAMPLES.MT, { type: 'sample', name: 'O2000' });
     }
-    if (this.isMill()) { const lt = this.settings.machines.find(x => !x.project && x.type !== 'mill'); if (lt) { this.enterMachine(lt); this.fillMachineSel(); } }
+    if (this.isMill()) return this.loadDoc('L', 'O3000 (példa, maró)', SAMPLES.M, { type: 'sample', name: 'O3000' });   // marón marós példa, a gép nem vált
     const m = this.machine();
     // egyrevolveres gépen egy tengely-mintaprogram, a gép beállítása nem változik
     if (m.sides !== 'dual') { this.applyLayout(); const sd = this.activeSides()[0]; return this.loadDoc(sd, 'O1100 (példa, tengely)', SAMPLES.H, { type: 'sample', name: 'O1100' }); }
