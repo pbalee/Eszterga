@@ -14,7 +14,7 @@ Egy kódbázis, három platform: **Android (APK)**, **Windows (hordozható, tele
 
 ![ikon](docs/icon.png)
 
-Jelenlegi verzió: **0.52.1** · Készítő: **pbalee**
+Jelenlegi verzió: **0.52.2** · Készítő: **pbalee**
 
 ---
 
@@ -316,7 +316,7 @@ Program → **Szerszámlista, ciklusidő, beállítólap…** (vagy kattints az 
 - a sorra kattintva a szimuláció a szerszám első mondatára ugrik;
 - **méretezett skicc**: a kész darab metszete a nyersdarabon, te rakod fel az átmérő-, vízszintes, függőleges és rádiuszméreteket meg a feliratokat, húzással helyezed el, és kézzel át is írhatod őket; nagy darabnál elég a fele vagy félnézet, a nyersdarab elrejthető, a vonalak vastagsága, színe és a betűméret állítható;
 - **lapkák**: a programban használt lapkák beállított állása a programozott ponttal és a program megjegyzésével, két revolvernél bal és jobb oldalon;
-- **🖨 Beállítólap nyomtatása**: A4-es lap (fekvő vagy álló) a skiccel, a lapkákkal, a gép, a dátum, a ciklusidő, a nyersdarab és a nullpontok adataival, a megjegyzéseddel és alul a szerszámlistával. **Beállítólap mentése (HTML)**: ugyanez fájlba, telefonon ezt érdemes használni (böngészőből nyomtatható vagy PDF-be menthető).
+- **🖨 Beállítólap nyomtatása**: A4-es lap (fekvő vagy álló) a skiccel, a lapkákkal, a gép, a dátum, a ciklusidő, a nyersdarab és a nullpontok adataival, a megjegyzéseddel és alul a szerszámlistával. **Beállítólap mentése (HTML)**: ugyanez fájlba. Telefonon a nyomtatás az Android nyomtatóablakát nyitja meg, onnan PDF-be is menthető.
 
 Az idők a szimuláció becslései (gyorsjárat, előtolás és szerszámcsere ideje a gép beállításai szerint).
 

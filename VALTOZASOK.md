@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.52.2** (2027-01-01): a **beállítólap nyomtatása telefonon is működik**: az Android nyomtatóablaka nyílik meg, ahonnan nyomtatóra vagy PDF-be mehet.
 - **0.52.1** (2027-01-01): marógépen a példaprogram is marós (kontúr, zseb, furatok, letörés), és nem vált át esztergára.
 - **0.52.0** (2026-12-31): *Termékek a projektben* (Fájl menü): egy főprogram alatt minden terméknek saját nyersdarabja és szerszámozása lehet; a kiválasztó makró átírásakor a hívott termék a sajátjával jelenik meg.
 - **0.51.0** (2026-12-31): *Főprogram behívása* (Fájl menü): egy külön beállított alprogram fölé hívja a főprogramot, a szerszámok, a nyersdarab és a gép beállítása megmarad, a hívó makró értéke megadható; a projektben az az alprogram is megmarad, amit a makrók miatt épp nem hív a főprogram.
