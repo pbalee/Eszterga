@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.52.3** (2027-01-02): javítva: a *Gyorsjárat a nyersdarabba* jelzés a **lapka valódi alakjával** számol, így kör- és lekerekített lapkánál nincs téves riasztás.
 - **0.52.2** (2027-01-01): a **beállítólap nyomtatása telefonon is működik**: az Android nyomtatóablaka nyílik meg, ahonnan nyomtatóra vagy PDF-be mehet.
 - **0.52.1** (2027-01-01): marógépen a példaprogram is marós (kontúr, zseb, furatok, letörés), és nem vált át esztergára.
 - **0.52.0** (2026-12-31): *Termékek a projektben* (Fájl menü): egy főprogram alatt minden terméknek saját nyersdarabja és szerszámozása lehet; a kiválasztó makró átírásakor a hívott termék a sajátjával jelenik meg.

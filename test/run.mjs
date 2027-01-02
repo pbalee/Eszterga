@@ -826,3 +826,12 @@ M30
   assert.deepEqual(P.programs[0].prod, prod); assert.equal(parseProject(projectText({ format: 'cnc-projekt', v: 1, machine: { type: 'mill' }, programs: [{ side: 'L', text: 'M30' }] })).programs[0].prod, null);
   console.log('OK főprogram: melyik makró hív, termékek a projektfájlban');
 }
+{   // gyorsjárat az anyagba a lapka alakjával: a körlapka elméleti csúcsa a lapkán kívül van
+  const { simulateStock } = await import('../src/cnc/stock.js'), { toolShape } = await import('../src/cnc/lathetool.js'), { interpret } = await import('../src/cnc/interp.js');
+  const st = { R: 60, Ri: 20, z0: -60, z1: 0 }, ins = toolShape({ shape: 'R', size: 12, pose: 'bo' }).insert, run = (nc, shape) => simulateStock([{ side: 'L', trace: interpret('T0101\nG97S500M3\n' + nc + '\nM30', { ref: { x: 300, z: 100 } }).trace }], st, { shape });
+  // zsebben, a fal mellett 1 mm-t emelve: a csúcs az érintetlen sarokban jár, a lapka nem
+  const P = 'G0X70.Z5.\nG1Z-10.F0.2\nX90.\nG0Z-9.\nX70.\nZ5.'; assert.equal(run(P, () => ins).hits.length, 0, 'téves jelzés');
+  assert.equal(run('G0X90.Z5.\nZ-10.', () => ins).hits.length, 1); assert.equal(run('G0X70.Z5.\nG1Z-10.F0.2\nG0X100.', () => ins).hits.length, 1);
+  const g = toolShape({ shape: 'G', size: 3, re: .2, pose: 'ko' }).insert; assert.equal(run('G0X130.Z-20.\nX110.', () => g).hits.length, 1); assert.equal(run('G0X130.Z-20.\nX120.\nZ-40.', () => g).hits.length, 0);
+  console.log('OK gyorsjárat a lapka alakjával');
+}
