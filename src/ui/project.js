@@ -125,6 +125,12 @@ async showProject(m) { return this.placeDocs(m, d => d.machineId === m.id && !d.
   savedProj() { const D = this.activeSides().map(s => this.docs[s]).filter(d => d.loaded), p = D.length && D[0].proj; return p && p.ref && D.every(d => d.proj && d.proj.id === p.id) ? p : null; },
   // mentés: a megnyitott projekt a saját fájljába, kérdés nélkül; új projektnél, vagy ha as: név és hely
   async saveProject(as) {
+    // az alprogram füléről is a teljes projekt mentődik: előbb a módosított alprogramok kerülnek bele, aztán a főprogramból készül a fájl
+    { const q = this.machine(), M = q.project ? this.projDocs(q).filter(d => !d.ref) : []; if (q.project) {
+      for (const d of this.projDocs(q)) if (d.dirty && d.ref && d.ref.type === 'proj' && this.saveProjSub(d.ref, this.docText(d))) d.dirty = false;
+      if (!M.length) { await this.alert('Projekt mentése', 'A projekt főprogramja nincs nyitva, ezért nem mentem el, mert hiányos lenne. Zárd be, és nyisd meg újra a projektfájlt.'); return false; }
+      if (SIDES.some(s => this.docs[s].loaded && !M.includes(this.docs[s]))) { const was = SIDES.map(s => this.docs[s]), t = this.time; await this.showProject(q); const ok = await this.saveProject(as); await this.placeDocs(q, d => was.includes(d)); this.setTime(t); return ok; }
+    } }
     if (!this.activeSides().some(s => this.docs[s].loaded)) { await this.alert('Projekt mentése', 'Előbb nyiss meg egy programot.'); return false; }
     const { P, missing } = this.buildProject(), m = this.machine(), pm = m.project ? m : null, sv = pm ? null : this.savedProj(), ref = pm ? this.projRefOf(m) : sv && sv.ref, done = (name, r) => {
       if (pm) { m.name = name.replace(/\.cncproj$/i, ''); this.setProjRef(m, r); m.projSig = this.projSig(m); } else { const id = (sv && !as && sv.id) || Date.now(), ok = r && /^(path|tree|uri|fsa)$/.test(r.type); for (const s of this.activeSides()) if (this.docs[s].loaded) this.docs[s].proj = ok ? { id, name, ref: r } : null; } for (const s of this.activeSides()) if (!this.docs[s].ref) this.docs[s].dirty = false;

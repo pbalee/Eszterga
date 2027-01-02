@@ -54,7 +54,7 @@ const SIDE_HU = { L: 'Bal', R: 'Jobb' };
 // program címke: szám → O0012, név → <O77>
 const progLabel = n => (typeof n === 'string' ? `<${n}>` : 'O' + String(n).padStart(4, '0'));
 const refKeyOf = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path || r.uri)) || null;
-const VERSION = '0.52.3';
+const VERSION = '0.52.4';
 
 class App {
   constructor() {
@@ -2018,7 +2018,7 @@ class App {
         return /externalstorage/.test(u) ? 'Belső tár' : '(a rendszer fájlválasztójából – mappa nem ismert)';
       }
       if (ref.type === 'sample') return 'beépített mintaprogram';
-      if (ref.type === 'proj') return 'a projektben';
+      if (ref.type === 'proj') { const m = this.settings.machines.find(x => x.id === ref.m); return m ? `Projektből: ${m.name}` : 'a projektben'; }
       if (ref.type === 'dir' || ref.type === 'fsa' || ref.type === 'blob') return '(böngésző – a mappa nem látható)';
     } catch { /* */ }
     return '';

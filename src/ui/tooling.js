@@ -9,7 +9,9 @@ export const refKey = r => (r && ((r.tree && r.tree + '|' + r.path) || r.path ||
 const keyOf = refKey, MAX = 300;
 
 export const toolingMixin = {
-  toolDoc(side) { return this.isMill() ? this.docs.L : this.docs[side]; },
+  // projekt alprogramja külön fülön: a szerszámozása a főprogramé, ugyanazon az oldalon
+  homeDoc(d) { const m = d && d.ref && d.ref.type === 'proj' && this.settings.machines.find(x => x.id === d.ref.m), L = m ? this.projDocs(m).filter(x => !x.ref) : []; return L.find(x => x.side === d.side) || d; },
+  toolDoc(side) { return this.homeDoc(this.isMill() ? this.docs.L : this.docs[side]); },
   ownTooling(side) { const d = this.toolDoc(side); return (d && d.loaded && d.tooling && d.tooling[this.machine().id]) || null; },
   baseTooling(side, m = this.machine()) {
     const k = this.modeOf(m), lt = m.latheTools || {};
@@ -47,7 +49,7 @@ export const toolingMixin = {
   },
   // a név átírása magában a programban; false: ott nincs mit átírni (például alprogramban van a szerszámhívás)
   renameTool(side, n, name) {
-    const d = this.toolDoc(side); if (!d || !d.loaded) return false; const q = renameTool(this.docText(d), this.modeOf(this.machine()), +n, name); if (!q) return false;
+    const d = this.isMill() ? this.docs.L : this.docs[side]; if (!d || !d.loaded) return false; const q = renameTool(this.docText(d), this.modeOf(this.machine()), +n, name); if (!q) return false;
     this.applyDocText({ s: d.side, d }, q.text); d.notes = new Map(d.notes || []).set(+n, q.name); d._nk = null; this._toolRev = (this._toolRev || 0) + 1;
     this.status(`A programban is átírva: ${q.name}${q.n > 1 ? ` (${q.n} sorban)` : ''}. Visszavonás: a kódban Ctrl+Z.`); return true;
   },

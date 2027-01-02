@@ -2,6 +2,7 @@
 
 A legfrissebb van felül. A letöltés mindig a legújabb változatot adja.
 
+- **0.52.4** (2027-01-02): **javítva, fontos:** ha projekt mentésekor egy **alprogram füle** volt elöl, a projektfájlba a főprogram, a szerszámozás és a nyersdarab helyett csak az alprogram került. Most bárhonnan mentve a teljes projekt mentődik, a módosított alprogrammal együtt. Az alprogram fülén is a **projekt szerszámai** látszanak.
 - **0.52.3** (2027-01-02): javítva: a *Gyorsjárat a nyersdarabba* jelzés a **lapka valódi alakjával** számol, így kör- és lekerekített lapkánál nincs téves riasztás.
 - **0.52.2** (2027-01-01): a **beállítólap nyomtatása telefonon is működik**: az Android nyomtatóablaka nyílik meg, ahonnan nyomtatóra vagy PDF-be mehet.
 - **0.52.1** (2027-01-01): marógépen a példaprogram is marós (kontúr, zseb, furatok, letörés), és nem vált át esztergára.
